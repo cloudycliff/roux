@@ -1,10 +1,11 @@
-import { ArrowRight, Blocks, Hand, type LucideIcon, ScanEye } from 'lucide-react'
+import { ArrowRight, Blocks, Hand, type LucideIcon, ScanEye, Waypoints } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { Settings } from './Library'
 import { Header } from './controls'
 import { EoAhead } from './EoAhead'
 import { BlockAhead } from './BlockAhead'
 import { CornerFlow } from './CornerFlow'
+import { EdgeFlow } from './EdgeFlow'
 import './advanced.css'
 
 type Chapter={
@@ -18,6 +19,8 @@ export const advanced:Chapter[]=[
     focus:'从三块计划到整座左桥。试着少走两手，看看哪条路线能一直保住左桥。',Page:BlockAhead,Icon:Blocks},
   {id:'corners',title:'顶角与手法',step:'CMLL → EO',problem:'认得图，为什么还是会卡手？',
     focus:'分开练识别和执行，标记重抓的位置。再换个角度，预测最后一拍会留下几枚坏棱。',Page:CornerFlow,Icon:Hand},
+  {id:'edges',title:'进阶六棱与 EOLR',step:'LR → EP · EOLR',problem:'翻好六棱时，能一起接上两侧吗？',
+    focus:'先看提棱以后谁会落到底层。再比较分步和联合路线，看看省下的手数会不会在收尾时补回来。',Page:EdgeFlow,Icon:Waypoints},
 ]
 
 export function Advanced({id,...settings}:Settings&{id?:string}) {

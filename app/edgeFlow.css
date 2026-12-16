@@ -1,0 +1,89 @@
+.edge-flow {padding:18px 0 42px}
+.edge-flow > a,.edge-flow aside a {color:var(--green);font-weight:600;font-size:14px}
+.edge-flow > a {display:inline-block;margin-bottom:14px}
+.edge-flow .ef-header,.edge-flow .ef-nav,.edge-flow .ef-toolbar,.edge-flow .ef-tabs {
+  display:flex;align-items:center;gap:10px
+}
+.edge-flow .ef-header,.edge-flow .ef-toolbar {justify-content:space-between;flex-wrap:wrap}
+.edge-flow .ef-header h1 {margin:0}
+.edge-flow .ef-nav {margin:14px 0;flex-wrap:wrap}
+.edge-flow .ef-nav .secondary,.edge-flow .ef-nav select {
+  min-height:42px;background:white;padding:8px 14px;font-size:14px;gap:6px
+}
+.edge-flow .ef-nav select {border:1px solid var(--line);border-radius:10px;min-width:0;max-width:100%;margin-right:auto}
+.edge-flow .ef-tabs {gap:4px;padding:4px;background:#e5efec;border-radius:12px;max-width:100%}
+.edge-flow .ef-tabs button {min-height:36px;color:#476764;padding:5px 12px;flex:auto}
+.edge-flow .ef-tabs [aria-pressed=true] {background:white;color:var(--green);box-shadow:0 1px 3px #203d341a}
+.edge-flow .ef-toolbar {padding:10px 16px;color:#2b5551;font-size:14px}
+.edge-flow .ef-toolbar .secondary {min-height:38px;padding:7px 10px;font-size:14px}
+.edge-flow .desk:not(.physical) {grid-template-columns:minmax(0,1.16fr) minmax(386px,1fr)}
+.edge-flow .desk:not(.physical) .models {height:clamp(235px,35vh,395px)}
+.edge-flow .desk:not(.physical) .viewer {top:6px}
+.edge-flow .transport {padding-bottom:0}
+.edge-flow .ef-aids {width:100%;min-height:42px}
+.edge-flow .ef-track {padding:0 10px 8px;text-align:center;color:var(--green);font-size:14px}
+.edge-flow .ef-readout {padding:14px 16px 16px;text-align:center;background:#f1f8f6}
+.edge-flow .ef-readout p {font-size:14px;line-height:1.7}
+.edge-flow .ef-slots {display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-bottom:10px}
+.edge-flow .ef-slots div {font-size:13px;line-height:1.5;background:white;border-radius:9px;padding:6px 0}
+.edge-flow .ef-slots b {display:block;color:var(--muted);font-size:12px}
+.edge-flow .ef-slots .ef-focus {box-shadow:inset 0 0 0 2px var(--green)}
+.edge-flow .ef-slots em {color:#923c23;font-size:12px;font-style:normal;margin-left:2px}
+.edge-flow .ef-notes {gap:13px;min-height:0;padding:24px}
+.edge-flow .ef-notes h2,.edge-flow aside h2 {font-size:19px}
+.edge-flow .ef-notes h3 {font-size:15px;margin-top:4px}
+.edge-flow .ef-notes p,.edge-flow aside p,.edge-flow .ef-manual p {font-size:14px;line-height:1.75}
+.edge-flow .ef-notes fieldset {padding:0;border:0;margin:0;min-width:0}
+.edge-flow .ef-notes legend {padding:0;font-size:15px;line-height:1.6;margin:0 0 9px;font-weight:600}
+.edge-flow .ef-options,.edge-flow .ef-compare {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.edge-flow .ef-options button,.edge-flow .ef-compare button,.edge-flow .ef-phases button {
+  padding:10px 8px;min-height:44px;border:1px solid var(--line);line-height:1.5
+}
+.edge-flow .ef-plans {grid-template-columns:1fr}
+.edge-flow .ef-plans button,.edge-flow .ef-notes code {font:600 15px/1.6 Consolas,monospace;word-spacing:.12em}
+.edge-flow .ef-compare button {display:grid;gap:5px;text-align:left;justify-content:stretch;font-size:13px}
+.edge-flow .ef-compare b {font-size:15px}
+.edge-flow .ef-compare strong {border-top:1px solid var(--line);padding-top:6px}
+.edge-flow .ef-options [aria-pressed=true],.edge-flow .ef-compare [aria-pressed=true],
+.edge-flow .ef-phases [aria-current] {color:#056454;background:var(--pale);border-color:#62ad9c}
+.edge-flow .ef-verdict,.edge-flow .ef-status {padding:10px 14px;border-radius:10px;background:#f3f7f6}
+.edge-flow .ef-verdict p {font-size:13px;color:#84572b}
+.edge-flow .ef-verdict .ef-hit {color:var(--green)}
+.edge-flow .ef-phases {display:grid;gap:5px}
+.edge-flow .ef-phases button {display:grid;gap:10px;grid-template-columns:6em 1fr auto;text-align:left}
+.edge-flow .ef-phases b {font-size:12px;color:var(--muted)}
+.edge-flow .ef-notes .ef-toolbar {padding:0}
+.edge-flow .ef-notes .primary {flex:auto;width:auto}
+.edge-flow .ef-notes summary {color:var(--green);font-size:14px;font-weight:600;padding:8px 0;cursor:pointer}
+.edge-flow .ef-manual {padding:0 16px 12px}
+.edge-flow .ef-manual .keys {grid-template-columns:repeat(6,1fr);margin-bottom:0}
+.edge-flow .ef-manual .ef-toolbar {padding:3px 0}
+.edge-flow .ef-manual button {min-height:40px}
+.edge-flow .ef-manual code {display:block;max-height:80px;overflow:auto;line-height:1.6}
+.edge-flow aside {margin-top:18px;background:white;border:1px solid var(--line);border-radius:16px;padding:20px}
+.edge-flow aside p {margin-top:8px}
+@media(max-width:850px) {
+  .edge-flow .desk:not(.physical) {grid-template-columns:minmax(0,1fr)}
+  .edge-flow .ef-nav select {flex:1 1 210px}
+  .edge-flow .ef-nav .secondary {flex:1 1 auto}
+}
+@media(max-width:550px) {
+  .edge-flow .ef-notes,.edge-flow aside {padding:15px}
+  .edge-flow .ef-tabs {gap:2px;width:100%;padding:3px}
+  .edge-flow .ef-tabs button {font-size:13px;padding:5px 4px}
+  .edge-flow .ef-nav {margin:10px 0;gap:6px}
+  .edge-flow .ef-nav select {flex-basis:100%}
+  .edge-flow .ef-toolbar {padding:7px 10px;gap:5px;font-size:13px}
+  .edge-flow .ef-toolbar .ef-tabs {width:auto;flex:1}
+  .edge-flow .ef-toolbar .reset {padding-inline:8px}
+  .edge-flow .ef-toolbar .secondary {font-size:13px}
+  .edge-flow .desk:not(.physical) .models {height:clamp(185px,27svh,290px)}
+  .edge-flow .ef-slots {grid-template-columns:repeat(3,1fr)}
+  .edge-flow .ef-slots b {display:inline;margin-right:4px}
+  .edge-flow .ef-readout {padding:10px}
+  .edge-flow .ef-readout p,.edge-flow .ef-options button {font-size:13px}
+  .edge-flow .ef-phases button {grid-template-columns:1fr auto;gap:2px;padding-inline:12px}
+  .edge-flow .ef-phases code {grid-row:2;grid-column:1/3}
+  .edge-flow .ef-compare button {padding:8px;font-size:12px}
+  .edge-flow .ef-compare b {font-size:13px}
+}
