@@ -4,6 +4,7 @@ import { at, timeline } from './cube'
 import { CubeView, home, type Camera } from './CubeView'
 import { Header, Manual, Transport } from './controls'
 import { PhysicalSetup } from './PhysicalSetup'
+import { Checkpoint } from './Checkpoint'
 import { describeMove, inverseMove } from './setup'
 import { routeOf, startOf, type Unit } from './course'
 import { order, titles } from './catalog'
@@ -11,13 +12,19 @@ import { Chapters, type Settings } from './Library'
 import { classify, levels, loadProgress, pathOf, read, record, write, type UnitProgress } from './progress'
 import { usePlayer } from './player'
 import { usePractice } from './practice'
+import { grade, nextDrill, parseDrill, positionKey, skillNames, studyItems } from './study'
 
 const cameras:[string,Camera][]=[['左前',home],['右前',[36,24]],['俯视',[0,82]],['底面',[-30,-50]],['背面',[147,25]]]
-type Props=Settings&{unit:Unit;group:Unit[];navigate:(href:string)=>void;fresh:()=>void}
+type Props=Settings&{unit:Unit;group:Unit[];navigate:(href:string)=>void;fresh:()=>void;fromTraining?:boolean}
 
-export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
+export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraining}:Props) {
   const path=pathOf(u),challenge=u.topic==='challenge',card=u.topic==='cards'
+  const drill=u.topic==='drill'?parseDrill(u.id):undefined
+  const [identity]=useState(()=>drill?positionKey(u):'')
+  const [repeat]=useState(()=>!!drill&&studyItems().some(i=>i.key===identity))
   const [{value:saved,invalid}]=useState(()=>loadProgress(u))
+  const [reviewChoice,setReviewChoice]=useState(()=>fromTraining&&repeat&&
+    !!(saved.submitted||saved.shown||saved.hint||saved.history.length||saved.answer>=0||saved.mode==='real'))
   const [state,setState]=useState(saved)
   const patch=(update:Partial<UnitProgress>)=>setState(prev=>({...prev,...update}))
   const {mode,settingUp,answer,strict,hint,shown,submitted}=state
@@ -42,6 +49,7 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
   const manual=mode==='manual',real=mode==='real'
   const question=u.question
   const asking=question&&answer<0&&!shown
+  const predicting=!!drill&&!!asking
   const hidden=!!asking||!!u.blind&&!shown
   const demo=!manual&&!real&&!hidden&&moves.length>0
   const scene=at(frames,moves,player.time)
@@ -61,7 +69,7 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
   const next=group[index+1]
   const nextTopic=order[order.indexOf(u.topic)+1]
   const nextUrl=next?'#'+pathOf(next):card?'#cards':u.topic==='basics'?'#pair/intro':'#'+nextTopic
-  const topicName=titles[u.topic]
+  const topicName=drill?skillNames[drill.kind]:titles[u.topic]
   const beats=useMemo(()=>{
     let to=0
     return u.beats.map(b=>{
@@ -111,26 +119,44 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
     setVerdict('')
     setCamera(u.camera??home)
     setFocus(!u.blind);setLabels(!u.blind);setXray(false)
-    patch({submitted:false,seen:submitted||shown||state.seen||hint>0||state.assisted,
+    if(drill){
+      write('cards.'+path,undefined)
+      write('help.'+path,undefined)
+    }
+    patch({submitted:false,seen:submitted||shown||state.seen||hint>0||state.assisted||hasCard||hasHelp,
       shown:false,answer:-1,hint:0,assisted:false,undone:false})
   }
   function reveal() {
+    if(drill&&!submitted)grade(path,drill.kind,'guided',identity)
     patch({shown:true,mode:'observe'})
     player.play(false,true)
     setFocus(true);setLabels(true)
+  }
+  function predict(i:number) {
+    const wrong=!question?.answers.includes(i)
+    if(drill&&wrong&&!submitted)grade(path,drill.kind,'wrong',identity)
+    patch({answer:i,shown:!drill,assisted:state.assisted||wrong})
+  }
+  function another() {
+    if(drill)navigate('#drill/'+nextDrill(drill.kind,scheme,drill.filter,identity))
   }
   function submit() {
     if(submitted||busy)return
     if(manual) {
       setChecked(true)
       if(!evaluate().ok) {
+        if(drill)grade(path,drill.kind,'wrong',identity)
         patch({assisted:true})
         return
       }
     }
     const reversed=challenge&&manual&&history.length===u.setup.length&&
       history.every((m,i)=>m===inverseMove(u.setup[u.setup.length-1-i]))
-    const level=reversed?'review':classify({...state,assisted:state.assisted||hasHelp},!!u.blind,hasCard)
+    const level=reversed?'review':classify({...state,seen:state.seen||repeat,assisted:state.assisted||hasHelp},!!u.blind,hasCard)
+    if(drill) {
+      const assisted=hint||state.assisted||hasHelp||hasCard
+      grade(path,drill.kind,shown?'guided':assisted?'helped':level,identity)
+    }
     const source=real?'physical':'virtual'
     record({path,level,source,strict,cards:hasCard})
     setVerdict(`${levels[level]} · ${real?'实物自评':'网页验证'}${hasCard?' · 查过公式卡':''}${reversed?' · 正好倒转了打乱，请换一局再试':''}`)
@@ -140,6 +166,15 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
     if((real||settingUp)&&(scheme.L!==s.L||scheme.D!==s.D))setConfirm(true)
     change(s)
   }} pause={settingUp?setup.pause:player.pause} midSetup={setupStep>0}/>
+  if(reviewChoice)return <>{header}<main className="wrap resume-real panel">
+    <h1>{topicName} · 复习原题</h1>
+    <p>上次的手顺与提示已收起。重新练习会清空这一次的尝试，保留以往成绩。</p>
+    <button className="primary" onClick={()=>{
+      reset();setup.seek(0);patch({mode:'manual',settingUp:false})
+      setConfirm(false);setReviewChoice(false)
+    }}>无提示重练</button>
+    <button className="secondary" onClick={()=>setReviewChoice(false)}>继续上次的尝试</button>
+  </main></>
   if(confirm)return <>{header}<main className="wrap resume-real panel">
     <h1>{u.title} · 确认实物</h1>
     <p>起始拿法：{scheme.D}底、{scheme.L}左、{scheme.F}前。上次摆题停在第 {setupStep} / {setup.end} 手。请确认手里和网页一致，换过拿法则需还原重摆。</p>
@@ -152,11 +187,13 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
       onReady={()=>{openSetup(false);switchMode('real')}}/>
   </main></>
   return <>{header}<main className="wrap lesson" data-unit={path}>
-    {card?<a className="text-link" href="#cards">← 公式目录与朝向查卡</a>:<Chapters current={u.topic}/>}
+    {drill?<a className="text-link" href="#drill">← 专项训练与错题</a>:
+      card?<a className="text-link" href="#cards">← 公式目录与朝向查卡</a>:<Chapters current={u.topic}/>}
     {invalid&&<p className="feedback" role="status">本题已更新，旧进度无法续接，从题面重新开始。</p>}
     <div className="unit-head row">
-      <b>{topicName} · {challenge?'第 '+u.id+' 局':`${index+1} / ${group.length}`}</b>
-      {challenge?<button className="secondary" onClick={fresh}>换一个打乱</button>:
+      <b>{topicName} · {drill?`题号 ${drill.seed}`:challenge?'第 '+u.id+' 局':`${index+1} / ${group.length}`}</b>
+      {drill?<button className="secondary" onClick={another}>换同类题</button>:
+        challenge?<button className="secondary" onClick={fresh}>换一个打乱</button>:
         <select aria-label="选择本章小节" value={path} onChange={e=>navigate('#'+e.target.value)}>
           {group.map((s,i)=><option key={s.id} value={pathOf(s)}>{i+1}. {s.title}{s.blind?' · 无辅助':''}</option>)}
         </select>}
@@ -177,7 +214,7 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
               targets={u.targets} aids={{focus,labels,xray,trail:demo,eo:eo&&markEO&&!busy&&Number.isInteger(demo?player.time:0)}}
               move={manual?trial.attempt?.pending:demo?scene.move:undefined}
               progress={manual?trial.fraction:demo?scene.progress:0}
-              onTurn={manual&&drag&&!busy?m=>{setChecked(false);trial.turn(m)}:undefined}/>
+              onTurn={manual&&drag&&!busy&&!predicting?m=>{setChecked(false);trial.turn(m)}:undefined}/>
           </div>
           <div className="view-row row">
             <span>{real?'屏幕保留题面':manual&&drag?'拖贴纸转层':'拖动只换视角'}</span>
@@ -185,8 +222,10 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
               aria-pressed={camera[0]===cam[0]&&camera[1]===cam[1]}>{label}</button>)}</div>
           </div>
         </div>
-        {manual?<Manual extended busy={busy} history={history} drag={drag} toggleDrag={()=>setDrag(!drag)}
+        {predicting?<div className="still">先根据题面选出顶角大类，再尝试复原。</div>:
+          manual?<Manual extended busy={busy} history={history} drag={drag} toggleDrag={()=>setDrag(!drag)}
           turn={m=>{setChecked(false);trial.turn(m)}} undo={()=>{setChecked(false);patch({undone:true});trial.undo()}}
+          redo={trial.canRedo?()=>{setChecked(false);trial.redo()}:undefined}
           reset={reset} back={()=>switchMode('observe')} backLabel="回观察"/>:
           demo?<><div className="move-caption"><b>{scene.move}</b>{describeMove(scene.move!)}</div><Transport p={player} moves={moves}/></>:
           <div className="still">{real?'用手里的魔方操作，最后自行核对。':asking?
@@ -204,17 +243,22 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
       <section className="panel">
         <div className="eyebrow">{real?'实物自评':manual?'虚拟练习':card?'公式拆解':u.blind?'无辅助练习':'原理课'}</div>
         <h1>{u.title}</h1><p>{u.intro}</p>
+        {drill&&(repeat||submitted||shown||state.seen||state.assisted||hasCard||hasHelp)&&
+          <div className="drill-actions">
+            <button className="link" onClick={()=>{reset();switchMode('manual')}}><RotateCcw/>清空尝试，从题面复练</button>
+            {repeat&&<small className="muted">这个局面练过，按复练记录。</small>}
+          </div>}
         {challenge&&<details className="scramble"><summary>查看本局摆题手顺</summary><code>{u.setup.join(' ')}</code>
           <p>这串动作只用来摆题。如果还记得怎样倒着转回去，请换一局，用桥式重新判断。</p></details>}
         {u.strictLabel&&<label className="strict-rule"><input type="checkbox" checked={strict}
           onChange={()=>patch({strict:!strict})}/>{u.strictLabel}</label>}
-        {question&&!manual&&<div className="answers">
+        {question&&(!manual||drill&&(!history.length||predicting))&&<div className="answers">
           <b>{question.prompt}</b>
-          {asking?question.options.map((option,i)=><button key={i} onClick={()=>patch({answer:i,shown:true})}>
-            <span>{'ABCDE'[i]}</span>{option}
+          {asking?question.options.map((option,i)=><button key={i} onClick={()=>predict(i)}>
+            <span>{'ABCDEFGH'[i]}</span>{option}
           </button>):<div className={'feedback '+(question.answers.includes(answer)?'ok':'')}>
             <b>{answer<0?'对照思路':question.answers.includes(answer)?'判断正确':`你选了「${question.options[answer]}」`}</b>
-            <p>{question.explain}</p>
+            <p>{drill&&!shown&&question.answers.includes(answer)?'试着把四角还原。做完记得检查侧面。':question.explain}</p>
             <button onClick={()=>{player.seek(0);patch({answer:-1,shown:false,seen:true})}}>再判断一次</button>
           </div>}
         </div>}
@@ -227,6 +271,9 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
           {current&&<div className="note"><Lightbulb/><p>{current.why}</p></div>}
           {reference&&<p className={'feedback '+(reference.ok?'ok':'')}>{reference.message}</p>}
           <p className="check-copy">自检 · {u.check}</p>
+          <Checkpoint scheme={scheme} setup={[...u.setup,...moves.slice(0,step)]} storageKey={path}
+            label={`从第 ${step} 手后接管`} pause={()=>player.seek(step)} prefix={moves.slice(0,step)}
+            evaluate={(c,h)=>u.assess(c,h,strict)}/>
           <details className="scramble"><summary>再想一想 · 判断要点</summary>
             {u.hints.map((text,i)=><p key={i}>{text}</p>)}
           </details>
@@ -239,14 +286,20 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
           {assessment&&<p className={'feedback '+(assessment.ok?'ok':'')} role="status">{assessment.message}</p>}
           {submitted?<div className="feedback ok" role="status">
             <b>上次提交 · {verdict||'已记录'}</b><button onClick={reset}>再练一次</button>
-          </div>:<button className="primary submit-unit" disabled={busy} onClick={submit}><Check/>
+          </div>:<button className="primary submit-unit" disabled={busy||!!(drill&&asking)} onClick={submit}><Check/>
             {real?'我已核对实物，记录完成':'检查当前局面'}</button>}
           {manual&&submitted&&<button className="link" onClick={()=>setChecked(true)}>重新核对当前局面</button>}
+          {real&&drill&&!submitted&&<button className="link" disabled={state.assisted} onClick={()=>{
+            grade(path,drill.kind,'wrong',identity);patch({assisted:true})
+          }}>{state.assisted?'已加入错题':'这次没做对，加入错题'}</button>}
         </>}
         {(hidden||manual||real)&&<>
           {hint>0&&<p className="feedback">{u.hints[hint-1]}</p>}
           <div className="hint-row">
-            <button className="link" disabled={hint===u.hints.length} onClick={()=>patch({hint:hint+1})}>
+            <button className="link" disabled={hint===u.hints.length} onClick={()=>{
+              if(drill&&!submitted&&!hint)grade(path,drill.kind,'helped',identity)
+              patch({hint:hint+1})
+            }}>
               <Lightbulb/>提示 {hint}/{u.hints.length}</button>
             {!!moves.length&&<button className="link" onClick={reveal}><Play/>看参考演示</button>}
           </div>
@@ -254,9 +307,12 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh}:Props) {
         </>}
         <div className="related">
           {u.related?.map(r=><a key={r.href} href={r.href}>{r.label}</a>)}
-          {challenge&&<a href="#cards">查入门公式</a>}
+          {drill&&<a href={'#'+drill.kind}>补课 · {titles[drill.kind]}</a>}
+          {(drill||challenge)&&<a href="#cards">查入门公式</a>}
+          {(drill?.kind==='cmll'||u.topic==='cmll')&&<a href="#full">完整 CMLL</a>}
         </div>
-        {!challenge&&<a className="primary next-unit" href={nextUrl}>
+        {drill?<button className="primary next-unit" onClick={another}>再来一道同类题 <ArrowRight/></button>:
+          !challenge&&<a className="primary next-unit" href={nextUrl}>
           {next?`下一节 · ${next.title}`:card?'返回公式卡':u.topic==='basics'?'下一章 · 角棱配对':`下一章 · ${titles[nextTopic]}`}<ArrowRight/>
         </a>}
       </section>

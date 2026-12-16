@@ -1,6 +1,6 @@
 import { apply, solved, type Cube, type Move } from './cube.ts'
 
-export type Topic='basics'|'fb'|'sb'|'cmll'|'eo'|'lr'|'ep'|'cards'|'challenge'
+export type Topic='basics'|'fb'|'sb'|'cmll'|'eo'|'lr'|'ep'|'cards'|'challenge'|'drill'
 export type Result={ok:boolean;message:string}
 export type Beat={title:string;why:string;moves:Move[]}
 export type Unit={

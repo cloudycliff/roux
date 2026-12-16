@@ -11,8 +11,9 @@ type Point=[number,number]
 type Props={
   cube:Cube,move?:Move,progress:number,scheme:Scheme,targets:string[],aids:Aids,
   camera:Camera,onCamera:(cam:Camera)=>void,onTurn?:(m:Move)=>void,small?:boolean,callouts?:boolean
+  onPick?:(id:string,face:Face)=>void,selected?:string[]
 }
-type Drag={pointer:number,x:number,y:number,cam:Camera,sticker?:{p:Vec,f:Face}}
+type Drag={pointer:number,x:number,y:number,cam:Camera,sticker?:{p:Vec,f:Face},pick?:{id:string,face:Face}}
 const rad=Math.PI/180
 const round=(n:number)=>Math.round(n*10)/10
 const asPoint=(v:Point)=>`${round(v[0])},${round(v[1])}`
@@ -36,7 +37,7 @@ function projection([yaw,pitch]:Camera) {
   return {eye,right,up,xy}
 }
 
-export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera,onTurn,small,callouts=true}:Props) {
+export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera,onTurn,small,callouts=true,onPick,selected}:Props) {
   const {eye,xy,right,up}=projection(camera)
   const drag=useRef<Drag|null>(null)
   const id=useId()
@@ -58,13 +59,18 @@ export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera
     const el=e.target as SVGElement
     const p=turnable && el.dataset.piece ? find(cube,el.dataset.piece).p : null
     drag.current={pointer:e.pointerId,x:e.clientX,y:e.clientY,cam:camera,
+      pick:onPick&&el.dataset.piece?{id:el.dataset.piece,face:el.dataset.face as Face}:undefined,
       sticker:p?{p,f:el.dataset.face as Face}:undefined}
-    e.currentTarget.setPointerCapture(e.pointerId)
+    e.currentTarget.setPointerCapture?.(e.pointerId)
   }
   function track(e:PointerEvent<SVGSVGElement>) {
     const d=drag.current
     if (!d || e.pointerId!==d.pointer) return
     const dx=e.clientX-d.x,dy=e.clientY-d.y
+    if(d.pick) {
+      if(Math.hypot(dx,dy)<7)return
+      d.pick=undefined
+    }
     if (d.sticker && onTurn) {
       if(Math.hypot(dx,dy)<18)return
       const {p,f}=d.sticker
@@ -112,7 +118,12 @@ export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera
   return <svg className={'cube'+(small?' small':'')} viewBox={small?'76 3 468 432':'0 0 620 440'}
     aria-label="三阶魔方，拖动观察角度" role="img"
     onPointerDown={down} onPointerMove={track}
-    onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}>
+    onPointerUp={e=>{
+      const d=drag.current
+      if(d?.pointer!==e.pointerId)return
+      if(d.pick&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)onPick?.(d.pick.id,d.pick.face)
+      drag.current=null
+    }} onPointerCancel={()=>drag.current=null}>
     <defs>
       <marker id={`arrow${id}`} markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
         <path d="M0 0L6 3.5L0 7L1.4 3.5Z" fill="#08786c" stroke="white" strokeWidth=".4"/>
@@ -148,6 +159,10 @@ export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera
               <path d={square(.457,.14)} fill={colors[color]} data-piece={q.id} data-face={f}
                 stroke={active&&aids.focus?'#fff':edge?'#78fae4':'#ffffff40'} strokeWidth={edge||active&&aids.focus?2:1}/>
               <path d={square(.45,.14)} fill={muted?'#dde7e6':'#102e45'} opacity={muted ? .77 : .10*(1-n[1])} pointerEvents="none"/>
+              {selected?.includes(q.id)&&<g pointerEvents="none" data-picked={q.id}>
+                <path d={square(.395,.14)} fill="none" stroke="white" strokeWidth="7"/>
+                <path d={square(.395,.14)} fill="none" stroke="#063e38" strokeWidth="4"/>
+              </g>}
               {eo&&Math.abs(p[0])<.01&&<path d={square(.422,.14)} stroke="#0e2437" strokeWidth="3" fill="none" strokeDasharray="6 3" pointerEvents="none"/>}
               {eo&&dot(n,eye)>.19?<g pointerEvents="none" data-eo={good?'good':'bad'}>
                 <circle cx={x} cy={y} r="11" fill={good?'#095f56':'#702b32'} stroke="white" strokeWidth="1.6"/>

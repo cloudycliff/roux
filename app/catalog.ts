@@ -9,6 +9,7 @@ export const titles={
   basics:'持方与记号',fb:'左桥 FB',sb:'右桥 SB',cmll:'顶角 CMLL',eo:'六棱方向 EO',
   lr:'左右顶棱',ep:'最后四棱',cards:'入门公式卡',challenge:'独立挑战',
   pair:'角棱配对',solve:'完整复原',home:'学习地图',
+  examples:'整解示例',lab:'原理实验室',drill:'专项训练',full:'完整 CMLL',
 }
 export const order:Topic[]=['basics','fb','sb','cmll','eo','lr','ep','challenge']
 export function curriculum(s:Scheme) {

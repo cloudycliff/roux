@@ -9,7 +9,7 @@
 .site-nav,.stage-links,.eyebrow,.related,.hint-row,.move-caption,.return-bar,.strict-rule,.lesson .keys {
   display:flex;align-items:center;gap:8px;
 }
-.site-nav {margin-left:clamp(22px,4vw,68px);height:100%;gap:clamp(14px,2vw,32px)}
+.site-nav {margin-left:clamp(20px,3vw,46px);height:100%;gap:clamp(12px,1.45vw,24px)}
 .site-nav a {display:flex;align-items:center;white-space:nowrap;height:100%;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;padding:3px 0 0}
 .site-nav a[aria-current] {font-weight:700;color:var(--green);border-color:var(--green)}
 .site .return-bar,.site-notice {justify-content:center;min-height:38px;padding:7px 12px;text-align:center;background:#164842;color:white;font-size:13px}
@@ -17,6 +17,16 @@
 .site .text-link,.site .related a,.site .lookup a {color:var(--green);font-weight:600}
 .site .text-link {display:inline-block;margin:22px 0 0;font-size:14px}
 .site .primary {display:flex;align-items:center;justify-content:center;color:white;padding:9px 13px;gap:8px;text-align:center}
+.point-action {margin:9px 0}
+.take-over {min-height:40px;text-align:left}
+.checkpoint {width:min(1140px,96vw);max-height:94dvh;background:#f5f9f8;padding:0 15px 16px}
+.checkpoint .point-bar {position:sticky;top:0;padding:10px 4px;z-index:3;background:#f5f9f8}
+.checkpoint .panel {min-height:auto;gap:12px}
+.checkpoint code {overflow-wrap:anywhere;line-height:1.6}
+.checkpoint .models {height:clamp(200px,37dvh,370px)}
+.checkpoint .keys {grid-template-columns:repeat(auto-fit,minmax(38px,1fr))}
+.site:has(.checkpoint[open]) {overscroll-behavior:contain}
+body:has(.checkpoint[open]) {overflow:hidden}
 .site a.primary:hover {background:#006556}
 .stage-links {justify-content:center;flex-wrap:wrap;gap:5px;margin:19px 0}
 .stage-links a {font-size:14px;font-weight:550;color:#536969;border-radius:8px;padding:9px 12px;white-space:nowrap}
@@ -78,9 +88,11 @@
   .stage-links a {padding:8px;font-size:13px}
   .card-shelf {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:900px) {
+@media(max-width:1100px) {
   .site .bar {height:auto;flex-wrap:wrap;padding:9px 0 0}
   .site-nav {order:3;flex-basis:100%;height:44px;justify-content:space-between;margin:4px 0 0;gap:5px}
+}
+@media(max-width:900px) {
   .stage-links {margin:9px 0}
   .stage-links a {font-size:12px;padding:6px}
   .lesson .unit-head {margin:8px 0 13px}
@@ -89,7 +101,14 @@
   .lesson .models {height:clamp(205px,31svh,325px)}
 }
 @media(max-width:600px) {
-  .site-nav a {font-size:13px}
+  .site-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;gap:0}
+  .site-nav a {font-size:13px;min-height:36px;justify-content:center}
+  .site-nav a:last-child {border-radius:8px;background:#e4f5ef}
+  .checkpoint {padding:0 8px 10px}
+  .checkpoint .point-bar {font-size:13px}
+  .checkpoint .keys {grid-template-columns:repeat(6,1fr)}
+  .site .history button {padding-inline:5px;white-space:nowrap}
+  .site .history {gap:4px}
   .lesson .unit-head select {padding:9px 6px;font-size:13px;max-width:61%}
   .card-shelf {grid-template-columns:1fr;gap:9px}
   .formula-link {padding:16px}

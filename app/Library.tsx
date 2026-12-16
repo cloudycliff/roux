@@ -39,6 +39,7 @@ export function Cards({scheme,change,units}:Settings&{units:Unit[]}) {
             text.length===4?'这组朝向不成立，请检查顺序和顶色。':'预转提示只用于你手中的局面。'}</div>
         </div>
       </section>
+      <a className="text-link" href="#full">进阶 · 对比 42 种完整 CMLL，练习一眼辨认 →</a>
       {['定向 · 先让顶色朝上','排列 · 同色对有几组？'].map((label,i)=><section key={label}>
         <h2>{label}</h2>
         {i===1&&<p>一组：先把同色对转到左边，再用 J。零组：用 Y。四组：只需转顶层对齐桥色。</p>}

@@ -8,6 +8,7 @@ import { Dot, Header, Manual, Transport } from './controls'
 import { usePlayer } from './player'
 import { usePractice } from './practice'
 import { PhysicalSetup } from './PhysicalSetup'
+import { Checkpoint } from './Checkpoint'
 import './style.css'
 
 const aidsList=[
@@ -287,6 +288,7 @@ function Workspace({scheme,change,all,index,go,review}:{
           </div>
           {mode?<Manual history={trial.attempt?.history??[]} busy={busy}
             turn={turn} undo={undo}
+            redo={trial.canRedo?()=>{setChecked(false);trial.redo()}:undefined}
             reset={()=>begin({step:origin.step,alternative:origin.alternative,rule})} back={demo}
             drag={drag} toggleDrag={()=>setDrag(!drag)}/>:
             showMotion?<Transport p={player} moves={moves}/>:
@@ -382,6 +384,10 @@ function Workspace({scheme,change,all,index,go,review}:{
             </>}
             {!next&&!asking&&<p className="recap">回到完整示范，试着自己拼出小块：先找搭档，检查两种共享色是否各自同向，再把配好的一对一起送回去。</p>}
             {trial.attempt&&<button className="link" onClick={()=>takeOver(true)}>从演示当前整步重新接管</button>}
+            {!asking&&!compare&&<Checkpoint scheme={scheme} storageKey={'pair.'+l.id} pause={()=>player.seek(step)}
+              setup={[...l.setup,...moves.slice(0,step)]} label={`第 ${step} 手后另试`}
+              evaluate={c=>{const {ok}=assessPair(l,c,{step:0,alternative:false},[])
+                return {ok,message:ok?'本节目标已达到。':l.block?'还要检查左前小块。':'两种共享色还没有各自同向。'}}}/>}
           </>}
           {showNav && <div className="nav-actions">
             {index>0&&<button aria-label="上一节" className="prev" onClick={()=>go(all[index-1].id)}><ArrowLeft/></button>}

@@ -4,6 +4,7 @@ import { CubeView, type Camera } from './CubeView'
 import { apply, colors, solved, type Scheme } from './cube.ts'
 import { submissions, levels } from './progress'
 import { titles } from './catalog'
+import { studyItems } from './study'
 import './home.css'
 
 // The short solve in the basics course, paused just after both blocks.
@@ -38,8 +39,9 @@ const helpLinks=[
 const phases=[
   ['准备', [['#basics','持方与记号'],['#pair/intro','角棱配对'],['#pair/alpha','甲乙对照']]],
   ['搭双桥', [['#fb','左桥','FB'],['#sb','右桥','SB']]],
-  ['复原顶角', [['#cmll','顶角朝向与排列','CMLL']]],
+  ['复原顶角', [['#cmll','顶角朝向与排列','CMLL'],['#cards','入门 7 + 2'],['#full','完整 42 式']]],
   ['最后六棱', [['#eo','六棱方向','EO'],['#lr','左右顶棱','LR'],['#ep','最后四棱','EP']]],
+  ['理解与训练', [['#examples','整解示例'],['#lab','原理实验室'],['#drill','专项与错题']]],
 ] as const
 
 const outcomes=[['guided','跟做'],['helped','提示后'],['alone','独立'],['review','复练']] as const
@@ -51,9 +53,10 @@ export function Home({scheme,resume,stats,clear}:{
   clear:()=>void
 }) {
   function confirmClear() {
-    if(window.confirm('清除本机的学习进度和练习记录？此操作无法撤销，持方设置会保留。'))clear()
+    if(window.confirm('清除本机的进度、实验、收藏和错题记录？此操作无法撤销，持方设置会保留。'))clear()
   }
   const recent=submissions().slice(0,5)
+  const due=studyItems().filter(i=>i.due<=Date.now()).length
   return <main className="wrap roux-home">
     <div className="home-sheet">
       <section className="home-intro" aria-label="桥式入门">
@@ -102,6 +105,7 @@ export function Home({scheme,resume,stats,clear}:{
             <span>{r.source==='physical'?'实物自评':'网页验证'}{r.cards?' · 查卡':''}{r.strict?' · 全程保护':''}</span>
           </a>)}
         </details>}
+        <a href="#drill"><Target/>{due?`${due} 道待复习`:'按知识点练习'}<ArrowRight/></a>
         <a href="#challenge"><Trophy/>独立挑战 <ArrowRight/></a>
         <button type="button" onClick={confirmClear}>清除学习记录</button>
       </section>

@@ -42,6 +42,15 @@
 .solve .solve-groups code b {font:600 15px/1.6 Consolas,monospace;border-radius:4px;padding-inline:4px}
 .solve .solve-groups code .active {background:var(--green);color:white}
 .solve .solve-tip {margin-top:14px;font-size:13px}
+.solve .solve-actions {display:flex;flex-wrap:wrap;gap:0 16px;margin:0 0 12px}
+.solve .solve-actions button {min-height:40px}
+.solve .solve-actions svg {width:16px}
+.solve .solve-setup .solve-groups>div {display:grid;gap:5px;padding:7px 10px;background:#f4f8f7;border-radius:10px;font-size:13px}
+.solve .solve-setup .solve-groups span {color:var(--muted)}
+.solve .solve-trial .keys {grid-template-columns:repeat(11,minmax(0,1fr))}
+.solve .solve-trial .submit-unit {margin:16px 0 10px}
+.solve .solve-trial .solve-recover code {font-size:16px;line-height:1.7;word-spacing:.2em;color:var(--green)}
+.solve .solve-trial .history button {white-space:nowrap}
 .solve .solve-recover {border-top:1px solid var(--line);margin-top:17px;padding:6px 0}
 .solve .solve-recover summary {padding:9px 0;cursor:pointer;color:#456664;font-size:14px}
 .solve .solve-links {flex-wrap:wrap;color:var(--green);gap:4px 14px;font-size:14px}
@@ -64,4 +73,17 @@
   .solve .views button {padding:0 8px}
   .solve .solve-groups button {padding:7px 10px}
   .solve .solve-groups code b {font-size:14px}
+  .solve .modes svg {display:none}
+  .solve .modes button {min-height:36px;padding-inline:8px}
+  .solve .solve-trial .keys {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .solve .solve-trial .history button {padding-inline:5px;gap:3px}
+  .solve .solve-setup .stage-top b,.solve .solve-trial .stage-top b {font-size:14px}
+  .solve .solve-confirm {padding:10px 12px}
+  .solve .solve-actions {gap:0 10px}
+}
+@media(max-width:380px) {
+  .solve .stage-top {padding-inline:8px}
+  .solve .modes button {padding-inline:6px}
+  .solve .solve-trial .history button {font-size:12px}
+  .solve .solve-hold {gap:7px}
 }

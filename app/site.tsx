@@ -9,6 +9,13 @@ import { solveNames } from './solve.ts'
 import { Header } from './controls'
 import { Cards } from './Library'
 import { LessonPage } from './LessonPage'
+import { Examples, examples } from './Examples'
+import { Lab } from './Lab'
+import { Training } from './Training'
+import { FullLibrary } from './FullLibrary'
+import { fullCases } from './fullCmll'
+import { drill } from './drills'
+import { parseDrill } from './study'
 import { challenge, curriculum, order, titles } from './catalog'
 import { lessons } from './lesson'
 import { schemeFor, standard, type Scheme } from './cube'
@@ -42,14 +49,29 @@ function Site() {
   const topic=Object.hasOwn(titles,section)?section as keyof typeof titles:'home'
   const activeSeed=topic==='challenge'&&/^\d{1,10}$/.test(id)&&Number(id)<=0x7fffffff?Number(id):seed
   const solo=useMemo(()=>challenge(activeSeed,scheme),[activeSeed,scheme])
-  const group=topic==='challenge'?[solo]:all.filter(u=>u.topic===topic)
+  const exercise=useMemo(()=>{
+    const d=topic==='drill'&&parseDrill(id)
+    return d?drill(d.kind,d.seed,scheme,d.filter):undefined
+  },[topic,id,scheme])
+  const extra=useMemo(()=>{
+    if(topic==='examples')return examples(scheme).find(e=>e.id===id)
+    if(topic==='lab'&&id)return fullCases(scheme).find(e=>e.id===id)
+    if(topic==='full'){
+      const quiz=id==='quiz'||id?.startsWith('quiz-')
+      const item=fullCases(scheme).find(e=>e.id===(quiz?id.slice(5):id))
+      if(quiz&&(id==='quiz'||item))return {id,title:'顶角识别训练'}
+      return item
+    }
+  },[topic,id,scheme])
+  const group=exercise?[exercise]:topic==='challenge'?[solo]:all.filter(u=>u.topic===topic)
   const unit=group.find(u=>u.id===id)??group[0]
   const pair=pairs.find(u=>u.id===id)??pairs[0]
   const stage=solveIds.includes(id)?id:'setup'
   const shelf=topic==='cards'&&!id
-  const path=topic==='solve'?`solve/${stage}`:topic==='pair'?`pair/${pair.id}`:shelf?'cards':unit?pathOf(unit):'home'
+  const path=topic==='solve'?`solve/${stage}`:topic==='pair'?`pair/${pair.id}`:shelf?'cards':
+    extra?`${topic}/${extra.id}`:unit?pathOf(unit):topic
   const label=topic==='solve'?`整解 · ${solveNames[stage as keyof typeof solveNames]}`:
-    topic==='pair'?`配对 · ${pair.name}`:shelf?titles.cards:unit?.title??titles.home
+    topic==='pair'?`配对 · ${pair.name}`:shelf?titles.cards:extra?.title??unit?.title??titles[topic]
   const missing=!!id&&path!==`${section}/${id}`||!!section&&section!==topic
 
   function change(s:Scheme) {
@@ -87,7 +109,7 @@ function Site() {
     const prev=previous.current
     previous.current=topic==='home'?undefined:here
     let back=safeBookmark('return')
-    if(topic==='home'||topic==='challenge'||here.href===back?.href||
+    if(topic==='home'||topic==='challenge'||topic==='drill'||here.href===back?.href||
       (topic==='solve'&&back?.href.startsWith('#solve/')))back=undefined
     else if(!back&&prev&&prev.href!==here.href) {
       const before=prev.href.slice(1).split('/')[0]
@@ -95,11 +117,13 @@ function Site() {
       const nextTopic=exercise&&(exercise.topic==='basics'?'pair':order[order.indexOf(exercise.topic)+1])
       const reviewing=exercise&&(before===topic?!unit.blind:topic!==nextTopic)
       const fromPair=before==='pair'&&topic!=='fb'&&pairs.some(l=>l.question?.unaided&&prev.href==='#pair/'+l.id)
-      if(reviewing||(before!==topic&&(before==='challenge'||before==='solve'||topic==='cards'||fromPair)))back=prev
+      const leavingTask=before==='challenge'||before==='solve'||fromPair||/^#(drill|examples)\//.test(prev.href)
+      const toCard=(topic==='cards'||topic==='full')&&before!=='cards'&&before!=='full'&&before!=='drill'
+      if(reviewing||(before!==topic&&(leavingTask||toCard)))back=prev
     }
     if(back&&back.href!==here.href) {
       const key=back.href.slice(1)
-      if(topic==='cards')write('cards.'+key,true)
+      if(topic==='cards'||topic==='full')write('cards.'+key,true)
       else write('help.'+key,true)
     }
     write('return',back)
@@ -124,8 +148,12 @@ function Site() {
       <Home scheme={scheme} stats={counts()} resume={safeBookmark('resume')} clear={clear}/></>:
       topic==='pair'?<PairLesson {...settings} id={pair.id} navigate={v=>navigate('#pair/'+v)}/>:
       topic==='solve'?<Solve {...settings} key={path} id={stage} navigate={v=>navigate('#solve/'+v)}/>:
+      topic==='examples'?<Examples {...settings} id={extra?.id}/>:
+      topic==='lab'?<Lab key={path} {...settings} cardId={extra?.id} navigate={navigate}/>:
+      topic==='full'?<FullLibrary {...settings} id={extra?.id}/>:
+      topic==='drill'&&!exercise?<Training {...settings} navigate={navigate}/>:
       shelf?<Cards {...settings} units={group}/>:
-      <LessonPage {...settings} key={path} unit={unit} group={group} navigate={navigate}
+      <LessonPage {...settings} key={path} unit={unit} group={group} navigate={navigate} fromTraining={previous.current?.href==='#drill'}
         fresh={()=>navigate('#challenge/'+newSeed())}/>}
   </div>
 }

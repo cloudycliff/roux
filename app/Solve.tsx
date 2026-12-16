@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, BookOpen, Box, Check, Eye, Play, RotateCcw } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, BookOpen, Box, Check, Eye, Hand, Play, RotateCcw } from 'lucide-react'
 import { CubeView, home, type Camera } from './CubeView'
-import { Dot, Header, Transport } from './controls'
-import { type Scheme } from './cube.ts'
-import { usePlayer } from './player'
+import { Header, Transport } from './controls'
+import { type Move, type Scheme } from './cube.ts'
+import { usePlayer, type Player } from './player'
+import { write } from './progress.ts'
+import { readTrials, SolveGrip, SolveTrial, SolveViews, trialKey } from './SolveTrial'
 import { describeMove, inverseMove } from './setup.ts'
 import {
   readSolveProgress, solveIds, solveLandmarks, solveRoute, solveVersion, type Branch, type SolveProgress,
@@ -13,20 +15,21 @@ import './solve.css'
 export { solveIds }
 type Stage=ReturnType<typeof solveRoute>['stages'][number]
 type Props={scheme:Scheme,id:string,change:(s:Scheme)=>void,navigate:(id:string)=>void}
+type Progress=SolveProgress&{trial?:number,setupStep?:number}
 
 const key=(id:string)=>`roux.solve.${id}`
 const defaults:SolveProgress={version:solveVersion,step:0,physical:false,branch:'A',grouped:false}
 // A live handoff survives a keyed remount even when storage is unavailable.
 // It never survives a refresh; a physical learner must then confirm their cube.
 let handoff:{id:string,saved:SolveProgress,confirm:boolean,invalid:boolean}|undefined
-function load(id:string) {
+function load(id:string):{saved:Progress,confirm:boolean,invalid:boolean} {
   if(handoff?.id===id)return handoff
   let raw=null
   try {raw=localStorage.getItem(key(id))} catch { /* storage disabled */ }
   const saved=raw===null?undefined:readSolveProgress(id,raw)
   return {saved:saved??defaults,invalid:raw!==null&&!saved,confirm:!!saved?.physical}
 }
-function save(id:string,progress:SolveProgress) {
+function save(id:string,progress:Progress) {
   try {localStorage.setItem(key(id),JSON.stringify(progress))} catch { /* storage disabled */ }
 }
 
@@ -43,7 +46,77 @@ function useStagePlayer(stage:Stage,physical:boolean,grouped:boolean,initial:num
   return {...player,play}
 }
 
-const views:[string,Camera][]=[['左前',home],['右前',[36,26]],['俯视',[0,80]],['底面',[-32,-50]],['背面',[145,22]]]
+type CheckpointProps={
+  route:ReturnType<typeof solveRoute>,stage:Stage,step:number,scheme:Scheme,branch:Branch,
+  p:Player,confirming:boolean,resume:()=>void,back:(ready:boolean)=>void
+}
+
+function Checkpoint({route,stage,step,scheme,branch,p,confirming,resume,back}:CheckpointProps) {
+  const [camera,setCamera]=useState<Camera>(home)
+  const {frames,stages}=route
+  const moves=route.moves.slice(0,p.end)
+  const done=p.time===p.end&&!p.playing
+  const i=p.reverse?Math.ceil(p.time)-1:Math.min(Math.floor(p.time),p.end-1)
+  const move=p.reverse?inverseMove(moves[i]):moves[i]
+  const current=stages.find(s=>s.begin+s.moves.length>i)!
+  const beat=current.beats.find(b=>current.begin+b.to>i)!
+  const {U,L,B}=scheme
+  function reset() {
+    p.seek(0)
+    setCamera(home)
+    resume()
+  }
+  return <div className="desk solve-setup" data-time={p.time} data-target={p.end}>
+    <div className="viewer" data-single-pass="true">
+      <div className="stage">
+        <div className="stage-top row">
+          <button className="link" onClick={()=>back(false)}><ArrowLeft/>退出摆题</button>
+          <b>摆实物 · {Math.floor(p.time)} / {p.end} 手</b>
+          <button className="reset" aria-label="复位视角" onClick={()=>setCamera(home)}><RotateCcw/><span>复位视角</span></button>
+        </div>
+        <SolveGrip scheme={scheme} setup={p.time<stages[1].begin+1}/>
+        <div className="models">
+          <CubeView cube={done?frames[p.end]:frames[i]} scheme={scheme} camera={camera} onCamera={setCamera}
+            move={done||confirming?undefined:moves[i]} progress={done||confirming?0:p.time-i}
+            targets={beat.targets} callouts={false} aids={{trail:!confirming,focus:false,labels:true,xray:false}}/>
+        </div>
+        <SolveViews camera={camera} setCamera={setCamera}/>
+        <div className="solve-caption" aria-live="polite">
+          {confirming?'请先核对实物':done?'已停在所选整步，请对照实物':
+            <><span>{p.reverse?'退回':Number.isInteger(p.time)?'下一手':p.playing?'跟转':'已暂停'}</span>
+              <strong>{move}</strong>{describeMove(move)}</>}
+        </div>
+      </div>
+      {confirming?<div className="solve-confirm">
+        <b>确认摆题进度 · {p.time} / {p.end} 手</b>
+        <p>若换过持方，请先还原实物，按新拿法重新摆题。{solveLandmarks(frames[p.time],scheme)}</p>
+        <button className="primary" onClick={resume}>实物与画面一致，继续</button>
+        <button className="link" onClick={reset}>从复原态重新摆题</button>
+      </div>:<>
+        <Transport p={p} moves={moves}/>
+        <div className="solve-confirm">
+          {done&&<p>{solveLandmarks(frames[p.end],scheme)}</p>}
+          <button className="primary" disabled={!done} onClick={()=>back(true)}>我已核对实物，回到停点</button>
+          <button className="link" onClick={reset}><RotateCcw/>重新摆题</button>
+        </div>
+      </>}
+    </div>
+    <section className="panel">
+      <div className="row solve-meta"><b>从复原态摆到停点</b><span>共 {p.end} 手</span></div>
+      <h1>{stage.name}{['eo','lr','ep'].includes(stage.id)&&` · 5${branch}`} · {step?`第 ${step} 手后`:'段首'}</h1>
+      <p>先拿成{L}顶、{B}前、{U}左。{moves.includes("z'")&&"看到 z' 才把整颗逆时针转 90°，之后不要跟着中心换拿法。"}网页只演示，不读取实物。逐手跟转，最后自行核对。</p>
+      <div className="steps-title row"><span>累计手顺</span><small>{done?'已到停点':beat.title}</small></div>
+      <div className="solve-groups">
+        {stages.filter(s=>s.begin<p.end).map(s=><div key={s.id}>
+          <span>{s.name}</span>
+          <code>{moves.slice(s.begin,s.begin+s.moves.length).map((m,j)=>
+            <b key={j} className={!done&&s.begin+j===i?'active':''}>{m}</b>)}</code>
+        </div>)}
+      </div>
+      <p className="solve-tip">拖动时间轴只会移动屏幕进度。实物不确定转到哪里时，请先还原再重新摆题。</p>
+    </section>
+  </div>
+}
 
 export function Solve({scheme,id='setup',change,navigate}:Props) {
   const index=Math.max(0,solveIds.indexOf(id))
@@ -53,11 +126,33 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
   const [grouped,setGrouped]=useState(saved.grouped)
   const [confirming,setConfirming]=useState(confirm)
   const [labels,setLabels]=useState(true)
-  const {stages,moves:allMoves}=useMemo(()=>solveRoute(scheme,branch),[scheme,branch])
+  const route=useMemo(()=>solveRoute(scheme,branch),[scheme,branch])
+  const {stages,moves:allMoves}=route
   const stage=stages[index],next=stages[index+1]
   const {moves,beats,frames}=stage
   const p=useStagePlayer(stage,physical,grouped,saved.step)
   const step=Math.round(p.time)
+  const [trials,setTrials]=useState(()=>readTrials(stage,branch))
+  const [origin,setOrigin]=useState(()=>!physical&&saved.trial!==undefined&&Number.isInteger(saved.trial)&&trials.histories[saved.trial]
+    ?saved.trial:undefined)
+  const activeHistory=origin===undefined?undefined:trials.histories[origin]
+  const commit=useCallback((history:Move[])=>{
+    if(origin===undefined)return
+    setTrials(prev=>prev.last===origin&&prev.histories[origin]===history?prev:
+      {...prev,last:origin,histories:{...prev.histories,[origin]:history}})
+  },[origin])
+  useEffect(()=>{
+    if(trials.last!==null)write(trialKey(stage.id,branch),trials)
+  },[trials,stage.id,branch])
+
+  // The setup player is bounded by the chosen demo frame. In particular the
+  // scramble grip is route.frames[0], not a sequence of extra setup moves.
+  const target=stage.begin+step
+  const prefix=useMemo(()=>allMoves.slice(0,target),[allMoves,target])
+  const [preparing,setPreparing]=useState(()=>physical&&target>0&&saved.setupStep!==undefined&&
+    Number.isInteger(saved.setupStep)&&saved.setupStep>=0&&saved.setupStep<=target)
+  const prep=usePlayer(prefix,1100,preparing?saved.setupStep:0)
+  const setupStep=preparing?Math.round(prep.time):undefined
   const done=p.time===moves.length
   const i=p.reverse?Math.ceil(p.time)-1:Math.min(Math.floor(p.time),moves.length-1)
   const move=p.reverse?inverseMove(moves[i]):moves[i]
@@ -75,16 +170,17 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
 
   useEffect(()=>{handoff=undefined},[])
   useEffect(()=>{
-    save(stage.id,{version:solveVersion,step,physical,grouped,branch})
-  },[stage.id,step,physical,grouped,branch])
+    save(stage.id,{version:solveVersion,step,physical,grouped,branch,trial:origin,setupStep})
+  },[stage.id,step,physical,grouped,branch,origin,setupStep])
 
   function go(target:string,at?:number) {
     p.pause()
+    prep.pause()
     const {saved:record,invalid}=load(target)
     const position=at??(branch===record.branch?record.step:0)
     if(stage.id===target){seek(position);return}
     const progress={version:solveVersion,step:position,branch,physical,grouped}
-    const consecutive=done && next?.id===target && position===0 && !confirming
+    const consecutive=done && next?.id===target && position===0 && !confirming && !preparing
     handoff={id:target,saved:progress,invalid:invalid && at===undefined,
       confirm:physical && !consecutive && (target!=='setup'||position>0)}
     save(target,progress)
@@ -106,13 +202,29 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
     setGrouped(real)
     setConfirming(real && stage.begin+step>0)
   }
+  function attempt(from:number) {
+    p.seek(step)
+    setPhysical(false)
+    setConfirming(false)
+    setOrigin(from)
+    window.scrollTo({top:0})
+  }
+  function prepare() {
+    switchMode(true)
+    prep.seek(0)
+    setPreparing(true)
+    setConfirming(false)
+    window.scrollTo({top:0})
+  }
   function pick(path:Branch) {
     if(path===branch)return
-    p.seek(Math.min(p.time,fork))
+    p.seek(Math.min(step,fork))
+    setTrials(readTrials(stage,path))
     setBranch(path)
     if(physical && p.time>fork)setConfirming(true)
   }
   useEffect(()=>{
+    if(origin!==undefined||preparing)return
     function keys(e:KeyboardEvent) {
       if(confirming||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||
         (e.target instanceof HTMLElement && e.target.matches('input,button,select,a,summary')))return
@@ -122,15 +234,17 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
     }
     window.addEventListener('keydown',keys)
     return ()=>window.removeEventListener('keydown',keys)
-  },[confirming,p])
+  },[confirming,p,origin,preparing])
 
   return <>
     <Header scheme={scheme} change={s=>{
-      if(physical && (D!==s.D||L!==s.L) && stage.begin+p.time>0) {
+      if(preparing && (D!==s.D||L!==s.L)) {
+        prep.seek(Math.round(prep.time));setConfirming(true)
+      } else if(physical && (D!==s.D||L!==s.L) && stage.begin+p.time>0) {
         p.seek(step);setConfirming(true)
       }
       change(s)
-    }} pause={p.pause} midSetup={physical && stage.begin+p.time>0} title="完整复原"/>
+    }} pause={preparing?prep.pause:p.pause} midSetup={physical && stage.begin+p.time>0} title="完整复原"/>
     <main className="wrap solve" data-stage={stage.id} data-time={p.time} data-branch={branch}>
       <nav className="solve-nav" aria-label="完整复原阶段">
         {stages.map((s,j)=><button key={s.id} data-stage={s.id} aria-label={s.name}
@@ -139,31 +253,31 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
         </button>)}
       </nav>
       {invalid&&<p role="status" className="feedback">本段记录已失效或课程已更新，已回到本段开头。</p>}
+      {origin!==undefined?<SolveTrial stage={stage} scheme={scheme} branch={branch}
+        origin={origin} demoStep={step} history={activeHistory??[]} commit={commit} labels={labels}
+        initialCamera={camera} back={()=>{setOrigin(undefined);window.scrollTo({top:0})}}/>:
+      preparing?<Checkpoint route={route} stage={stage} step={step} branch={branch} scheme={scheme} p={prep}
+        confirming={confirming} resume={()=>setConfirming(false)} back={ready=>{
+          prep.pause();setPreparing(false);setConfirming(!ready);window.scrollTo({top:0})
+        }}/>:
       <div className="desk">
         <div className="viewer" ref={viewer} data-single-pass={physical||grouped||stage.id==='eo'}>
           <div className="stage">
             <div className="stage-top row">
-              <div className="segment">
+              <div className="segment modes">
                 <button aria-pressed={!physical} onClick={()=>physical&&switchMode(false)}><Play/>演示</button>
+                <button onClick={()=>attempt(step)} data-action="trial"><Hand/>自己试</button>
                 <button aria-label="拿实物跟练" aria-pressed={physical} onClick={()=>!physical&&switchMode(true)}><Box/>实物跟练</button>
               </div>
               <button className="reset" aria-label="复位视角" onClick={()=>setCamera(defaultView)}><RotateCcw/><span>复位视角</span></button>
             </div>
-            <div className="solve-hold">
-              {setup?'打乱拿法':'复原目标'}
-              {(setup?[['顶',L],['前',B],['左',U]] as const:[['底',D],['左',L],['前',F]] as const).map(([side,color])=>
-                <b key={side}><Dot color={color}/>{color}{side}</b>)}
-            </div>
+            <SolveGrip scheme={scheme} setup={setup}/>
             <div className="models">
               <CubeView cube={done?frames.at(-1)!:frames[i]} scheme={scheme} camera={camera} onCamera={setCamera}
                 move={done||confirming?undefined:moves[i]} progress={done||confirming?0:p.time-i}
                 targets={beat.targets} callouts={false} aids={{trail:!confirming,focus:false,labels,xray:false}}/>
             </div>
-            <div className="view-row row">
-              <span>拖动只换视角</span>
-              <div className="views">{views.map(([label,cam])=>
-                <button key={label} onClick={()=>setCamera(cam)} aria-pressed={cam[0]===camera[0]&&cam[1]===camera[1]}>{label}</button>)}</div>
-            </div>
+            <SolveViews camera={camera} setCamera={setCamera}/>
             <div className="solve-caption" aria-live="polite">
               {confirming?`上次停点 · ${stage.name} ${step}/${moves.length}`:
                 done?<><Check/>{next?'本段结束，请先自检':'示例已复原 · 翻看六面'}</>:
@@ -176,6 +290,7 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
             <p>{setup?'打乱拿法':'复原目标'}：{hold}。请对照屏幕，确认已跟到这里。若换过持方或不确定，请从复原态重新打乱。</p>
             <p>{solveLandmarks(frames[step],scheme)}</p>
             <button className="primary" onClick={()=>setConfirming(false)}>我已跟到这里</button>
+            {target>0&&<button className="secondary" data-action="prepare" onClick={prepare}>从复原态摆到这里 · {target} 手</button>}
             <button className="link" onClick={restart}>从复原态重新打乱</button>
           </div>:<>
             <Transport p={p} moves={moves}/>
@@ -193,6 +308,14 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
             <span>全程 {stage.begin+Math.floor(p.time)} / {allMoves.length} 手</span>
           </div>
           <h1>{done?(next?`${stage.name} · 停下核对`:'六面都好了吗？'):atFork?'最后一手，往哪边转？':beat.title}</h1>
+          {!p.playing&&p.time!==step&&<p className="solve-tip">暂停在半手，自己试和实物摆题会取最近的整步。</p>}
+          {!confirming&&<div className="solve-actions">
+            <button className="link" onClick={()=>attempt(step)}><Hand/>{trials.histories[step]?'继续':'从'}{step===0?'段首':`第 ${step} 手后`}{trials.histories[step]?'的尝试':'自己试'}</button>
+            {trials.last!==null&&trials.last!==step&&<button className="link" data-action="resume-trial" onClick={()=>attempt(trials.last!)}>
+              继续我的尝试 · {trials.last===0?'段首':`第 ${trials.last} 手后`}
+            </button>}
+            {target>0&&<button className="link" data-action="prepare" onClick={prepare}><Box/>从复原态摆到这里 · {target} 手</button>}
+          </div>}
           {checked&&<div role="status" className="solve-check">
             <b><Check/>第 {checked.to} 手自检</b><p>{checked.check}</p>
           </div>}
@@ -244,9 +367,10 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
             {stage.id==='cmll'&&<a href="#cards">U 类与 J 卡</a>}
             {lse&&stage.id!=='eo'&&<button className="link" onClick={()=>go('eo',fork)}>回到 EO 岔路</button>}
             <a href="#basics">转动记号</a>
+            <a href="#examples">更多完整实例</a>
           </div>
         </section>
-      </div>
+      </div>}
     </main>
   </>
 }

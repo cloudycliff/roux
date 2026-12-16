@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { apply, type Cube, type Move } from './cube.ts'
 
-type Attempt = {start:Cube,history:Move[],pending?:Move,undo?:boolean}
+type Attempt = {start:Cube,history:Move[],pending?:Move,undo?:boolean,future?:Move[]}
 
 // The demo cursor belongs to the player. A practice move is committed only
 // when its animation has reached a legal boundary, including when undoing.
@@ -18,7 +18,10 @@ export function usePractice(initial:Cube,auto:boolean,restored?:Pick<Attempt,'st
     const tick=(now:number)=>{
       const t=Math.min(1,Math.max(0,(now-start)/duration))
       if(t>=1) {
-        setAttempt({start:attempt.start,history:attempt.undo?attempt.history.slice(0,-1):[...attempt.history,move]})
+        const {start,history,future=[]}=attempt
+        setAttempt(attempt.undo
+          ?{start,history:history.slice(0,-1),future:[...future,history.at(-1)!]}
+          :{start,history:[...history,move],future})
         setFraction(0)
       } else {
         setFraction(t*t*(3-2*t))
@@ -32,7 +35,7 @@ export function usePractice(initial:Cube,auto:boolean,restored?:Pick<Attempt,'st
     setFraction(0);setAttempt({start,history:[]});setActive(true)
   }
   function turn(pending:Move) {
-    setAttempt(prev=>!prev || prev.pending?prev:{...prev,pending})
+    setAttempt(prev=>!prev || prev.pending?prev:{...prev,pending,future:[]})
   }
   function undo() {
     const m=attempt?.history.at(-1)
@@ -40,6 +43,10 @@ export function usePractice(initial:Cube,auto:boolean,restored?:Pick<Attempt,'st
     const inverse=(m.length===1?m+"'":m.endsWith('2')?m:m[0]) as Move
     setAttempt({...attempt,pending:inverse,undo:true})
   }
+  function redo() {
+    setAttempt(prev=>!prev||prev.pending||!prev.future?.length?prev:
+      {...prev,pending:prev.future.at(-1),future:prev.future.slice(0,-1)})
+  }
   const cube=useMemo(()=>attempt?apply(attempt.start,attempt.history):initial,[initial,attempt])
-  return {active,attempt,cube,turn,undo,begin,setActive,fraction}
+  return {active,attempt,cube,turn,undo,redo,canRedo:!!attempt?.future?.length,begin,setActive,fraction}
 }

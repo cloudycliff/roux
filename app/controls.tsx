@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, Check, ChevronDown, CircleHelp, Pause, Play, Repeat, Rewind, RotateCcw, StepBack, StepForward, Undo2, X } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, CircleHelp, Pause, Play, Redo2, Repeat, Rewind, RotateCcw, StepBack, StepForward, Undo2, X } from 'lucide-react'
 import { colors, directions, faces, layerNames, schemes, standard, type Scheme, type Color, type Move } from './cube.ts'
 import type { Player } from './player.ts'
 
@@ -13,7 +13,8 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
   const [help,setHelp]=useState(false)
   const modal=useRef<HTMLDialogElement>(null)
   const page=window.location.hash.slice(1).split('/')[0]||'home'
-  const active=['home','solve','cards','challenge'].includes(page)?page:'basics'
+  const active=page==='full'?'cards':
+    ['home','solve','cards','challenge','lab','drill','examples'].includes(page)?page:'basics'
   function open(showHelp:boolean) {
     pause();setDraft(scheme);setHelp(showHelp);modal.current?.showModal()
   }
@@ -21,7 +22,7 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
     <header><div className="wrap bar">
       <a href="#home" className="brand"><img src={new URL('./cube.svg',import.meta.url).href} alt=""/>桥式自习室</a>
       <nav className="site-nav" aria-label="主导航">
-        {[['home','学习地图'],['solve','完整复原'],['basics','入门课程'],['cards','公式速查'],['challenge','独立挑战']].map(([key,text])=>
+        {[['home','学习地图'],['solve','完整复原'],['basics','入门课程'],['examples','整解示例'],['lab','原理实验室'],['drill','专项训练'],['cards','公式速查'],['challenge','独立挑战']].map(([key,text])=>
           <a key={key} href={'#'+key} aria-current={active===key?'page':undefined}>{text}</a>)}
       </nav>
       <span className="sr-only">{title}</span>
@@ -37,7 +38,8 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
         {help?<div className="guide">
           <h3>看懂这一手</h3><p>点播放看完整示范，点动作卡可单看一手或一组；整解中点一组可回到组首。拖时间轴可以停在半路。虚线圈是起点，箭头表示转动方向。拖动魔方只改变视角，不改变持方。</p>
           <h3>拿实物跟练</h3><p>从复原态跟转，摆到题面就停。整解使用独立的打乱持方，请按画面提示拿好。切题后本机保留整步，回来时先核对实物再继续。</p>
-          <h3>自己试</h3><p>角棱配对可以接管演示的整步；其他分课从题面独立尝试。用按钮转层，或切换到「拖贴纸」。回演示后仍可继续本次尝试。</p>
+          <h3>自己试</h3><p>从题面独立练习，或接管演示的最近整步试一条新路。接管属于探索，不计入独立成绩。用按钮转层，或切换到「拖贴纸」。回演示后仍可继续本次尝试。</p>
+          <h3>实验与训练</h3><p>在实验室点贴纸选择或追踪一枚块，拖动只改变镜头。想检验自己是否会了，到专项训练换一题。记录和收藏只保留在当前浏览器。</p>
           <h3>记号速查</h3><p>U 顶、D 底、L 左、R 右、F 前、B 后。正对该面时，单字母是顺时针 90°，′ 是逆时针，2 是半圈。M 是左右之间的中层，跟 L 同向；E 跟 D，S 跟 F。</p>
           <p>r 表示右边两层同转，z 是面向正面转动整颗魔方。键盘：演示中空格播放或暂停，左右键逐手进退；练习中按单层名字母转动，Shift 加字母逆转。</p>
         </div>:<>
@@ -90,14 +92,14 @@ export function Transport({p,moves}:{p:Player,moves:Move[]}) {
 }
 
 type ManualProps={
-  history:Move[], busy:boolean, turn:(m:Move)=>void, undo:()=>void, reset:()=>void,
+  history:Move[], busy:boolean, turn:(m:Move)=>void, undo:()=>void, redo?:()=>void, reset:()=>void,
   back:()=>void, drag:boolean,toggleDrag:()=>void,extended?:boolean,backLabel?:string
 }
-export function Manual({history,busy,turn,undo,reset,back,drag,toggleDrag,extended,backLabel='回演示'}:ManualProps) {
+export function Manual({history,busy,turn,undo,redo,reset,back,drag,toggleDrag,extended,backLabel='回演示'}:ManualProps) {
   const [suffix,setSuffix]=useState<''|"'"|'2'>('')
   useEffect(()=>{
     const handle=(e:KeyboardEvent)=>{
-      if(e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]')||
+      if(e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]:not(.checkpoint)')||
         (e.target instanceof HTMLElement&&e.target.matches('select,input,textarea')))return
       const layer=layerNames.find(l=>l===e.key.toUpperCase())
       if(layer&&!busy)turn(`${layer}${e.shiftKey?"'":suffix}`)
@@ -118,6 +120,7 @@ export function Manual({history,busy,turn,undo,reset,back,drag,toggleDrag,extend
       <button disabled={busy||!history.length} onClick={undo} title="撤销"><Undo2/>撤销</button>
       <button onClick={reset}><RotateCcw/>重试</button>
       <button onClick={back}><ArrowLeft/>{backLabel}</button>
+      {redo&&<button disabled={busy} onClick={redo} title="重做"><Redo2/>重做</button>}
     </div>
   </div>
 }

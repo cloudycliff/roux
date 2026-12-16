@@ -1,0 +1,136 @@
+.fc {padding-bottom:48px}
+.fc .eyebrow {color:var(--green);font-size:13px;font-weight:700;letter-spacing:.06em}
+.fc h1 {margin:9px 0;font-size:clamp(21px,2.1vw,29px)}
+.fc h2 {font-size:18px}
+.fc small,.fc .fc-legend {display:block;color:var(--muted);font-size:13px;line-height:1.7}
+.fc .fc-row {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.fc .fc-link,.fc .fc-nav a,.fc .fc-pair a {
+  color:var(--green);display:inline-flex;align-items:center;gap:6px;min-height:38px;font-size:14px;font-weight:650
+}
+.fc .fc-link:hover,.fc .fc-nav a:hover,.fc .fc-pair a:hover {text-decoration:underline}
+.fc .fc-nav {margin:12px 0;font-size:13px;color:var(--muted)}
+.fc .fc-diagram {display:block;max-width:100%;height:auto;user-select:none}
+.fc .fc-hero {padding:clamp(20px,3vw,38px);margin-top:23px;background:#e0f2ec;border-radius:22px;gap:16px}
+.fc .fc-hero .primary {width:auto;padding-inline:23px}
+.fc .fc-hero>div {flex:1 1 460px}
+.fc .fc-filters,.fc .fc-groups {display:flex;flex-wrap:wrap;gap:7px;margin:20px 0 11px}
+.fc :is(.fc-filters,.fc-groups) button {
+  min-width:48px;min-height:41px;padding:7px 13px;border:1px solid var(--line);background:white;color:#416162
+}
+.fc :is(.fc-filters,.fc-groups) button:hover {border-color:#599e91}
+.fc :is(.fc-filters,.fc-groups) [aria-pressed=true] {color:white;background:var(--green);border-color:var(--green)}
+.fc .fc-only {margin-left:auto}
+.fc .fc-legend {padding:4px 0 15px;border-bottom:1px solid var(--line)}
+.fc .fc-legend span:last-child {white-space:nowrap}
+.fc .fc-group {margin:20px 0 28px}
+.fc .fc-group h2 {display:flex;gap:12px;align-items:center;margin-bottom:12px;color:var(--green);font-size:20px}
+.fc .fc-group h2 span {font-size:14px;color:#496162;font-weight:500}
+.fc .fc-cards {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.fc .fc-cards article,.fc .fc-options button {
+  position:relative;border-radius:16px;border:1px solid var(--line);background:white;font-size:14px;text-align:center
+}
+.fc .fc-cards article:has(a:hover),.fc .fc-options button:not(:disabled):hover {border-color:#399784;box-shadow:0 4px 14px #003a3010}
+.fc .fc-cards a {display:grid;align-content:start;height:100%;padding:10px 9px 15px;border-radius:inherit;gap:8px}
+.fc .fc-cards b {text-align:left;padding:2px 6px;color:var(--green);font-size:15px}
+.fc .fc-cards .fc-diagram {margin:auto;width:min(78%,120px)}
+.fc .fc-save {color:#627977;flex:none;width:40px;height:40px}
+.fc .fc-cards .fc-save {position:absolute;top:2px;right:2px}
+.fc .fc-save[aria-pressed=true] {color:var(--green);background:var(--pale)}
+.fc .fc-end,.fc .fc-empty {margin-top:24px;padding:17px 22px;background:white;border-radius:14px;font-size:14px}
+
+.fc .fc-layout {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(385px,1fr);gap:16px;align-items:start}
+.fc .fc-read,.fc .fc-more,.fc .fc-question,.fc .fc-pick {
+  min-width:0;padding:clamp(18px,2vw,28px);border:1px solid var(--line);border-radius:20px;background:white
+}
+.fc .fc-read,.fc .fc-more {grid-column:2}
+.fc .fc-read h1 {font-size:clamp(20px,1.75vw,25px);margin:0}
+.fc .fc-read>.fc-row:first-child {flex-wrap:nowrap}
+.fc .fc-start {display:grid;grid-template-columns:minmax(106px,36%) 1fr;align-items:center;gap:16px;margin:12px 0}
+.fc .fc-start .fc-diagram {width:100%;max-width:177px;margin:auto}
+.fc .fc-start b,.fc .fc-explain b {font-size:14px}
+.fc .fc-start .segment {width:fit-content;margin:9px 0}
+.fc .fc-start .segment button {padding:0 9px;min-width:33px}
+.fc .fc-read p {font-size:15px;margin:8px 0}
+.fc .fc-practice {border-top:1px solid var(--line);margin-top:14px;padding-top:9px}
+.fc .fc-practice .link {font-size:14px}
+.fc .fc-demo {grid-column:1;grid-row:1/3;position:static}
+.fc .fc-demo .models {height:clamp(235px,36svh,395px)}
+.fc .fc-demo .link {font-size:13px}
+.fc .fc-demo .view-row {padding-bottom:9px}
+.fc .fc-explain {padding:16px clamp(15px,2vw,25px) 21px;border-top:1px solid var(--line)}
+.fc .fc-beats {display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.fc .fc-beats button {
+  padding:9px 11px;border:1px solid var(--line);min-height:42px;color:#416661;text-align:left;min-width:0
+}
+.fc .fc-beats [aria-current] {border-color:#6db6a6;color:#056459;background:#eaf7f3}
+.fc .fc-beats svg {width:13px}
+.fc code {font:650 16px/1.55 Consolas,monospace;word-spacing:.12em;overflow-wrap:anywhere}
+.fc .fc-explain p,.fc .fc-more p {font-size:14px;margin:10px 0}
+.fc .fc-grip {padding:12px 14px;background:#fbf7ed;border-radius:11px;color:#705b34}
+.fc .fc-compare {padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:9px}
+.fc .fc-pair {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fc .fc-pair>div {padding:12px 6px 9px;border-radius:12px;background:#f2f7f5;text-align:center;font-size:13px}
+.fc .fc-pair>div+div {background:#f6f6f2}
+.fc .fc-pair .fc-diagram {width:min(100%,150px);margin:0 auto 8px}
+.fc .fc-pair a,.fc .fc-pair b {display:flex;align-items:center;justify-content:center;min-height:38px;font-size:13px}
+.fc .fc-pair strong {color:#224745}
+
+.fc .fc-quiz-grid {display:grid;grid-template-columns:minmax(310px,2fr) minmax(0,3fr);align-items:start;gap:18px}
+.fc .fc-question {background:#e6f3ef;text-align:center;position:sticky;top:12px}
+.fc .fc-question .eyebrow {justify-content:center}
+.fc .fc-question .fc-diagram {margin:20px auto;width:clamp(198px,31svh,300px)}
+.fc .fc-question p,.fc .fc-pick p {font-size:14px}
+.fc .fc-pick h2 {margin:0 0 7px}
+.fc .fc-pick .fc-groups {display:grid;grid-template-columns:repeat(8,1fr);margin:14px 0 24px}
+.fc .fc-groups button {min-width:0;padding:8px 2px;background:#f5f8f7}
+.fc .fc-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
+.fc .fc-options button {flex-direction:column;padding:13px 6px;font-size:13px}
+.fc .fc-options .fc-diagram {width:min(90%,112px)}
+.fc .fc-pick .feedback {margin-bottom:14px}
+.fc .fc-result h2 {margin:10px 0;font-size:21px}
+.fc .fc-result code {display:block;padding:9px 13px;margin:5px 0 9px;background:var(--pale);border-radius:10px;color:#075b52}
+.fc .fc-result .fc-start {grid-template-columns:30% 1fr;margin:18px 0}
+.fc .fc-pick .primary {margin-top:14px}
+@media(max-width:1050px) {
+  .fc .fc-cards {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .fc .fc-start {gap:10px}
+  .fc .fc-start .segment button {padding:0 7px}
+}
+@media(max-width:850px) {
+  .fc .fc-layout,.fc .fc-quiz-grid {display:flex;flex-direction:column;gap:12px;align-items:stretch}
+  .fc .fc-cards {grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .fc .fc-question {position:static;display:grid;grid-template-columns:minmax(120px,36%) 1fr;column-gap:15px;text-align:left}
+  .fc .fc-question .eyebrow {justify-content:start}
+  .fc .fc-question .fc-diagram {grid-column:1;grid-row:1/4;width:100%;margin:auto}
+  .fc .fc-filters button {min-width:40px;padding:7px 11px}
+  .fc .fc-hero {margin-top:14px;gap:8px}
+  .fc .fc-read,.fc .fc-more,.fc .fc-question,.fc .fc-pick {padding:16px;border-radius:16px}
+  .fc .fc-demo .models {height:clamp(210px,31svh,320px)}
+}
+@media(max-width:850px) and (min-height:640px) {
+  .fc .fc-question {position:sticky;top:0;z-index:2}
+  .fc .fc-pick button {scroll-margin-top:245px}
+}
+@media(max-width:570px) {
+  .fc .fc-hero .primary {width:100%}
+  .fc .fc-filters {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:13px 0}
+  .fc .fc-filters button {padding:5px 3px}
+  .fc .fc-only {grid-column:3/5;grid-row:1;margin:0}
+  .fc .fc-filters button:first-child {grid-column:span 2}
+  .fc .fc-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fc .fc-nav {margin:6px 0}
+  .fc .fc-pick .fc-groups {grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0 16px}
+  .fc .fc-question h1 {font-size:18px;margin:6px 0}
+  .fc .fc-question p,.fc .fc-pick p,.fc .fc-read small {font-size:13px}
+  .fc .fc-options {gap:5px}
+  .fc .fc-options button {padding:8px 3px;font-size:12px}
+  .fc .fc-start .segment button {min-width:30px;padding:0 6px}
+  .fc .fc-read .fc-start {grid-template-columns:minmax(0,1fr) auto}
+  .fc .fc-read .fc-start small {max-width:155px}
+  .fc .fc-practice {gap:2px}
+  .fc .fc-practice .link,.fc .fc-practice .fc-link {font-size:13px}
+  .fc .fc-demo .views {margin:0;gap:1px}
+  .fc .fc-question {column-gap:11px;padding:14px}
+  .fc .fc-result .fc-start {display:block}
+  .fc .fc-result .fc-diagram {margin:0 auto 12px}
+}

@@ -144,7 +144,7 @@ export function PhysicalSetup({lesson,scheme,player:p,onBack,onReady}:Props) {
       <div className="row kicker"><span><Box/>拿实物跟练</span><span>{lesson.name}</span></div>
       <h1>{done?'对照手里的两块':start?'从复原的魔方开始':'保持拿法，跟着转层'}</h1>
       {done?<div className="setup-finish">
-        <p>先别转下一手。{moves.includes('M')?'中层转过后，中心色会变，别重新调整拿法。':''}对照两块的位置和贴纸朝向。</p>
+        <p>先别转下一手。{moves.some(m=>'MESr'.includes(m[0]))?'转过中层后，中心色可能会变，别重新调整拿法。':''}对照两块的位置和贴纸朝向。</p>
         <details className="setup-checks" ref={checksRef} open>
           <summary>核对题面 · 两处<ChevronDown/></summary>
           {checks.map(c=><div className="check-piece" key={c.id}>
