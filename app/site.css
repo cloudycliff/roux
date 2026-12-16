@@ -88,7 +88,7 @@ body:has(.checkpoint[open]) {overflow:hidden}
   .stage-links a {padding:8px;font-size:13px}
   .card-shelf {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:1100px) {
+@media(max-width:1230px) {
   .site .bar {height:auto;flex-wrap:wrap;padding:9px 0 0}
   .site-nav {order:3;flex-basis:100%;height:44px;justify-content:space-between;margin:4px 0 0;gap:5px}
 }
@@ -102,6 +102,7 @@ body:has(.checkpoint[open]) {overflow:hidden}
 }
 @media(max-width:600px) {
   .site-nav {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:auto;gap:0}
+  .site-nav a[href="#home"] {display:none}
   .site-nav a {font-size:13px;min-height:36px;justify-content:center}
   .site-nav a:last-child {border-radius:8px;background:#e4f5ef}
   .checkpoint {padding:0 8px 10px}

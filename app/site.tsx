@@ -12,6 +12,7 @@ import { LessonPage } from './LessonPage'
 import { Examples, examples } from './Examples'
 import { Lab } from './Lab'
 import { Training } from './Training'
+import { Advanced, advanced } from './Advanced'
 import { FullLibrary } from './FullLibrary'
 import { fullCases } from './fullCmll'
 import { drill } from './drills'
@@ -54,6 +55,7 @@ function Site() {
     return d?drill(d.kind,d.seed,scheme,d.filter):undefined
   },[topic,id,scheme])
   const extra=useMemo(()=>{
+    if(topic==='advanced')return advanced.find(c=>c.id===id)
     if(topic==='examples')return examples(scheme).find(e=>e.id===id)
     if(topic==='lab'&&id)return fullCases(scheme).find(e=>e.id===id)
     if(topic==='full'){
@@ -88,7 +90,7 @@ function Site() {
     const link=(e.target as Element).closest('a')?.getAttribute('href')
     if(link?.startsWith('#')){
       e.preventDefault()
-      navigate(link==='#challenge'&&topic==='solve'?`#challenge/${newSeed()}`:link)
+      navigate(link==='#challenge'&&(topic==='solve'||topic==='advanced')?`#challenge/${newSeed()}`:link)
     }
   }
   useEffect(()=>{
@@ -117,7 +119,7 @@ function Site() {
       const nextTopic=exercise&&(exercise.topic==='basics'?'pair':order[order.indexOf(exercise.topic)+1])
       const reviewing=exercise&&(before===topic?!unit.blind:topic!==nextTopic)
       const fromPair=before==='pair'&&topic!=='fb'&&pairs.some(l=>l.question?.unaided&&prev.href==='#pair/'+l.id)
-      const leavingTask=before==='challenge'||before==='solve'||fromPair||/^#(drill|examples)\//.test(prev.href)
+      const leavingTask=before==='challenge'||before==='solve'||fromPair||/^#(drill|examples|advanced)\//.test(prev.href)
       const toCard=(topic==='cards'||topic==='full')&&before!=='cards'&&before!=='full'&&before!=='drill'
       if(reviewing||(before!==topic&&(leavingTask||toCard)))back=prev
     }
@@ -149,6 +151,7 @@ function Site() {
       topic==='pair'?<PairLesson {...settings} id={pair.id} navigate={v=>navigate('#pair/'+v)}/>:
       topic==='solve'?<Solve {...settings} key={path} id={stage} navigate={v=>navigate('#solve/'+v)}/>:
       topic==='examples'?<Examples {...settings} id={extra?.id}/>:
+      topic==='advanced'?<Advanced {...settings} id={extra?.id}/>:
       topic==='lab'?<Lab key={path} {...settings} cardId={extra?.id} navigate={navigate}/>:
       topic==='full'?<FullLibrary {...settings} id={extra?.id}/>:
       topic==='drill'&&!exercise?<Training {...settings} navigate={navigate}/>:

@@ -6,5 +6,8 @@ export default defineConfig({
   server: { fs: {
     allow: ['./app/', './node_modules/'].map(dir=>fileURLToPath(new URL(dir,import.meta.url))),
   } },
-  build: { outDir: '../dist', emptyOutDir: true },
+  build: {
+    outDir: '../dist', emptyOutDir: true,
+    rollupOptions: {output: {manualChunks: {react: ['react', 'react-dom/client']}}},
+  },
 })

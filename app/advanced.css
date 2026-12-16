@@ -1,0 +1,34 @@
+.advanced {padding:36px 0 56px}
+.advanced .eyebrow,.advanced-chapters b {color:var(--green);font-size:14px;letter-spacing:.05em}
+.advanced-chapters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0}
+.advanced-chapters a {display:flex;flex-direction:column;background:white;padding:24px;border:1px solid var(--line);border-radius:20px}
+.advanced-chapters a:hover {border-color:#81b6ac}
+.advanced-chapters .row svg {width:28px;height:28px;color:var(--green)}
+.advanced-chapters h2 {font-size:20px;margin:16px 0 6px}
+.advanced-chapters p {margin-bottom:18px}
+.advanced-chapters a span {display:flex;align-items:center;gap:8px;color:var(--green);font-weight:650;margin-top:auto}
+.ahead .panel {gap:14px}
+.ahead .panel :is(h1,.related,.feedback,.point-action) {margin:0}
+.ahead .stage-top b {font-size:14px;color:var(--green)}
+.ahead .ahead-single {width:100%}
+.ahead summary {font-size:14px;cursor:pointer}
+.ahead .secondary[aria-pressed=true],.ahead-self [aria-pressed=true] {background:var(--pale);border-color:var(--green)}
+.ahead-inputs {display:grid;gap:10px}
+.ahead-inputs fieldset {margin:0;padding:8px 14px;min-width:0;border-radius:12px;border:1px solid var(--line)}
+.ahead-inputs legend {color:var(--green);font-weight:600;padding:0 5px}
+.ahead-inputs label {display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.ahead-inputs select {background:#f0f6f4;border-radius:8px;padding:8px;min-width:125px;margin:3px 0}
+.ahead-inputs button {min-width:25%}
+.ahead .ahead-route {display:grid;justify-content:start;gap:3px;font-size:14px}
+.ahead-route span {color:var(--muted);font-size:13px}
+.ahead-self button {padding:5px}
+@media(max-width:740px) {
+  .advanced {padding-top:20px}
+  .advanced-chapters {grid-template-columns:1fr;gap:10px;margin:16px 0}
+  .advanced-chapters a {padding:16px}
+  .advanced-chapters h2 {font-size:17px;margin-top:9px}
+  .ahead .models:has(.duo) {height:clamp(190px,48vw,300px)}
+  .ahead .view-row {justify-content:center}
+  .ahead .view-row>span {display:none}
+  .ahead .views button {padding:0 8px}
+}
