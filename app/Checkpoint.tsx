@@ -13,6 +13,7 @@ import { read, write } from './progress'
 type Props={
   scheme:Scheme;setup:Move[];storageKey:string;pause:()=>void
   evaluate?:Unit['assess'];prefix?:Move[];label?:string
+  compare?:(moves:Move[])=>void
 }
 type Saved={history:Move[];step:number}
 
@@ -29,7 +30,7 @@ export function Checkpoint(props:Props) {
   </div>
 }
 
-function Trial({scheme,setup,storageKey,evaluate,prefix=[],close}:Props&{close:()=>void}) {
+function Trial({scheme,setup,storageKey,evaluate,prefix=[],compare,close}:Props&{close:()=>void}) {
   const dialog=useRef<HTMLDialogElement>(null)
   const key=`point.${storageKey}.${setup.join('.')}`
   const [saved]=useState(()=>read<Saved>(key))
@@ -82,6 +83,8 @@ function Trial({scheme,setup,storageKey,evaluate,prefix=[],close}:Props&{close:(
           <button className="primary" disabled={!!pending} onClick={()=>setCheck(true)}>核对{evaluate?'本节目标':'六面复原'}</button>
           {check&&!pending&&<p role="status" className={'feedback '+((result?.ok??done)?'ok':'')}>
             {result?.message??(done?'六面已对齐。':'还未按当前持方还原六面，试试换个角度看。')}</p>}
+          {compare&&<button className="secondary" disabled={!!pending||!moves.length||moves.length>256}
+            onClick={()=>{close();compare(moves)}}>{moves.length>256?'对照最多支持 256 手':'用这条手顺替换个人路线并对照'}</button>}
           {!!setup.length&&<button className="secondary" onClick={()=>setMode(p.time?'confirm':'physical')}>
             <Box/>从复原态摆到此处 · {setup.length} 手</button>}
           <p>实物跟到停点后，关掉窗口自己试。若想跟回原示范，请先撤销自己试过的动作。</p>

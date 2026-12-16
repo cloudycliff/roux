@@ -1,0 +1,73 @@
+.block-ahead {padding-bottom:42px}
+.block-ahead > a,.block-ahead .ba-study > a {display:inline-block;color:var(--green);font-size:14px;font-weight:650;padding:18px 0}
+.block-ahead .ba-title,.block-ahead .ba-title span,.block-ahead .ba-title b,.block-ahead .ba-camera,
+.block-ahead .ba-choices,.block-ahead .ba-check {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.block-ahead .ba-title {gap:18px;margin-bottom:18px}
+.block-ahead h1 {margin:0}
+.block-ahead .ba-title b {gap:5px;color:var(--muted);font-size:13px}
+.block-ahead .ba-title .secondary {background:white;margin-left:auto;min-height:40px;padding:8px 13px;gap:7px}
+.block-ahead .ba-picker > div:first-child,.block-ahead .ba-modes {display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.block-ahead .ba-picker > div:first-child {padding:5px;background:#e6eeec;border-radius:14px}
+.block-ahead .ba-picker button,.block-ahead .ba-modes button {min-height:42px;color:#46615e}
+.block-ahead .ba-picker span {font:600 13px Consolas,monospace;opacity:.75}
+.block-ahead .ba-picker > div:first-child [aria-pressed=true] {background:white;color:var(--green);box-shadow:0 2px 5px #09383210}
+.block-ahead .ba-picker .ba-choices {margin:12px 0 14px}
+.block-ahead .ba-modes {grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:15px;border-bottom:1px solid var(--line)}
+.block-ahead .ba-modes button {border-radius:0;border-bottom:3px solid transparent}
+.block-ahead .ba-modes [aria-pressed=true] {border-color:var(--green);color:var(--green);font-weight:700}
+.block-ahead .ba-choices button,.block-ahead .ba-camera button {padding:7px 11px;border:1px solid var(--line);background:white;min-height:38px}
+.block-ahead .ba-choices button[aria-pressed=true] {color:#026355;border-color:#75b6aa;background:var(--pale)}
+.block-ahead .ba-choices button:hover,.block-ahead .ba-camera button:hover {border-color:#499688}
+.block-ahead .ba-camera {justify-content:center;padding:0 10px 15px;gap:5px}
+.block-ahead .ba-camera button {background:#ffffffda;min-height:35px;font-size:13px}
+.block-ahead .ba-stack {display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.block-ahead .ba-board-foot {padding:17px 22px}
+.block-ahead .ba-board-foot p,.block-ahead .ba-tail {font-size:13px;color:var(--muted)}
+.block-ahead .ba-board .models {height:clamp(248px,39vh,408px)}
+.block-ahead .ba-board .transport {padding-top:0}
+.block-ahead .ba-track {gap:4px;max-height:112px;overflow:auto}
+.block-ahead .ba-track button {font-family:Consolas,monospace;min-width:34px;padding:5px;min-height:34px}
+.block-ahead .ba-study {min-height:auto;gap:16px;overflow-wrap:anywhere;font-size:15px}
+.block-ahead .ba-study h2 {font-size:clamp(19px,1.7vw,23px);line-height:1.45}
+.block-ahead .ba-rubric {font-size:13px;font-weight:700;color:var(--green)}
+.block-ahead .ba-readout,.block-ahead .ba-warn {padding:12px 14px;border-radius:12px;line-height:1.75;font-size:14px;color:#14594f;background:var(--pale)}
+.block-ahead .ba-warn {color:#804f10;background:#fdf4e4}
+.block-ahead .ba-study summary {cursor:pointer;font-weight:600;color:var(--green);padding-block:4px}
+.block-ahead .ba-study code {font:600 15px/1.8 Consolas,monospace;overflow-wrap:anywhere}
+.block-ahead .ba-study label {line-height:1.65;font-weight:600;font-size:14px}
+.block-ahead .ba-study textarea {width:100%;resize:vertical;min-height:76px;border:1px solid #c7d9d5;border-radius:10px;margin-top:6px;padding:9px 11px;display:block;color:inherit;font-family:inherit;font-size:15px;line-height:1.6;font-weight:400}
+.block-ahead .ba-study textarea:focus-visible {outline:3px solid #39af9c;outline-offset:2px}
+.block-ahead .ba-check {cursor:pointer;flex-wrap:nowrap}
+.block-ahead .ba-check input {width:18px;height:18px;flex-shrink:0}
+.block-ahead .ba-slots {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.block-ahead .ba-slots button {padding:6px 2px;font-size:13px;min-height:43px}
+.block-ahead .ba-notes {border-top:1px solid var(--line);padding-top:17px;gap:14px}
+.block-ahead .ba-route {border:1px solid var(--line);border-radius:14px;padding:14px}
+.block-ahead .ba-route p,.block-ahead .ba-notes p {font-size:14px}
+.block-ahead .ba-route .row {flex-wrap:wrap;gap:6px}
+.block-ahead .ba-route .row span {font-size:13px;color:var(--muted)}
+.block-ahead .ba-hidden {max-width:440px;margin:16vh auto;text-align:center}
+.block-ahead .ba-hidden p {margin:15px 0 25px}
+.block-ahead .ba-tail {text-align:center;margin:20px 0}
+@media(min-width:851px) {
+  .block-ahead .desk:not(.physical) {grid-template-columns:minmax(0,1.3fr) minmax(390px,1fr)}
+}
+@media(max-height:780px) {
+  .block-ahead .ba-board {position:static}
+}
+@media(max-width:600px) {
+  .block-ahead > a {padding-block:12px}
+  .block-ahead .ba-title {gap:8px;margin-bottom:10px}
+  .block-ahead .ba-title span {order:3;flex-basis:100%}
+  .block-ahead .ba-title .secondary {min-height:36px;padding:6px 10px;font-size:13px}
+  .block-ahead .ba-picker > div:first-child {grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  .block-ahead .ba-choices {gap:5px}
+  .block-ahead .ba-picker button,.block-ahead .ba-choices button,.block-ahead .ba-modes button {font-size:13px;min-height:39px}
+  .block-ahead .ba-choices:not(.ba-slots) button {padding:6px 8px}
+  .block-ahead .ba-camera button {padding:6px 8px}
+  .block-ahead .ba-board .models {height:clamp(195px,30svh,280px)}
+  .block-ahead .ba-board-foot {padding:12px}
+  .block-ahead .ba-study {gap:13px;padding:16px}
+  .block-ahead .ba-study textarea {font-size:16px}
+  .block-ahead .ba-slots {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

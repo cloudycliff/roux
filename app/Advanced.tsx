@@ -1,8 +1,9 @@
-import { ArrowRight, type LucideIcon, ScanEye } from 'lucide-react'
+import { ArrowRight, Blocks, type LucideIcon, ScanEye } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { Settings } from './Library'
 import { Header } from './controls'
 import { EoAhead } from './EoAhead'
+import { BlockAhead } from './BlockAhead'
 import './advanced.css'
 
 type Chapter={
@@ -12,6 +13,8 @@ type Chapter={
 export const advanced:Chapter[]=[
   {id:'eo',title:'预看左右顶棱',step:'EO → LR',problem:'翻好棱以后，又得重新找块？',
     focus:'最后一手先别转。追一枚目标，再比较 M 和 M′ 各把它送到了哪里。',Page:EoAhead,Icon:ScanEye},
+  {id:'blocks',title:'搭桥预判',step:'FB → SB → CMLL',problem:'收好一对，另一对去哪了？',
+    focus:'从三块计划到整座左桥。试着少走两手，看看哪条路线能一直保住左桥。',Page:BlockAhead,Icon:Blocks},
 ]
 
 export function Advanced({id,...settings}:Settings&{id?:string}) {
