@@ -46,6 +46,7 @@ function Catalog({scheme,items,favorites,toggle}:Collection&{scheme:Scheme}) {
         <h1>完整顶角公式库</h1>
         <p>双桥完成后，先数朝上的{scheme.U}色角贴，再比其余贴纸。一次判断，同时解决朝向与排列。</p>
         <a className="fc-link" href="#cards">刚学顶角？从入门 7 + 2 开始 →</a>
+        <a className="fc-link" href="#advanced/corners">用收藏和错题练指法与末拍追棱 →</a>
       </div>
       <a className="primary" href="#full/quiz"><ScanEye/>随机识别训练</a>
     </div>

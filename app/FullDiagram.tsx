@@ -1,6 +1,7 @@
 import { memo, useState } from 'react'
 import { apply, colors, directions, dot, faceOf, position, solved, type Cube, type Face, type Scheme } from './cube'
 import type { FullCase } from './fullCmll'
+import { contrasts } from './cmllContrasts'
 
 export type Card=FullCase & {start:Cube}
 export const corners=['LUF','RUF','RUB','LUB']
@@ -43,30 +44,6 @@ export const Diagram=memo(function Diagram({cube,scheme,mark,letters=false}:{
   </svg>
 })
 
-// The two examples share the first cue. Isolate the pair that breaks the tie.
-const contrasts:[string,string,string,string,string][]=[
-  ['o-1','o-2','0L','3L','左侧两角'],
-  ['h-1','h-3','1U','2U','顶面右列'],
-  ['h-2','h-4','0U','1U','顶面前排'],
-  ['pi-1','pi-6','0U','3U','顶面左列'],
-  ['pi-2','pi-5','1U','3U','顶面右前与左后'],
-  ['pi-3','pi-4','0U','2U','顶面左前与右后'],
-  ['u-1','u-3','1R','2R','右侧两角'],
-  ['u-4','u-6','1R','2R','右侧两角'],
-  ['u-2','u-5','0F','1R','左前的前贴与右前的右贴'],
-  ['t-1','t-3','1R','2R','右侧两角'],
-  ['t-4','t-6','1R','2R','右侧两角'],
-  ['t-2','t-5','0L','1F','左前的左贴与右前的前贴'],
-  ['l-1','l-6','0F','1R','左前的前贴与右前的右贴'],
-  ['l-2','l-3','1R','2R','右侧两角'],
-  ['l-4','l-5','1R','2R','右侧两角'],
-  ['s-1','s-6','0F','1R','左前的前贴与右前的右贴'],
-  ['s-2','s-5','0F','1R','左前的前贴与右前的右贴'],
-  ['s-3','s-4','0F','2B','左前的前贴与右后的后贴'],
-  ['as-1','as-6','1F','2R','右前的前贴与右后的右贴'],
-  ['as-2','as-5','0L','2R','左前的左贴与右后的右贴'],
-  ['as-3','as-4','1F','2R','右前的前贴与右后的右贴'],
-]
 function relation(cube:Cube,a:string,b:string,scheme:Scheme) {
   const tiles=stickers(cube)
   const [x,y]=[a,b].map(key=>tiles.find(t=>t.key===key)!.role)

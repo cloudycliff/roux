@@ -1,9 +1,10 @@
-import { ArrowRight, Blocks, type LucideIcon, ScanEye } from 'lucide-react'
+import { ArrowRight, Blocks, Hand, type LucideIcon, ScanEye } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { Settings } from './Library'
 import { Header } from './controls'
 import { EoAhead } from './EoAhead'
 import { BlockAhead } from './BlockAhead'
+import { CornerFlow } from './CornerFlow'
 import './advanced.css'
 
 type Chapter={
@@ -15,6 +16,8 @@ export const advanced:Chapter[]=[
     focus:'最后一手先别转。追一枚目标，再比较 M 和 M′ 各把它送到了哪里。',Page:EoAhead,Icon:ScanEye},
   {id:'blocks',title:'搭桥预判',step:'FB → SB → CMLL',problem:'收好一对，另一对去哪了？',
     focus:'从三块计划到整座左桥。试着少走两手，看看哪条路线能一直保住左桥。',Page:BlockAhead,Icon:Blocks},
+  {id:'corners',title:'顶角与手法',step:'CMLL → EO',problem:'认得图，为什么还是会卡手？',
+    focus:'分开练识别和执行，标记重抓的位置。再换个角度，预测最后一拍会留下几枚坏棱。',Page:CornerFlow,Icon:Hand},
 ]
 
 export function Advanced({id,...settings}:Settings&{id?:string}) {
