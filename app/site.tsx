@@ -1,0 +1,132 @@
+import { StrictMode, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { createRoot } from 'react-dom/client'
+import { ArrowLeft } from 'lucide-react'
+import './style.css'
+import { Home } from './Home'
+import { PairLesson } from './main'
+import { Solve, solveIds } from './Solve.tsx'
+import { solveNames } from './solve.ts'
+import { Header } from './controls'
+import { Cards } from './Library'
+import { LessonPage } from './LessonPage'
+import { challenge, curriculum, order, titles } from './catalog'
+import { lessons } from './lesson'
+import { schemeFor, standard, type Scheme } from './cube'
+import { clearLearning, counts, pathOf, read, write, type Bookmark } from './progress'
+import './site.css'
+
+function preferred() {
+  try {
+    const [bottom,left]=localStorage.getItem('roux.orientation')?.split('')??[]
+    return schemeFor(bottom,left)
+  } catch {return standard}
+}
+function safeBookmark(key:string) {
+  const b=read<Bookmark>(key)
+  if(b&&typeof b.label==='string'&&typeof b.href==='string'&&/^#[a-z]+(\/[\w-]+)?$/.test(b.href))return b
+}
+function newSeed(){return 1+Math.floor(Math.random()*0x7ffffffe)}
+function Site() {
+  const [scheme,setScheme]=useState(preferred)
+  const [hash,setHash]=useState(window.location.hash)
+  const [origin,setOrigin]=useState(()=>safeBookmark('return'))
+  const previous=useRef<Bookmark|undefined>(undefined)
+  const [seed,setSeed]=useState(()=>{
+    const stored=read<number>('seed')
+    return stored&&Number.isSafeInteger(stored)?stored:newSeed()
+  })
+  const [notice,setNotice]=useState('')
+  const all=useMemo(()=>curriculum(scheme),[scheme])
+  const pairs=useMemo(()=>lessons(scheme),[scheme])
+  const [section,id]=hash.slice(1).split('/')
+  const topic=Object.hasOwn(titles,section)?section as keyof typeof titles:'home'
+  const activeSeed=topic==='challenge'&&/^\d{1,10}$/.test(id)&&Number(id)<=0x7fffffff?Number(id):seed
+  const solo=useMemo(()=>challenge(activeSeed,scheme),[activeSeed,scheme])
+  const group=topic==='challenge'?[solo]:all.filter(u=>u.topic===topic)
+  const unit=group.find(u=>u.id===id)??group[0]
+  const pair=pairs.find(u=>u.id===id)??pairs[0]
+  const stage=solveIds.includes(id)?id:'setup'
+  const shelf=topic==='cards'&&!id
+  const path=topic==='solve'?`solve/${stage}`:topic==='pair'?`pair/${pair.id}`:shelf?'cards':unit?pathOf(unit):'home'
+  const label=topic==='solve'?`整解 · ${solveNames[stage as keyof typeof solveNames]}`:
+    topic==='pair'?`配对 · ${pair.name}`:shelf?titles.cards:unit?.title??titles.home
+  const missing=!!id&&path!==`${section}/${id}`||!!section&&section!==topic
+
+  function change(s:Scheme) {
+    setScheme(s)
+    try {localStorage.setItem('roux.orientation',s.D+s.L)} catch { /* session only */ }
+  }
+  function navigate(to:string) {
+    if(to===window.location.hash)return
+    window.history.pushState(null,'',to)
+    setHash(to)
+  }
+  function click(e:MouseEvent<HTMLDivElement>) {
+    if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+    const link=(e.target as Element).closest('a')?.getAttribute('href')
+    if(link?.startsWith('#')){
+      e.preventDefault()
+      navigate(link==='#challenge'&&topic==='solve'?`#challenge/${newSeed()}`:link)
+    }
+  }
+  useEffect(()=>{
+    const sync=()=>setHash(window.location.hash)
+    window.addEventListener('hashchange',sync)
+    window.addEventListener('popstate',sync)
+    return ()=>{
+      window.removeEventListener('hashchange',sync)
+      window.removeEventListener('popstate',sync)
+    }
+  },[])
+  useEffect(()=>{
+    document.title=`${label} · 桥式自习室`
+    window.scrollTo({top:0})
+    setNotice('')
+    const here={href:'#'+path,label}
+    // The home page retains a resume link but starts a new navigation chain.
+    const prev=previous.current
+    previous.current=topic==='home'?undefined:here
+    let back=safeBookmark('return')
+    if(topic==='home'||topic==='challenge'||here.href===back?.href||
+      (topic==='solve'&&back?.href.startsWith('#solve/')))back=undefined
+    else if(!back&&prev&&prev.href!==here.href) {
+      const before=prev.href.slice(1).split('/')[0]
+      const exercise=all.find(u=>u.blind&&prev.href==='#'+pathOf(u))
+      const nextTopic=exercise&&(exercise.topic==='basics'?'pair':order[order.indexOf(exercise.topic)+1])
+      const reviewing=exercise&&(before===topic?!unit.blind:topic!==nextTopic)
+      const fromPair=before==='pair'&&topic!=='fb'&&pairs.some(l=>l.question?.unaided&&prev.href==='#pair/'+l.id)
+      if(reviewing||(before!==topic&&(before==='challenge'||before==='solve'||topic==='cards'||fromPair)))back=prev
+    }
+    if(back&&back.href!==here.href) {
+      const key=back.href.slice(1)
+      if(topic==='cards')write('cards.'+key,true)
+      else write('help.'+key,true)
+    }
+    write('return',back)
+    setOrigin(back)
+    if(topic!=='home')write('resume',here)
+    if(topic==='challenge') {setSeed(activeSeed);write('seed',activeSeed)}
+  },[path,label,topic,activeSeed,all,pairs])
+
+  function clear() {
+    clearLearning()
+    setSeed(newSeed());setOrigin(undefined)
+    setNotice('本机学习记录已清除，持方设置已保留。')
+  }
+  const settings={scheme,change}
+  const home=topic==='home'
+  return <div className="site" onClick={click}>
+    {origin&&!home&&origin.href!=='#'+path&&<a className="return-bar" href={origin.href}>
+      <ArrowLeft/>回到 {origin.label} · 保留原进度
+    </a>}
+    {(missing||notice)&&<p className="site-notice" role="status">{notice||'原来的节点不存在，已打开可用入口。'}</p>}
+    {home?<><Header {...settings} title="学习地图" pause={()=>{}}/>
+      <Home scheme={scheme} stats={counts()} resume={safeBookmark('resume')} clear={clear}/></>:
+      topic==='pair'?<PairLesson {...settings} id={pair.id} navigate={v=>navigate('#pair/'+v)}/>:
+      topic==='solve'?<Solve {...settings} key={path} id={stage} navigate={v=>navigate('#solve/'+v)}/>:
+      shelf?<Cards {...settings} units={group}/>:
+      <LessonPage {...settings} key={path} unit={unit} group={group} navigate={navigate}
+        fresh={()=>navigate('#challenge/'+newSeed())}/>}
+  </div>
+}
+createRoot(document.getElementById('root')!).render(<StrictMode><Site/></StrictMode>)

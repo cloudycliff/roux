@@ -1,0 +1,221 @@
+import { bothDone } from './bridges.ts'
+import { complete, directions, dot, faceOf, position, type Cube, type Face, type Scheme } from './cube.ts'
+import { beat, routeOf, seq, type Beat, type Result, type Unit } from './course.ts'
+import { inverseMove } from './setup.ts'
+
+// docs/15-cmll.md: the letters name sticker directions at fixed slots, not piece IDs.
+const corners=['LUF','RUF','RUB','LUB']
+const slots=corners.map(position)
+const signatures={
+  'o-h':'FFBB','o-pi':'LFBL','o-u':'LUUL','o-t':'FUUB','o-l':'UFUL','o-s':'UFRB','o-as':'FRUL',
+}
+type Orientation=keyof typeof signatures
+const cardBySignature=new Map(Object.entries(signatures).map(([id,text])=>[text,id]))
+const afterU:Record<string,string>={F:'L',L:'B',B:'R',R:'F'}
+export const signatureHelp='固定前面朝自己，按左前上 → 右前上 → 右后上 → 左后上，依次读四角顶色贴纸的朝向：上 U、前 F、右 R、后 B、左 L。只读角，不读棱或中心。'
+
+// Empty adjust means ready to start. UUUU needs the side-pair check, not an orientation card.
+export function suggestCard(signature:string):{id:string;adjust:string}|null {
+  let text=signature.trim().toUpperCase()
+  if(!/^[UFRBL]{4}$/.test(text))return null
+  for(const adjust of ['','U','U2',"U'"]){
+    const id=cardBySignature.get(text)
+    if(id)return {id,adjust}
+    // U takes the front-right corner to front-left and its front sticker to the left.
+    text=(text.slice(1)+text[0]).replace(/[FRBL]/g,f=>afterU[f])
+  }
+  return null
+}
+
+// Only read the top slots once the two blocks (including all four bottom corners) are back.
+function readCorners(c:Cube){
+  const top=slots.map(p=>c.find(q=>dot(p,q.p)===3)!)
+  const signature=top.map(q=>faceOf(q.stickers.U!)).join('')
+  const pairs:Face[]=[]
+  if(signature==='UUUU'){
+    const sides:Face[]=['F','R','B','L']
+    for(const [i,side] of sides.entries()){
+      const sticker=(j:number)=>Object.entries(top[j].stickers).find(([,n])=>faceOf(n)===side)![0]
+      if(sticker(i)===sticker((i+1)%4))pairs.push(side)
+    }
+  }
+  return {signature,pairs}
+}
+
+const inverse=(u:Unit)=>routeOf(u).reverse().map(inverseMove)
+const fail=(message:string):Result=>({ok:false,message})
+const pass=(message:string):Result=>({ok:true,message})
+
+export function cmll(s:Scheme):Unit[] {
+  const {U,L,F,R,B}=s
+  const orientCheck=`四角的${U}贴都朝上，左右桥下两排恢复。先不管六棱，再绕四侧看角贴。`
+  const pairCheck=`四角${U}朝上，四侧各有一对同色角贴，双桥完整。若角的侧色与桥错开，另转顶层对齐。`
+  const check=`四角${U}朝上，每侧两张角贴接上同色桥面：前${F}、后${B}、左${L}、右${R}。左右下两排完整。六棱和中层中心可未解。`
+  const observe=(c:Cube)=>{
+    if(!bothDone(c))return '双桥暂未恢复，等这一组公式做完再读角。'
+    const {signature,pairs}=readCorners(c)
+    if(signature!=='UUUU')return `${signature} · ${signature.split('U').length-1} 枚${U}朝上`
+    const where=pairs.length===1?`（${directions[pairs[0]]}侧）`:''
+    return `四角${U}朝上 · ${pairs.length} 侧同色对${where}`
+  }
+  function assess(c:Cube,goal:'orient'|'pair'|'finish'):Result {
+    if(!bothDone(c))return fail('双桥还没回来。检查左右两边下两排，尤其是后角和底棱。')
+    const {signature,pairs}=readCorners(c)
+    if(signature!=='UUUU')return fail(`仍有角的${U}贴朝侧面。按固定顺序重读：${signature}。`)
+    if(goal==='orient')return pass(`定向完成，双桥已恢复。现在有 ${pairs.length} 侧同色对，另判排列。`)
+    if(pairs.length!==4)return fail(pairs.length
+      ?`定向完成，只有${directions[pairs[0]]}侧有一对。还要邻换。`
+      :'定向完成，但四侧都没有同色角贴对。还要对角换。')
+    if(goal==='pair')return pass('四侧都成对，双桥已恢复。再看侧色有没有接上桥。')
+    if(!corners.every(id=>complete(c,id)))return fail('四侧已成对，别再换角。只转顶层，让侧色对齐双桥。')
+    return pass('四角已定向、排对并接上双桥。下一步看六棱。')
+  }
+
+  const common={camera:[-32,35] as [number,number],targets:corners,observe}
+  const lessonLink={label:'回到顶角课',href:'#cmll'}
+  const lookup={label:'查入门卡',href:'#cards'}
+  const link=(id:string,label:string)=>({label,href:`#cards/${id}`})
+  function card(id:Orientation|'j'|'y',name:string,intro:string,beats:Beat[],hint:string):Unit {
+    const orient=id!=='j' && id!=='y'
+    const title=orient?`${name} · ${signatures[id]}`:name
+    const unit:Unit={
+      ...common,topic:'cards',id,title,intro,beats,setup:[],
+      check:orient?orientCheck:pairCheck,
+      hints:[hint,orient?`起手前复读 ${signatures[id]}，结束应为 UUUU。`:'只比较每侧最外两角，夹在中间的棱可以不同色。',
+        '按组慢放。中途允许打开桥，最后务必检查两侧下两排。'],
+      related:orient?[lessonLink,link('j','一侧成对'),link('y','没有同色对')]:[lessonLink,lookup],
+      assess:c=>assess(c,orient?'orient':'pair'),
+    }
+    unit.setup=inverse(unit)
+    return unit
+  }
+
+  const open=beat('借前层','F','左前下角暂时到左前上。后半桥不动，记住最后要退回前层。')
+  const cycle=beat('转动工作区',"R U R' U'",'右面提起，顶层让位，再收右面和顶层。左前上的借角留在原处。')
+  const close=beat('还前层',"F'",`把借角放回左前下，双桥恢复。此时再数四张${U}贴。`)
+  const tEnd=[
+    beat('提起右前角',"R U R' U'",'左桥保持完整，右前上暂时换入底角。别在这里停手判错。'),
+    beat('从前面收回',"R' F R F'",`反提右面，用前层接回底角。最后退回前层，复查双桥和四张${U}贴。`),
+  ]
+  const h=card('o-h','H',`没有${U}朝上，前后各有两张${U}角贴。把两对放在前后，不放左右。`,[
+    beat('半转拉开两对',"R U2 R' U'",'第一拍的顶层是半圈。右前下角暂到左前上，整座左桥不动。'),
+    beat('换另一组角',"R U R' U'",'这一拍只用四分之一圈，借出的底角仍在左前上。'),
+    beat('送底角回家',"R U' R'",'顶层改为逆转，再收右面。双桥应恢复，前后两对都转向上。'),
+  ],'若只有一对顶色并排，改查 Pi。转半圈后仍是同一个 H 起手。')
+  const pi=card('o-pi','Pi',`没有${U}朝上，只有一对${U}在同一侧。将这对放左，右边两贴分别朝前、后。`,[
+    open,beat('第一轮',"R U R' U'",'右侧一提一收，左前上仍是借角。前层先别退。'),cycle,close,
+  ],'前层只开关一次，中间同一组四手做两轮。若两侧都有双贴，改查 H。')
+  const u=card('o-u','U 类',`两张${U}朝上且相邻。转顶层让它们靠右，另两张都朝左。`,[
+    open,cycle,close,
+  ],'左边两张要在同一面。如果一张朝前、一张朝后，查 T。')
+  const t=card('o-t','T',`相邻两张${U}朝上，先把它们放右。左边两张分别朝前和后，不是同朝左。`,
+    tEnd,'两组交界是连续两次右面逆转。做完再检查左右两桥。')
+  const l=card('o-l','L',`两张${U}朝上且在对角。放到左前和右后，再确认右前朝前、左后朝左。`,[
+    beat('反开前层',"F'",'把右前下角带到右前上。注意起手方向与 U 类相反。'),
+    beat('宽提，窄收',"r U R' U'",'小写 r 同时转右边两层，大写 R 只转外层。中层暂时错开，左后半桥不动。'),
+    beat('宽退，还前右',"r' F R",'用两层退回中层，再还前面和右面。检查两边下两排。'),
+  ],'两张对角朝上仍有两种摆法。右前那张要朝前；小写 r 不能换成 R。')
+  const sun=card('o-s','S',`仅一张${U}朝上，放在左前。右前的${U}要朝自己，右后朝右，左后朝后。`,[
+    beat('短转连续两次',"R U R' U",'左桥不动。两次顶层都顺转，右前下角暂到左后上。'),
+    beat('半转送回',"R U2 R'",'最后才用半圈。收右面后底角回桥，四角顶色都朝上。'),
+  ],'把唯一朝上的角放到左前。如果右前的顶色贴朝右，就要查 AS。')
+  const anti=card('o-as','AS',`仅一张${U}朝上，放在右后。左前的${U}朝自己，右前朝右，左后朝左。`,[
+    beat('先用半转',"R U2 R' U'",'先转半圈再逆转四分之一圈。左桥不动，右前下角暂到左前上。'),
+    beat('短转收回',"R U' R'",'顶层再逆转，右前下角回桥。对照 S：半转在前，不在末尾。'),
+  ],'唯一朝上角放到右后仍不够，确认左前贴朝前。S 与 AS 不能只靠转顶层互换。')
+  const j=card('j','J 邻换 · UUUU / 一对在左',`四角${U}朝上。跳过中间棱看四侧，仅一侧两角同色。先把这一对转到左侧，颜色不必是${L}。`,[
+    beat('借右前区',"R U R' F'",'先从右面提角，再反开前面。左后半桥保持不动，原来的同色对可以暂时拆开。'),
+    beat('让角换位',"R U R' U'",'右面和顶层各一去一回。右前上现在是底角，还不能只看顶色判定。'),
+    beat('收回两桥',"R' F R2 U' R'",'还前面，右面半转后让顶层让位。最后收右面，四侧都应成对。'),
+  ],'只有一对时认的是位置，不是颜色；先放左，做完再按需转顶层。')
+  const y=card('y','Y 对角换 · UUUU / 零对',`四角${U}朝上，绕一圈确认四侧都没有同色角贴对。任一面朝前即可，不必预转。`,[
+    beat('先换出 T 形',"F R U' R' U' R U R' F'",'前面一开一合，双桥已经回来，但顶色变成 FUUB。这里还差一张 T 卡。'),
+    ...tEnd,
+  ],'前、右都没有同色对还不够，左、后也要检查。若找到一对，用 J。')
+
+  const base={
+    ...common,topic:'cmll' as const,check,assess:(c:Cube)=>assess(c,'finish'),
+    related:[lookup,{label:'下一步：六棱方向',href:'#eo'}],
+  }
+  const align=beat('接上双桥',"U'",`前面这对是${R}，要移到右侧。只动顶层，前面会换成${F}。`)
+  const blind={
+    ...base,blind:true,targets:[],observe:undefined,
+    intro:`从双桥出发，独立复原四个顶角。以${U}为顶色，忽略中层中心和六棱。`,
+  }
+  return [
+    {
+      ...base,id:'read',title:'先认四角，再读朝向',setup:u.setup,
+      intro:`双桥已好。只找带${U}的三色角，别把顶棱也数进去。${signatureHelp}`,
+      question:{
+        prompt:`两枚${U}朝上的角已在右边。左边两张${U}贴朝哪？`,
+        options:['都朝左，选 U 类','一前一后，选 T','两枚在对角，选 L'],answers:[0],
+        explain:'左前和左后都朝左，读作 LUUL。定向后仍要看两侧及前后，这题恰好四侧都接好了。',
+      },
+      beats:u.beats,hints:[
+        `只数朝上的${U}角贴，可能有零、一、二、四张。数到三张请重查。`,
+        '零张看 H 或 Pi，一张看 S 或 AS，两张看 U、T 或 L，四张跳过定向。',
+        '两张在对角选 L。相邻先放右，再看另外两张是否同面。',
+      ],
+      related:[link(u.id,u.title),link(t.id,t.title)],
+    },
+    {
+      ...base,id:'contrast',title:'同样两枚朝上，能照搬吗？',setup:[...inverse(t),"U'"],
+      intro:`还用${U}认角。这次两枚朝上的角在后排。固定前面，想象只转顶层，让这两枚移到右边。`,
+      question:{
+        prompt:'把它们移到右边后，另外两张会落在哪？',
+        options:['同在左侧','一前一后'],answers:[1],
+        explain:'顶层顺转时，左贴转到后，右贴转到前。签名从 LRUU 变为 FUUB，选 T。',
+      },
+      beats:[beat('先对起手','U','从顶面看顺转，后排移到右边。左前朝前、左后朝后，双桥不动。'),...t.beats],
+      hints:['转动镜头不会改变字母。真正转顶层，位置和侧贴方向都会变。','对齐到 FUUB 后再开始 T。'],
+      related:[link(t.id,t.title),link(u.id,u.title)],
+    },
+    {
+      ...base,id:'pairs',title:'同一张定向卡，不同的下一步',setup:[...routeOf(j),...inverse(u)],
+      intro:`再看一次 LUUL。先让四角${U}朝上，在第一张卡末尾停下。看完前、右，还要转动镜头看左、后。`,
+      question:{
+        prompt:'第一张卡结束后，前、右两面都没有同色角贴对。可以直接选 Y 吗？',
+        options:['可以','不行，还要看另两面'],answers:[1],
+        explain:`后面藏着一对${L}贴。只一侧有同色对，放到左边做 J。四角朝上不等于角已经排对。`,
+      },
+      beats:[...u.beats,beat('把唯一一对放左',"U'",`后面两角都是${L}。顶层逆转带它们到左侧，双桥不动。`),...j.beats,align],
+      hints:['先重用 LUUL 那张卡，再绕四侧看每侧最外两角。','一侧有对用 J，零侧用 Y，四侧直接检查对齐。','做完 J 再看前面的角贴是否和桥相接。'],
+      related:[link(u.id,u.title),link(j.id,j.title),link(y.id,y.title)],
+    },
+    {
+      ...base,id:'diagonal-swap',title:'跳过定向以后',setup:['U2',...routeOf(y)],
+      intro:`四角${U}已经朝上。忽略每侧中间那枚棱，逐侧比较两端角贴。`,
+      question:{
+        prompt:'四侧共有几侧成对？',options:['零侧','一侧','四侧'],answers:[0],
+        explain:'没有任何一侧成对，做对角换。换完四侧都成对了，但还要对准桥。',
+      },
+      beats:[...y.beats,beat('把后色送回后面','U2',`两张${B}现在朝前，顶层半转让前后、左右同时接上桥。`)],
+      hints:['只需跳过定向。前、右、后、左都看过才能决定换法。','零对用 Y。中途再现 T 形是正常的。'],
+      related:[link(y.id,y.title),link(j.id,j.title)],
+    },
+    {
+      ...base,id:'align',title:'四侧都有同色对，还差什么？',setup:seq("M U'"),
+      intro:`找前面两张${L}角贴，看看它们是否接上下面的桥。顶中心可能移过，不拿它定顶色。`,
+      question:{
+        prompt:'四角顶色朝上，四侧各自成对。还需要哪一步？',
+        options:['做邻换','只对齐顶层','已经对齐'],answers:[1],
+        explain:`前面这对属于左侧。四角彼此已经排对，只要一起移到对应的桥上。`,
+      },
+      beats:[beat('整圈一起对齐','U',`${L}从前移到左，${F}从右移到前。双桥不动，中心和六棱留到后面。`)],
+      hints:['先比较角与角，再比较角和桥。','四侧都成对就跳过换位，找到前色该去的位置。'],
+    },
+    {
+      ...blind,id:'practice-a',title:'独立练习 · 甲',setup:['M',...routeOf(j),'U2',...inverse(sun),"U'"],
+      beats:[beat('核对镜像','U','顶层顺转后，左前朝上、右前朝前，读到 UFRB。'),...sun.beats,
+        beat('看前面的一对','U',`两张${L}贴在前。只转顶层，放到左边。`),...j.beats,align],
+      hints:['先找唯一朝上的角，注意镜像。','预转 U 得到 UFRB，做 S 后重新找同色对。','前面一对放左，用 J，再把侧色对齐。'],
+    },
+    {
+      ...blind,id:'practice-b',title:'独立练习 · 乙',setup:["M'","U'",...routeOf(y),...inverse(l),'U2'],
+      beats:[beat('认准两个对角','U2','两枚朝上的角仍在原来的对角线上，右前的顶色贴现在朝前。'),...l.beats,...y.beats,
+        beat('对齐两桥','U',`前面两张${L}接回左侧，六棱和中心暂不处理。`)],
+      hints:['两枚朝上时，先看是否相邻。','半转顶层得到 UFUL。宽转后检查双桥。','四侧都没有同色对，用 Y，再对齐顶层。'],
+    },
+    h,pi,u,t,l,sun,anti,j,y,
+  ]
+}

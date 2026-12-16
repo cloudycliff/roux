@@ -1,0 +1,5 @@
+# Local reference media, machine transcripts, and review material only.
+/reference-local/
+/node_modules/
+/dist/
+/releases/
