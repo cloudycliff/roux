@@ -12,6 +12,7 @@ import { facing, pieceName, sample, slot } from './labModel.ts'
 import type { Settings } from './Library'
 import { PhysicalSetup } from './PhysicalSetup'
 import { Checkpoint } from './Checkpoint'
+import { BlockLab } from './Lab'
 import { usePlayer } from './player'
 import { read, write } from './progress.ts'
 import './blockAhead.css'
@@ -252,6 +253,7 @@ function Study({task,scheme,change,next,picker}:{task:BlockTask;next?:()=>void;p
   const key=`${storage}.${task.id}`
   const [p,set]=useState(()=>restoreBlock(task,read<Session>(key)))
   const [hidden,setHidden]=useState(false)
+  const [lab,setLab]=useState(false)
   const patch=(data:Partial<Session>)=>set(prev=>({...prev,...data}))
   const setup=usePlayer(task.setup,350,p.setupStep)
   const setupStep=Math.floor(setup.time)
@@ -281,6 +283,11 @@ function Study({task,scheme,change,next,picker}:{task:BlockTask;next?:()=>void;p
   }
   const props={task,state:p,patch,scheme}
   const leaveSetup=()=>{setup.pause();patch({settingUp:false})}
+  if(lab)return <BlockLab scheme={scheme} change={change} source={{
+    program:{setup:task.setup,A:task.moves,B:p.personal?mine:task.example},
+    title:`A 参考路线 · B ${p.personal?'我的路线':'对照示例'}`,
+    back:()=>{setLab(false);window.scrollTo({top:0})},
+  }}/>
   return <>
     <Header title="搭桥预判" scheme={scheme} change={change} pause={()=>p.settingUp?setup.pause():pause.current()} midSetup={p.settingUp&&setup.time>0}/>
     <main className="wrap block-ahead">
@@ -322,6 +329,9 @@ function Study({task,scheme,change,next,picker}:{task:BlockTask;next?:()=>void;p
               }}/>}
             {mode==='plan'?<Plan {...props}/>:quiz?<Prediction {...props}/>:
               <Compare {...props} mine={mine} show={show} reference={reference} example={example} personal={personal}/>}
+            {comparing&&<button className="secondary ba-lab" onClick={()=>{setLab(true);window.scrollTo({top:0})}}>
+              实验室同步比较 · 参考与{p.personal?'我的路线':'示例'} <ArrowRight/>
+            </button>}
             <Notes {...props}/>
             {next?<button className="primary" onClick={next}>下一题<ArrowRight/></button>:<a href="#advanced">回到进阶教学 →</a>}
           </section>

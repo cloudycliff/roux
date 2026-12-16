@@ -33,10 +33,15 @@ export function Lab({scheme,change,cardId,navigate}:Settings&{cardId?:string;nav
   }}/>
 }
 
-function Workbench({scheme,change,id,switchTo,card}:Settings&{id:Experiment;switchTo:(id:Experiment)=>void;card?:FullCase}) {
+type Source={program:Program;title:string;back:()=>void}
+export function BlockLab({source,...settings}:Settings&{source:Source}) {
+  return <Workbench {...settings} id="free" source={source}/>
+}
+
+function Workbench({scheme,change,id,switchTo,card,source}:Settings&{id:Experiment;switchTo?:(id:Experiment)=>void;card?:FullCase;source?:Source}) {
   const spec=experiments[id],storageKey='lab.'+(card?'full.'+card.id:id)
-  const preset=card?{setup:card.setup,A:card.moves,B:card.alternate}:example(id)
-  const [saved]=useState(()=>restore(id,read<Session>(storageKey),preset,!!card))
+  const preset=source?.program??(card?{setup:card.setup,A:card.moves,B:card.alternate}:example(id))
+  const [saved]=useState(()=>restore(id,source?undefined:read<Session>(storageKey),preset,!!card))
   const [program,setProgram]=useState(saved.program)
   const [draft,setDraft]=useState(()=>strings(saved.program))
   const [view,setView]=useState(saved.view)
@@ -67,9 +72,10 @@ function Workbench({scheme,change,id,switchTo,card}:Settings&{id:Experiment;swit
   const scenes=lanes.map(key=>({key,...sample(frames[key],program[key],p.time)}))
   const targets=asking?[]:tracked.length?tracked:card&&step===p.end?experiments.eo.targets:spec.targets
   useEffect(()=>{
+    if(source)return
     const session:Session={version:1,program,view,asking,tracked,selected,step}
     write(storageKey,session)
-  },[program,view,asking,tracked,selected,storageKey,step])
+  },[program,view,asking,tracked,selected,storageKey,step,source])
   useEffect(()=>{
     if(asking||manual||physical)return
     function keys(e:KeyboardEvent) {
@@ -122,10 +128,11 @@ function Workbench({scheme,change,id,switchTo,card}:Settings&{id:Experiment;swit
   return <>{header}<main className="wrap lab" data-experiment={id}>
     <div className="lab-menu">
       <h1><FlaskConical/>原理实验室</h1>
-      <div role="group" aria-label="选择实验">
+      {source&&<button className="secondary" onClick={source.back}>← 回搭桥预判</button>}
+      {switchTo&&<div role="group" aria-label="选择实验">
         {experimentIds.map(k=><button key={k} disabled={!!manual} aria-pressed={id===k}
           onClick={()=>switchTo(k)}>{experiments[k].name}</button>)}
-      </div>
+      </div>}
     </div>
     {manual?<TurnEditor id={id} field={manual} scheme={scheme} program={program} start={frames.start}
       step={step} camera={camera} onCamera={setCamera} cancel={()=>setManual(undefined)}
@@ -197,9 +204,14 @@ function Workbench({scheme,change,id,switchTo,card}:Settings&{id:Experiment;swit
             p.pause();setup.seek(0);setPhysical(true);window.scrollTo({top:0})
           }}><Box/>实物摆题</button>}
         </div>
-        <h2>{card?<a href={'#full/'+card.id}>{card.title} · 回到卡片 →</a>:original?spec.title:'换了条件，再试一次'}</h2>
-        <p>{card?'默认 A 是主手顺，B 是备选。先预测哪条路线会改变棱的好坏，再看终点。此题起点由主手顺倒摆，换局面后要重新检查六棱。':
+        <h2>{source?source.title:card?<a href={'#full/'+card.id}>{card.title} · 回到卡片 →</a>:original?spec.title:'换了条件，再试一次'}</h2>
+        <p>{source?'临时对照。只改一手，看两路从哪里开始不同。退出后不保留这里的改动，原题和自由实验不受影响。':
+          card?'默认 A 是主手顺，B 是备选。先预测哪条路线会改变棱的好坏，再看终点。此题起点由主手顺倒摆，换局面后要重新检查六棱。':
           original?spec.prompt:'两条路线共享打乱和持方。比较同一步后各块的位置、朝向和桥的状态。'}</p>
+        {source&&<p>{(['A','B'] as const).map(key=>{
+          const rotations=program[key].filter(m=>m[0]==='z').length
+          return `${key}：${program[key].length-rotations} 手，整转 ${rotations} 次`
+        }).join(' · ')}。实验室按固定视角读桥位，含 z 的保护判定请回原题查看。</p>}
         <Editor key={revision} program={program} draft={draft} setDraft={setDraft} commit={commit} pause={p.pause} whole={ready}
           manual={k=>{p.pause();setManual(k);window.scrollTo({top:0})}}/>
         <div className="lab-live">
@@ -220,7 +232,7 @@ function Workbench({scheme,change,id,switchTo,card}:Settings&{id:Experiment;swit
           <summary>实物跟转与计步</summary>
           <p>从复原态开始，{scheme.D}底、{scheme.L}左、{scheme.F}前。{program.setup.length?
             '先按上面的打乱摆题，或点「实物摆题」逐手跟。':'不打乱，直接从复原态练。'}中层转动后不要追着中心换拿法。只在 z 时整转。</p>
-          <p>选「只看 A」或「只看 B」，从起点慢放。换路线前还原重摆，网页不读取实物。一个记号算一手，含半转、宽转和 z；短路线停在终点，表中用 — 表示等待。</p>
+          <p>选「只看 A」或「只看 B」，从起点慢放。换路线前还原重摆，网页不读取实物。时间轴每格对应一个动作，含半转、宽转和 z；搭桥比较手数时 z 另列。短路线停在终点，表中用 — 表示等待。</p>
         </details>
         <div className="row lab-footer">
           <a className="text-link" href={spec.link}>回课程看原理 →</a>

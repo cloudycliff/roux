@@ -42,7 +42,8 @@ const phases=[
   ['复原顶角', [['#cmll','顶角朝向与排列','CMLL'],['#cards','入门 7 + 2'],['#full','完整 42 式']]],
   ['最后六棱', [['#eo','六棱方向','EO'],['#lr','左右顶棱','LR'],['#ep','最后四棱','EP']]],
   ['理解与训练', [['#examples','整解示例'],['#lab','原理实验室'],['#drill','专项与错题']]],
-  ['进阶教学', [['#advanced','选一个卡点'],['#advanced/eo','预看左右顶棱']]],
+  ['进阶教学', [['#advanced','选一个卡点'],['#advanced/eo','预看左右顶棱'],['#advanced/blocks','搭桥预判'],
+    ['#advanced/corners','顶角与手法'],['#advanced/edges','进阶六棱','EOLR']]],
 ] as const
 
 const outcomes=[['guided','跟做'],['helped','提示后'],['alone','独立'],['review','复练']] as const
