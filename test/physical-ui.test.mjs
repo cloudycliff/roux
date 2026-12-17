@@ -77,7 +77,7 @@ test('实物摆题：半手暂停、返回演示或自己试各自续接，重�
   const demo=$('.scrub input').value
   assert.ok(+demo>0 && +demo<1)
   click(entry);check(0)
-  press('连续摆题');tick(12)
+  press('连续摆题');tick(6)
   const paused=time()
   assert.ok(paused>.4 && paused<.5)
   check(paused)

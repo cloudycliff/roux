@@ -3,7 +3,7 @@ import { type Move } from './cube.ts'
 
 export function usePlayer(moves:Move[],restMs=0,initialTime=0) {
   const [time,setTime]=useState(()=>Math.max(0,Math.min(moves.length,initialTime)))
-  const [speed,setSpeed]=useState(.5)
+  const [speed,setSpeed]=useState(1)
   const [loop,setLoop]=useState(false)
   const [dest,setDest]=useState<number|null>(null)
   const current=useRef(time)
