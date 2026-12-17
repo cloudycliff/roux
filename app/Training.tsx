@@ -44,6 +44,11 @@ export function Training({scheme,change,navigate}:Settings&{navigate:(url:string
           {priority.mistake?'先纠错':'到期复习'} · {skillNames[priority.skill]} <ArrowRight/></a>:
           <a className="primary" href="#lab">先到实验室看原理 <ArrowRight/></a>}
       </div>
+      <nav className="related" aria-label="完整还原">
+        <a href="#learn/follow">跟练一次完整还原</a>
+        <a href="#challenge">换打乱独立挑战</a>
+        <a href="#learn/solo">用手里的乱方自检</a>
+      </nav>
       <div className="training-grid">
         {drillKinds.map((k,i)=><section key={k} data-kind={k}>
           <small>0{i+1} / {k.toUpperCase()}</small>

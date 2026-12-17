@@ -18,10 +18,11 @@ const saved=k=>JSON.parse(localStorage.getItem('roux.'+k))
 const play='button[aria-label="播放"]'
 const real='button[aria-label="拿实物跟练"]'
 
-test('首页 → 完整跟练：分组停顿，中途补课、返回，5B 连续到六面完成',async t=>{
+test('首页 → 课程目录 → 整解对比：分组停顿，中途补课、返回，5B 连续到六面完成',async t=>{
   const {$,click,tick}=await mountLesson(t,'')
   assert.ok($('.roux-home .cube'))
-  click('.home-actions a')
+  click('.site-nav a[href="#courses"]')
+  click('.course-index a[href="#solve"]')
   click('.tools button');click(play);tick(900)
   assert.equal($('.solve').dataset.time,'5')
   click('.tools button')
@@ -153,6 +154,7 @@ test('独立挑战：保留虚拟手顺，实物续接确认，查卡和复练�
   go('#home')
   localStorage.setItem('roux.orientation','白绿')
   window.confirm=()=>true
+  click('.site-nav a[href="#me"]')
   click('.home-stats button')
   assert.equal(saved('submissions'),null)
   assert.equal(localStorage.getItem('roux.orientation'),'白绿')
@@ -161,7 +163,7 @@ test('独立挑战：保留虚拟手顺，实物续接确认，查卡和复练�
 test('回首页再查卡不污染旧挑战，定向补课后能继续原题，正常进下一章不算求助',async t=>{
   const {$,go,click}=await mountLesson(t,'#challenge/25')
   go('#home')
-  click('.home-help a[href="#cards"]')
+  click('.site-nav a[href="#cards"]')
   assert.equal($('.return-bar'),null)
   assert.equal(saved('cards.challenge/25'),null)
   go('#fb/left-mix')
@@ -189,7 +191,7 @@ test('实物分课：参考演示后回到实物自检，不覆盖摆题或写�
   assert.equal($('.physical').dataset.time,'3')
 })
 
-test('无求助的实物挑战单独记为自评，可从首页记录回原题',async t=>{
+test('无求助的实物挑战单独记为自评，可从我的学习回原题',async t=>{
   const {$,click,tick,go}=await mountLesson(t,'#challenge/770')
   click(real);click('[aria-label="连续摆题"]');tick(2200)
   click('[aria-label="我摆好了"]')
@@ -199,6 +201,7 @@ test('无求助的实物挑战单独记为自评，可从首页记录回原题',
   assert.equal(entry.source,'physical')
   assert.equal(entry.cards,false)
   go('#home')
+  click('.site-nav a[href="#me"]')
   click('.recent summary')
   assert.match($('.recent a').textContent,/独立完成.*实物自评/)
   click('.recent a')

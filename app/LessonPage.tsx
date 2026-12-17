@@ -7,8 +7,8 @@ import { PhysicalSetup } from './PhysicalSetup'
 import { Checkpoint } from './Checkpoint'
 import { describeMove, inverseMove } from './setup'
 import { routeOf, startOf, type Unit } from './course'
-import { order, titles } from './catalog'
-import { Chapters, type Settings } from './Library'
+import { afterChapter, titles } from './catalog'
+import type { Settings } from './Library'
 import { classify, levels, loadProgress, pathOf, read, record, write, type UnitProgress } from './progress'
 import { usePlayer } from './player'
 import { usePractice } from './practice'
@@ -67,8 +67,8 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
   const hasHelp=read('help.'+path)===true
   const index=group.indexOf(u)
   const next=group[index+1]
-  const nextTopic=order[order.indexOf(u.topic)+1]
-  const nextUrl=next?'#'+pathOf(next):card?'#cards':u.topic==='basics'?'#pair/intro':'#'+nextTopic
+  const nextTopic=afterChapter(u.topic)
+  const nextUrl=next?'#'+pathOf(next):card?'#cards':nextTopic==='learn'?'#learn/map':'#'+nextTopic
   const topicName=drill?skillNames[drill.kind]:titles[u.topic]
   const beats=useMemo(()=>{
     let to=0
@@ -188,7 +188,8 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
   </main></>
   return <>{header}<main className="wrap lesson" data-unit={path}>
     {drill?<a className="text-link" href="#drill">← 专项训练与错题</a>:
-      card?<a className="text-link" href="#cards">← 公式目录与朝向查卡</a>:<Chapters current={u.topic}/>}
+      card?<a className="text-link" href="#cards">← 公式目录与朝向查卡</a>:
+      challenge?<a className="text-link" href="#learn/solo">← 按步骤检查自己的实物</a>:null}
     {invalid&&<p className="feedback" role="status">本题已更新，旧进度无法续接，从题面重新开始。</p>}
     <div className="unit-head row">
       <b>{topicName} · {drill?`题号 ${drill.seed}`:challenge?'第 '+u.id+' 局':`${index+1} / ${group.length}`}</b>
@@ -313,7 +314,7 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
         </div>
         {drill?<button className="primary next-unit" onClick={another}>再来一道同类题 <ArrowRight/></button>:
           !challenge&&<a className="primary next-unit" href={nextUrl}>
-          {next?`下一节 · ${next.title}`:card?'返回公式卡':u.topic==='basics'?'下一章 · 角棱配对':`下一章 · ${titles[nextTopic]}`}<ArrowRight/>
+          {next?`下一节 · ${next.title}`:card?'返回公式卡':nextTopic==='learn'?'入门还原 · 认识桥式':`下一章 · ${titles[nextTopic]}`}<ArrowRight/>
         </a>}
       </section>
     </div>

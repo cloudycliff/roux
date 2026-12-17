@@ -6,16 +6,8 @@ import { routeOf, type Unit } from './course'
 import { pathOf } from './progress'
 import { Header } from './controls'
 import type { Scheme } from './cube'
-import { order, titles } from './catalog'
 
 export type Settings={scheme:Scheme;change:(s:Scheme)=>void}
-
-export function Chapters({current}:{current:string}) {
-  return <nav className="stage-links" aria-label="按步骤补课">
-    {['basics','pair',...order.slice(1)].map(k=>
-      <a key={k} aria-current={current===k?'page':undefined} href={'#'+k}>{titles[k as keyof typeof titles]}</a>)}
-  </nav>
-}
 
 export function Cards({scheme,change,units}:Settings&{units:Unit[]}) {
   const [input,setInput]=useState('')

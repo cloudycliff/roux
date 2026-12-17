@@ -2,7 +2,10 @@ import { StrictMode, useEffect, useMemo, useRef, useState, type MouseEvent } fro
 import { createRoot } from 'react-dom/client'
 import { ArrowLeft } from 'lucide-react'
 import './style.css'
-import { Home } from './Home'
+import { Courses, Home } from './Home'
+import { CurrentPath } from './CourseNav'
+import { lessonNames, pathway } from './learning'
+import { Beginner } from './Beginner.tsx'
 import { PairLesson } from './main'
 import { Solve, solveIds } from './Solve.tsx'
 import { solveNames } from './solve.ts'
@@ -17,7 +20,7 @@ import { FullLibrary } from './FullLibrary'
 import { fullCases } from './fullCmll'
 import { drill } from './drills'
 import { parseDrill } from './study'
-import { challenge, curriculum, order, titles } from './catalog'
+import { afterChapter, challenge, curriculum, titles } from './catalog'
 import { lessons } from './lesson'
 import { schemeFor, standard, type Scheme } from './cube'
 import { clearLearning, counts, pathOf, read, write, type Bookmark } from './progress'
@@ -48,6 +51,8 @@ function Site() {
   const pairs=useMemo(()=>lessons(scheme),[scheme])
   const [section,id]=hash.slice(1).split('/')
   const topic=Object.hasOwn(titles,section)?section as keyof typeof titles:'home'
+  const hub=topic==='home'||topic==='me'||topic==='courses'
+  const lesson=pathway.find(l=>l===id)??'pieces'
   const activeSeed=topic==='challenge'&&/^\d{1,10}$/.test(id)&&Number(id)<=0x7fffffff?Number(id):seed
   const solo=useMemo(()=>challenge(activeSeed,scheme),[activeSeed,scheme])
   const exercise=useMemo(()=>{
@@ -70,9 +75,9 @@ function Site() {
   const pair=pairs.find(u=>u.id===id)??pairs[0]
   const stage=solveIds.includes(id)?id:'setup'
   const shelf=topic==='cards'&&!id
-  const path=topic==='solve'?`solve/${stage}`:topic==='pair'?`pair/${pair.id}`:shelf?'cards':
+  const path=topic==='learn'?`learn/${lesson}`:topic==='solve'?`solve/${stage}`:topic==='pair'?`pair/${pair.id}`:shelf?'cards':
     extra?`${topic}/${extra.id}`:unit?pathOf(unit):topic
-  const label=topic==='solve'?`整解 · ${solveNames[stage as keyof typeof solveNames]}`:
+  const label=topic==='learn'?lessonNames[lesson]:topic==='solve'?`整解 · ${solveNames[stage as keyof typeof solveNames]}`:
     topic==='pair'?`配对 · ${pair.name}`:shelf?titles.cards:extra?.title??unit?.title??titles[topic]
   const missing=!!id&&path!==`${section}/${id}`||!!section&&section!==topic
 
@@ -90,7 +95,7 @@ function Site() {
     const link=(e.target as Element).closest('a')?.getAttribute('href')
     if(link?.startsWith('#')){
       e.preventDefault()
-      navigate(link==='#challenge'&&(topic==='solve'||topic==='advanced')?`#challenge/${newSeed()}`:link)
+      navigate(link==='#challenge'&&(topic==='solve'||topic==='advanced'||topic==='learn')?`#challenge/${newSeed()}`:link)
     }
   }
   useEffect(()=>{
@@ -109,19 +114,20 @@ function Site() {
     const here={href:'#'+path,label}
     // The home page retains a resume link but starts a new navigation chain.
     const prev=previous.current
-    previous.current=topic==='home'?undefined:here
+    previous.current=hub?undefined:here
     let back=safeBookmark('return')
-    if(topic==='home'||topic==='challenge'||topic==='drill'||here.href===back?.href||
+    if(hub||topic==='challenge'||topic==='drill'||here.href===back?.href||
+      (topic==='learn'&&back?.href.startsWith('#learn/')&&back.href!=='#learn/solo')||
       (topic==='solve'&&back?.href.startsWith('#solve/')))back=undefined
     else if(!back&&prev&&prev.href!==here.href) {
       const before=prev.href.slice(1).split('/')[0]
       const exercise=all.find(u=>u.blind&&prev.href==='#'+pathOf(u))
-      const nextTopic=exercise&&(exercise.topic==='basics'?'pair':order[order.indexOf(exercise.topic)+1])
+      const nextTopic=exercise&&afterChapter(exercise.topic)
       const reviewing=exercise&&(before===topic?!unit.blind:topic!==nextTopic)
       const fromPair=before==='pair'&&topic!=='fb'&&pairs.some(l=>l.question?.unaided&&prev.href==='#pair/'+l.id)
-      const leavingTask=before==='challenge'||before==='solve'||fromPair||/^#(drill|examples|advanced)\//.test(prev.href)
+      const leavingTask=before==='learn'||before==='challenge'||before==='solve'||fromPair||/^#(drill|examples|advanced)\//.test(prev.href)
       const toCard=(topic==='cards'||topic==='full')&&before!=='cards'&&before!=='full'&&before!=='drill'
-      if(reviewing||(before!==topic&&(leavingTask||toCard)))back=prev
+      if(reviewing||prev.href==='#learn/solo'||(before!==topic&&(leavingTask||toCard)))back=prev
     }
     if(back&&back.href!==here.href) {
       const key=back.href.slice(1)
@@ -130,9 +136,9 @@ function Site() {
     }
     write('return',back)
     setOrigin(back)
-    if(topic!=='home')write('resume',here)
+    if(!hub)write('resume',back?.href.startsWith('#learn/')?back:here)
     if(topic==='challenge') {setSeed(activeSeed);write('seed',activeSeed)}
-  },[path,label,topic,activeSeed,all,pairs])
+  },[path,label,topic,activeSeed,all,pairs,hub])
 
   function clear() {
     clearLearning()
@@ -140,14 +146,15 @@ function Site() {
     setNotice('本机学习记录已清除，持方设置已保留。')
   }
   const settings={scheme,change}
-  const home=topic==='home'
-  return <div className="site" onClick={click}>
-    {origin&&!home&&origin.href!=='#'+path&&<a className="return-bar" href={origin.href}>
+  return <CurrentPath.Provider value={path}><div className="site" onClick={click}>
+    {origin&&!hub&&origin.href!=='#'+path&&<a className="return-bar" href={origin.href}>
       <ArrowLeft/>回到 {origin.label} · 保留原进度
     </a>}
     {(missing||notice)&&<p className="site-notice" role="status">{notice||'原来的节点不存在，已打开可用入口。'}</p>}
-    {home?<><Header {...settings} title="学习地图" pause={()=>{}}/>
-      <Home scheme={scheme} stats={counts()} resume={safeBookmark('resume')} clear={clear}/></>:
+    {hub?<><Header {...settings} title={label} pause={()=>{}}/>
+      {topic==='courses'?<Courses/>:
+        <Home personal={topic==='me'} scheme={scheme} stats={counts()} resume={safeBookmark('resume')} clear={clear}/>}</>:
+      topic==='learn'?<Beginner key={lesson} {...settings} id={lesson}/>:
       topic==='pair'?<PairLesson {...settings} id={pair.id} navigate={v=>navigate('#pair/'+v)}/>:
       topic==='solve'?<Solve {...settings} key={path} id={stage} navigate={v=>navigate('#solve/'+v)}/>:
       topic==='examples'?<Examples {...settings} id={extra?.id}/>:
@@ -158,6 +165,6 @@ function Site() {
       shelf?<Cards {...settings} units={group}/>:
       <LessonPage {...settings} key={path} unit={unit} group={group} navigate={navigate} fromTraining={previous.current?.href==='#drill'}
         fresh={()=>navigate('#challenge/'+newSeed())}/>}
-  </div>
+  </div></CurrentPath.Provider>
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><Site/></StrictMode>)

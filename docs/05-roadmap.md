@@ -2,7 +2,7 @@
 
 [返回项目首页](../README.md) · 2026-12-16 · [动态原型试学反馈](23-dynamic-lesson.md) · [项目实施计划 V1.0](24-implementation-plan.md)
 
-本文维护五个阶段的目标、范围和验收标准。第三阶段的 [V1.0 入门版](25-v1-release.md)已在 Cloudflare Pages 部署；第四阶段 [V1.1–1.4](26-v1-expansion.md)已推送至 GitHub。第五阶段的 [V2 进阶教学](27-v2-plan.md)已实现，[V3 竞速工具](28-v3-speed.md)仅有规划。实物试学、真机操作和真人迁移验收仍待完成。
+本文维护五个阶段的目标、范围和验收标准。第三阶段的 [V1.0 入门版](25-v1-release.md)已在 Cloudflare Pages 部署；第四阶段 [V1.1–1.4](26-v1-expansion.md)已推送至 GitHub。第五阶段的 [V2 进阶教学](27-v2-plan.md)已实现，接下来先做 [V2.5 教学体系重构](29-v2.5-learning.md)，再做 [V3 竞速工具](28-v3-speed.md)。实物试学、真机操作和真人迁移验收仍待完成。
 
 ## 1. 教学研究与内容设计（本轮完成）
 

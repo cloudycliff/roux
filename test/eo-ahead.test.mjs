@@ -55,7 +55,7 @@ function pick(el){
 
 test('衔接：从进阶入口点选、错误反馈、双路动画、接管、返回、换题不泄漏',async t=>{
   const {$,click,tick,go}=await mountLesson(t,'#home')
-  click('.home-map [href="#advanced"]')
+  click('.home-help [href="#advanced"]')
   click('.advanced-chapters a[href="#advanced/eo"]')
   assert.equal($('.ahead .transport,.ahead-route'),null)
   click('.ahead .views button:nth-child(3)')

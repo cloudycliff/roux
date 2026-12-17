@@ -1,0 +1,64 @@
+.beginner {padding-bottom:48px}
+.beginner .lesson-heading {margin:21px 0 17px;max-width:52rem}
+.beginner .lesson-heading small {color:var(--green);font-weight:650}
+.beginner .lesson-heading h1 {margin:7px 0}
+.beginner .panel {gap:14px;min-height:0;overflow-wrap:anywhere}
+.beginner .first-notes {padding:22px}
+.beginner .stage-top {font-size:14px;color:#345f58}
+.beginner .models {height:clamp(260px,40svh,415px)}
+.first-player,.pick-piece {padding:14px 18px}
+.pick-piece {display:grid;justify-items:center;gap:10px}
+.first-player .primary {width:auto;min-height:42px;padding-inline:22px}
+.first-player button {min-height:36px}
+.first-player p {padding:12px 0 4px;text-align:center;font-size:14px}
+.first-player .row:last-child,.first-player .row:last-child button {color:var(--muted);font-size:13px}
+.first-player select {min-height:36px;padding:0 6px}
+.beginner .beat-list {display:grid;gap:6px}
+.beat-list button {
+  border:1px solid var(--line);justify-content:space-between;min-height:42px;
+  padding:9px 12px;text-align:left;flex-wrap:wrap;
+}
+.beat-list button[aria-current] {color:#055a4f;border-color:#79baa9;background:#eff9f6}
+.beat-list code,.corner-lookup code {font-weight:650;font-size:15px;color:var(--green)}
+.beat-list span {color:var(--muted);font-size:12px}
+.beginner .beat-why,.beginner .self-check {border-radius:12px;padding:15px;font-size:14px}
+.beat-why {background:#f4f6f5}
+.beginner .self-check {background:var(--pale);color:#075347}
+.beginner .self-check p,.beginner .beat-why p {margin-top:4px;font-size:14px}
+.self-check button {margin-top:8px;padding:9px 12px;border:1px solid #b7ded3;background:white}
+.self-check button[aria-pressed=true] {color:white;background:var(--green)}
+.first-notes details,.own-solve details {border-top:1px solid var(--line);padding-top:7px}
+.first-notes summary,.own-solve summary {font-weight:600;font-size:14px;color:var(--green);cursor:pointer;padding:8px 0}
+.beginner :is(.first-notes,.own-solve,.lesson-heading) a:not(.primary,.prev) {
+  display:inline-block;padding-block:6px;font-size:14px;color:var(--green);font-weight:600;
+}
+.beginner .nav-actions {padding-top:0}
+.beginner .prev {display:grid;place-items:center}
+.own-solve {max-width:720px}
+.corner-lookup {display:grid;gap:10px;padding-top:10px}
+.block-pick {display:grid;gap:6px;padding:10px;background:#f5f8f7;border-radius:12px}
+.block-pick select {min-width:96px;background:white}
+.first-player .follow-status {padding:5px 8px;color:var(--green);background:var(--pale);border-radius:8px}
+.bridge-trace .cube {height:230px;background:#f4f8f6;border-radius:12px}
+.bridge-trace p {font-size:14px;margin:7px 0}
+.bridge-trace button {min-height:40px;padding:6px 10px;color:var(--green)}
+.bridge-trace>button {display:block;width:100%;text-align:left;font-size:13px;line-height:1.65}
+.bridge-trace code {display:block}
+.bridge-trace [aria-current] {background:var(--pale)}
+.corner-lookup label {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+.corner-lookup select,.own-solve>label select {
+  max-width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;
+}
+@media(min-width:851px){
+  .beginner .desk:not(.physical) {grid-template-columns:minmax(0,1.18fr) minmax(376px,1fr)}
+}
+@media(max-width:850px){
+  .beginner .lesson-heading {margin:14px 0}
+  .beginner .models {height:clamp(196px,30svh,310px)}
+  .beginner .first-notes {padding:16px}
+  .first-player {padding:10px 15px}
+  .first-player .primary {padding-inline:13px}
+  .beginner .views button {padding-inline:6px}
+  .beginner .stage-top {padding:10px 14px 0}
+  .beginner .view-row {padding:0 10px 10px;flex-wrap:wrap}
+}

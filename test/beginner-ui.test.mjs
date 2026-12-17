@@ -1,0 +1,141 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { act } from 'react'
+import { mountLesson } from './ui-harness.mjs'
+import { pathway, lessonUrl, lessonNames } from '../app/learning.ts'
+
+const saved=k=>JSON.parse(localStorage.getItem('roux.'+k))
+
+test('首页三条路径，零基础一路到独立练习，进度不被目录覆盖',async t=>{
+  const {$,click}=await mountLesson(t,'')
+  assert.deepEqual(Array.from(document.querySelectorAll('.site-nav a'),a=>a.textContent),['学习课程','专项练习','公式速查','我的学习'])
+  assert.deepEqual(Array.from(document.querySelectorAll('.home-help a'),a=>a.hash),['#learn/pieces','#learn/map','#advanced'])
+  click('.home-actions a')
+  click('.pick-piece button:nth-child(2)')
+  assert.match($('.pick-piece p').textContent,/棱块/)
+  click('.self-check button')
+  for(const id of pathway){
+    assert.equal($('.beginner').dataset.lesson,id)
+    assert.equal($('h1').textContent,lessonNames[id])
+    assert.equal($('.site-nav a[aria-current]').hash,'#courses')
+    assert.ok($('.stage-links [aria-current]'))
+    if(id!=='solo')click('.next-unit')
+  }
+  click('.site-nav a[href="#courses"]')
+  click('.site-nav a[href="#me"]')
+  assert.match($('.home-map h2').textContent,/1 \/ 18/)
+  assert.equal(saved('resume').href,'#learn/solo')
+  assert.equal(saved('submissions'),null)
+})
+
+test('原理目录始终保留：选角棱配对、内层切章、返回左桥',async t=>{
+  const {$,click}=await mountLesson(t,'#eo/compare')
+  const selector='.stage-links a'
+  const items=()=>Array.from(document.querySelectorAll(selector),a=>a.hash)
+  const original=items()
+  click('.course-rail>button')
+  click('.stage-links a[href="#pair"]')
+  assert.deepEqual(items(),original)
+  assert.equal($('.stage-links [aria-current]').hash,'#pair')
+  assert.equal($('.level-tabs [aria-current]').textContent,'原理精讲')
+  click('.chapters button:nth-child(2)')
+  assert.deepEqual(items(),original)
+  click('.stage-links a[href="#fb"]')
+  assert.equal($('.stage-links [aria-current]').hash,'#fb')
+})
+
+test('看四个目标、逐段完整跟练、实物摆题和选修返回不丢整步',async t=>{
+  const {$,click,go,tick}=await mountLesson(t,'#learn/map',{'roux.orientation':'白绿'})
+  assert.match($('.stage-top').textContent,/白底 · 绿左/)
+  const step=()=>+$('.first-player').dataset.step
+  for(const [i,end] of [8,15,34,46].entries()){
+    click(`.beat-list button:nth-child(${i+1})`)
+    assert.equal(step(),end)
+  }
+  go('#learn/follow')
+  click('.first-player .primary');tick(180)
+  assert.equal(step(),1)
+  click('.first-player .primary');tick(180)
+  assert.equal(step(),2)
+  go('#learn/insert')
+  click('.first-notes .secondary')
+  click('.physical [aria-label="下一手"]');tick(100)
+  go('#me')
+  click('.home-actions a')
+  click('.beginner .panel .primary')
+  assert.equal($('.physical').dataset.time,'1')
+  click('.physical [aria-label="返回课程"]')
+  click('.first-player [aria-label="下一手"]');tick(100)
+  click('.first-notes a[href="#pair/alpha"]')
+  assert.equal($('.return-bar').hash,'#learn/insert')
+  click('.return-bar')
+  click('.beginner .panel .primary')
+  assert.equal(step(),1)
+  assert.equal(saved('resume').href,lessonUrl('insert'))
+})
+
+test('陌生实物：查卡与主动求助均降级，换局后重置，明确自评',async t=>{
+  const {$,click}=await mountLesson(t,'#learn/solo')
+  const finish=()=>{
+    act(()=>{const el=$('.own-solve>label select');el.value=String(el.options.length-1)
+      el.dispatchEvent(new window.Event('change',{bubbles:true}))})
+    click('.own-solve .primary')
+    return saved('submissions')[0]
+  }
+  click('.own-solve a[href="#cards"]')
+  click('.return-bar')
+  assert.equal(finish().cards,true)
+  assert.equal(saved('submissions')[0].level,'helped')
+  click('.own-solve .primary')
+  click('.rescue summary')
+  assert.equal(finish().level,'helped')
+  click('.own-solve .primary')
+  assert.equal(finish().level,'alone')
+  assert.equal(saved('submissions')[0].source,'physical')
+  assert.match($('.own-solve h2').textContent,/实物自评/)
+})
+
+test('陌生实物：按角贴方向找到对应卡；补课、查卡后都可以回到原步骤',async t=>{
+  const {$,go,click}=await mountLesson(t,'#learn/orient')
+  click('.rescue summary')
+  const inputs=document.querySelectorAll('.corner-lookup select')
+  assert.equal(inputs.length,4)
+  for(const [i,color] of [...'LUUL'].entries())act(()=>{
+    inputs[i].value=color
+    inputs[i].dispatchEvent(new window.Event('change',{bubbles:true}))
+  })
+  assert.equal($('.corner-lookup a').hash,'#cards/o-u')
+  click('.corner-lookup a')
+  assert.equal($('.return-bar').hash,'#learn/orient')
+  click('.return-bar')
+  assert.ok($('.beginner[data-lesson="orient"]'))
+  go('#learn/solo')
+  click('.rescue summary')
+  click('.rescue a[href="#learn/ld"]')
+  assert.equal($('.return-bar').hash,'#learn/solo')
+  click('.return-bar')
+  assert.match($('.own-solve').textContent,/本局用过辅助/)
+})
+
+test('陌生实物：同位置不同朝向分开处理，分组跟转、跳过和冲突检查',async t=>{
+  const {$,click,go,tick}=await mountLesson(t,'#learn/ld')
+  function choose(i,v){
+    const el=document.querySelectorAll('.block-pick select')[i]
+    act(()=>{el.value=v;el.dispatchEvent(new window.Event('change',{bubbles:true}))})
+  }
+  click('.rescue summary')
+  choose(0,'LD');choose(1,'L')
+  assert.match($('.rescue').textContent,/直接继续/)
+  choose(1,'D')
+  assert.ok($('.bridge-trace .cube'))
+  click('.bridge-trace .row button:nth-child(2)');tick(700)
+  assert.match($('.bridge-trace').textContent,/完成，请核对/)
+  go('#learn/lf')
+  click('.rescue summary')
+  choose(0,'LD');choose(1,'L');choose(2,'LDF');choose(3,'L')
+  assert.match($('.rescue').textContent,/之前做好的块占用/)
+  choose(0,'LU')
+  assert.equal($('.bridge-trace'),null)
+  choose(1,'U')
+  assert.ok($('.bridge-trace'))
+})

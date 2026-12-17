@@ -6,12 +6,18 @@ import { complete, dot, faces, normals, type Cube, type Move, type Scheme } from
 import type { Topic, Unit } from './course.ts'
 
 export const titles={
+  learn:'新手课程',courses:'学习课程',me:'我的学习',
   basics:'持方与记号',fb:'左桥 FB',sb:'右桥 SB',cmll:'顶角 CMLL',eo:'六棱方向 EO',
   lr:'左右顶棱',ep:'最后四棱',cards:'入门公式卡',challenge:'独立挑战',
   pair:'角棱配对',solve:'完整复原',home:'学习地图',
   examples:'整解示例',lab:'原理实验室',drill:'专项训练',full:'完整 CMLL',advanced:'进阶教学',
 }
-export const order:Topic[]=['basics','fb','sb','cmll','eo','lr','ep','challenge']
+// Chapter links follow the principles syllabus. Challenge help follows the solve.
+const nextChapter={basics:'learn',eo:'lr',lr:'ep',ep:'cmll',cmll:'pair',fb:'sb',sb:'advanced'} as const
+export function afterChapter(topic:Topic){
+  return Object.hasOwn(nextChapter,topic)?nextChapter[topic as keyof typeof nextChapter]:'courses'
+}
+const solveOrder:Topic[]=['fb','sb','cmll','eo','lr','ep']
 export function curriculum(s:Scheme) {
   return [...basics(s),...bridges(s),...cmll(s),...lse(s)]
 }
@@ -49,6 +55,6 @@ export function challenge(seed:number,s:Scheme):Unit {
         !eoDone(c)?'六棱方向与中心轴':!lrDone(c)?'左右顶棱':'最后四棱与中心'
       return {ok:false,message:`还未六面同色。按初始持方检查，先看${stage}。`}
     },
-    related:order.slice(1,-1).map(topic=>({href:'#'+topic,label:titles[topic]}))
+    related:solveOrder.map(topic=>({href:'#'+topic,label:titles[topic]}))
   }
 }

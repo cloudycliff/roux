@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { CourseNav, CurrentPath } from './CourseNav'
 import { ArrowLeft, Check, ChevronDown, CircleHelp, Pause, Play, Redo2, Repeat, Rewind, RotateCcw, StepBack, StepForward, Undo2, X } from 'lucide-react'
 import { colors, directions, faces, layerNames, schemes, standard, type Scheme, type Color, type Move } from './cube.ts'
 import type { Player } from './player.ts'
@@ -12,9 +13,9 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
   const [draft,setDraft]=useState(scheme)
   const [help,setHelp]=useState(false)
   const modal=useRef<HTMLDialogElement>(null)
-  const page=window.location.hash.slice(1).split('/')[0]||'home'
-  const active=page==='full'?'cards':
-    ['home','solve','cards','challenge','lab','drill','examples','advanced'].includes(page)?page:'basics'
+  const page=useContext(CurrentPath).split('/')[0]
+  const active=page==='full'||page==='cards'?'cards':page==='challenge'||page==='drill'?'drill':
+    page==='me'||page==='home'?page:'courses'
   function open(showHelp:boolean) {
     pause();setDraft(scheme);setHelp(showHelp);modal.current?.showModal()
   }
@@ -22,7 +23,7 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
     <header><div className="wrap bar">
       <a href="#home" className="brand"><img src={new URL('./cube.svg',import.meta.url).href} alt=""/>桥式自习室</a>
       <nav className="site-nav" aria-label="主导航">
-        {[['home','学习地图'],['solve','完整复原'],['basics','入门课程'],['examples','整解示例'],['advanced','进阶教学'],['lab','原理实验室'],['drill','专项训练'],['cards','公式速查'],['challenge','独立挑战']].map(([key,text])=>
+        {[['courses','学习课程'],['drill','专项练习'],['cards','公式速查'],['me','我的学习']].map(([key,text])=>
           <a key={key} href={'#'+key} aria-current={active===key?'page':undefined}>{text}</a>)}
       </nav>
       <span className="sr-only">{title}</span>
@@ -37,7 +38,7 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
           <button className="icon" aria-label="关闭" onClick={()=>modal.current?.close()}><X/></button></div>
         {help?<div className="guide">
           <h3>看懂这一手</h3><p>点播放看完整示范，点动作卡可单看一手或一组；整解中点一组可回到组首。拖时间轴可以停在半路。虚线圈是起点，箭头表示转动方向。拖动魔方只改变视角，不改变持方。</p>
-          <h3>拿实物跟练</h3><p>从复原态跟转，摆到题面就停。整解使用独立的打乱持方，请按画面提示拿好。切题后本机保留整步，回来时先核对实物再继续。</p>
+          <h3>拿实物跟练</h3><p>新手课可以用自己的乱方，展开「我的实物不一样」按位置判断。想和动画完全一致，从六面复原开始摆题。整解对比有独立的打乱持方，请按画面提示拿好。回来时先核对实物再继续。</p>
           <h3>自己试</h3><p>从题面独立练习，或接管演示的最近整步试一条新路。接管属于探索，不计入独立成绩。用按钮转层，或切换到「拖贴纸」。回演示后仍可继续本次尝试。</p>
           <h3>实验与训练</h3><p>在实验室点贴纸选择或追踪一枚块，拖动只改变镜头。想检验自己是否会了，到专项训练换一题。记录和收藏只保留在当前浏览器。</p>
           <h3>进阶教学</h3><p>先说出下一手会把目标带到哪里，再看动画核对。实物可口答，网页不读取手里的魔方。预测练习不计入独立整解。</p>
@@ -63,6 +64,7 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
         </>}
       </div>
     </dialog>
+    <CourseNav/>
   </>
 }
 
