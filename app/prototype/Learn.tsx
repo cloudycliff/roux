@@ -152,7 +152,7 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
     <div><small>{moves.length?'这组做完后':'要认出的形态'} · 同一视角</small><strong>{goalText}</strong></div>
     <button onClick={()=>setCamera(lookAtGoal())}>看落点</button></div>
   const viewer=<div className="vvisual">
-    <div className="vline"><span>{picking?'在图上点白贴':pair?'对照练习':full?'实物推算 · 待核对':'局部示意 · 灰块可忽略'}</span>
+    <div className="vline"><span>{picking?'在图上点白贴':pair?'对照练习':full?'实物推算 · 待核对':'局部示意 · 浅色仅供参考'}</span>
       <div className="vline"><button onClick={()=>setCamera(recommended())}>看起点</button>
       <button onClick={()=>setCamera(home)}><RotateCcw/>回正</button></div></div>
     <div className={'vmodel'+(picking&&!selected?' selecting':'')}>
@@ -166,7 +166,7 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
         }:undefined}/>
     </div>
     <div className="vangles">{buttons.map((b,i)=><button key={b} onClick={()=>setCamera(pose[i])}>{b}</button>)}</div>
-    <small>{picking?'点错可重选，按上方按钮切换视角':'拖动魔方换视角，不会转动实物'}{full&&<button onClick={()=>setShow(!show)}>{show?'只看目标':'显示整方'}</button>}</small>
+    <small>{picking?'点错可重选，按上方按钮切换视角':'拖动魔方换视角，不会转动实物'}{full&&<button onClick={()=>setShow(!show)}>{show?'突出目标':'显示原色'}</button>}</small>
     {!!moves.length&&<div className="vplayer">
       <div className="vline"><button aria-label="退一手" disabled={!p.time} onClick={()=>p.step(-1)}><Undo2/></button>
         <button className="vmain" onClick={()=>p.playing?p.pause():p.play()}>{p.playing?<Pause/>:<Play/>}{p.playing?'暂停':done?'重播':'播放示范'}</button>
@@ -235,7 +235,7 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
         else if(bridge==='lf')launch('lb',end,full)
         else go({step:'done',cube:end,full,bridge,graduated:true})
       }}><Check/>{beat.aim}</button>}
-      {moves.length>0&&<small>以实物为准。整组做完再核对，灰块不用相同。</small>}
+      {moves.length>0&&<small>{full?'整组做完，对照实物核对描边的块。':'只核对描边的块，其他颜色可以和实物不同。'}</small>}
     </>}
     {graduated&&<>
       <button className="vmain" onClick={reset}>换一颗乱方，再搭一次</button>
@@ -246,7 +246,7 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
     {error&&<p className="verror" role="alert">{error}</p>}
     <div className="vline vhelp"><small>{bridge&&!graduated?(bridge==='lf'?'保住白红棱，搭好左前四格':'保住左前四格，补齐左后'):pair?'观察两种颜色':'红底 · 白左 · 蓝前'}</small>
       <button onClick={()=>{p.pause();setHelp(!help)}}><Hand/>对不上</button></div>
-    {help&&<div className="vtip"><p>{bridge?'先核对白红棱和前面做好的部分。只要它们还好，就能从现在的位置接着做。':step==='find'?'沿着白色贴纸找双色棱，看看同一块另一面有没有红色。':pair?'这道题只练两种预设摆位。先核对角的红贴是否朝左，棱是否在下前。':'若只有灰块不同，可以继续。若目标不对，按实物重新定位，不用退回整颗魔方。'}</p>
+    {help&&<div className="vtip"><p>{bridge?'先核对白红棱和前面做好的部分。只要它们还好，就能从现在的位置接着做。':step==='find'?'沿着白色贴纸找双色棱，看看同一块另一面有没有红色。':pair?'这道题只练两种预设摆位。先核对角的红贴是否朝左，棱是否在下前。':full?'切到“显示原色”核对整颗魔方。若有差异，可按实物重新点选白红棱。':'只要描边的白红棱位置和朝向都对，就可以继续。若对不上，按实物重新点选即可。'}</p>
       {Number.isInteger(p.time)&&p.time>0&&<p>仅当实物刚做了 {moves[p.time-1]}，要退回这一手才做 {inverseMove(moves[p.time-1])}。</p>}
       {bridge&&<><button onClick={()=>launch(bridge,solved,false)}>按实物重新找白{col}对</button>
         {bridge==='lb'&&<button onClick={()=>launch('lf',solved,false)}>左前散了，回白蓝对</button>}</>}

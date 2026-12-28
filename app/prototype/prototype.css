@@ -65,8 +65,7 @@
 .vapp{height:100dvh;overflow:auto;padding-bottom:84px;scroll-padding-block:24px 90px}
 .vlesson{padding-bottom:5px}
 .vmodel .cube [data-piece]{cursor:pointer}
-.vvisual .cube g>path[opacity=".77"],.vgoal .cube g>path[opacity=".77"],.vduo .cube g>path[opacity=".77"]{opacity:.96}
-.vvisual .cube g>path[opacity="0.77"],.vgoal .cube g>path[opacity="0.77"],.vduo .cube g>path[opacity="0.77"]{opacity:.96}
+.vlesson .cube .sticker-veil{opacity:.58}
 .vmodel.selecting .cube path[data-piece]:not([data-piece="L"]):not([data-piece="F"]):not([data-piece="D"]):not([data-piece="B"]):not([data-piece="U"]):not([data-piece="R"]){fill:#d7e7e3}
 .vmodel.selecting .cube path[data-piece]:hover{stroke:#00977e;stroke-width:6}
 .vswitch button,.vswitch button:hover{color:#fff;border-radius:100%;width:40px;background:#ffffff0c}

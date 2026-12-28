@@ -184,7 +184,8 @@ export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera
             {color && <>
               <path d={square(.457,.14)} fill={colors[color]} data-piece={q.id} data-face={f}
                 stroke={active&&aids.focus?'#fff':edge?'#78fae4':'#ffffff40'} strokeWidth={edge||active&&aids.focus?2:1}/>
-              <path d={square(.45,.14)} fill={muted?'#dde7e6':'#102e45'} opacity={muted ? .77 : .10*(1-n[1])} pointerEvents="none"/>
+              <path d={square(.45,.14)} fill={muted?'#dde7e6':'#102e45'} className={muted?'sticker-veil':undefined}
+                opacity={muted ? .77 : .10*(1-n[1])} pointerEvents="none"/>
               {selected?.includes(q.id)&&<g pointerEvents="none" data-picked={q.id}>
                 <path d={square(.395,.14)} fill="none" stroke="white" strokeWidth="7"/>
                 <path d={square(.395,.14)} fill="none" stroke="#063e38" strokeWidth="4"/>
