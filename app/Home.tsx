@@ -48,6 +48,7 @@ export function Courses(){
             <small>{c.lessons.filter(finished).length} / {c.lessons.length}</small></a>):
           (i===2?insights:advancedLinks).map(([path,label])=><a key={path} href={'#'+path}>{label}</a>)}
         {i===0&&<a href="#basics">选修 · 持方与记号</a>}
+        {i===1&&<a href="/prototype.html?solo=1">独立还原 · 实物或网页乱方</a>}
         {i===1&&<a href="/prototype.html">新课试用 · 实物跟练 · 六面还原 <ScanLine/></a>}
       </section>)}
     </div>

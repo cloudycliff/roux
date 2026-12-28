@@ -13,12 +13,11 @@ const views:Record<string,Camera>={前上:[38,32],后上:[142,32],前底:[38,-34
 const plain={focus:false,labels:false,xray:false,trail:false}
 type Props={
   flow:Flow,full:boolean,go:(flow:Flow,known:boolean)=>void,back:()=>void,reset:()=>void,
-  camera:Camera,setCamera:(c:Camera)=>void,paused:boolean
+  camera:Camera,setCamera:(c:Camera)=>void,paused:boolean,show:boolean,setShow:(v:boolean)=>void,exit?:()=>void
 }
-export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
+export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,setShow,exit}:Props){
   const {unit,beats,cursor=0}=flow
   const b=beats?.[cursor],next=stages[stages.indexOf(unit)+1]
-  const [show,setShow]=useState(false)
   const [guess,setGuess]=useState('')
   const [help,setHelp]=useState(false)
   const [picks,setPicks]=useState<string[]>([])
@@ -86,7 +85,9 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
         {guess&&<p className="vtip">{guess===b.question?'判断正确。':'再想想棱的哪一面会翻到上方。'}{b.question==='match'?'提棱后同色相邻，可以入槽。':'两色会交叉，下一组换边再提。'}</p>}</>}
       {b.phase!==4&&<div className="vgoal"><CubeView small cube={b.end} scheme={standard} progress={0} camera={camera} targets={focus} aids={{...plain,focus:true}} selected={focus}/><div><small>做完核对 · 同一视角</small><strong>{b.aim}</strong></div></div>}
       {(b.phase!==4||next)?<button className="vmain" disabled={p.playing} onClick={advance}><Check/>{b.phase===4?'已核对，继续'+units[next]:b.question?'已经提棱，看结果':'完成这组，继续'}</button>:
-        <button className="vcontinue vmain" onClick={reset}>已核对六面，换一颗乱方</button>}
+        <>{exit?<button className="vmain" onClick={exit}>已核对六面，返回本局</button>:
+          <a className="vcontinue" href="?solo=1">已核对六面，换一颗打乱独立还原 →</a>}
+        <button onClick={reset}>再跟练一次</button></>}
       <button onClick={()=>{p.pause();setHelp(!help)}}>对不上，重新观察</button>
       {help&&<div className="vtip">先停在一组结束的地方。按手中实际情况重选起点，切换后只跟踪局部，不用退回整颗魔方。
         <div className="fchoices">{stages.slice(0,stages.indexOf(unit)+1).map(u=><button key={u} onClick={()=>go({unit:u},false)}>{units[u]}</button>)}</div></div>}
@@ -99,7 +100,7 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
         <div className="vline"><span>{unit==='orient'||unit==='permute'?'顶角 · 只看橙色与同色对':full?'实物推算':'局部示意'} · 红底白左</span><button onClick={()=>setCamera([-38,30])}><RotateCcw/>回正</button></div>
         <div className={'vmodel'+(pick&&!picks.length?' selecting':'')}>
           <CubeView small cube={model} camera={camera} onCamera={setCamera} scheme={standard} progress={scene.progress} move={scene.move}
-            targets={focus} selected={b||picks.length?focus:[]} onPick={pick} aids={{...plain,eo:unit==='eo',focus:!show,trail:!!action&&focus.length<4}}/>
+            targets={focus} selected={b||picks.length?focus:[]} onPick={pick} aids={{...plain,eo:unit==='eo',focus:!full||!show,trail:!!action&&focus.length<4}}/>
         </div>
         <div className="vangles">{Object.entries(views).map(([label,c])=><button key={label} onClick={()=>setCamera(c)}>{label}</button>)}</div>
         <small>{unit==='eo'?'✓ 好棱　× 坏棱 · 切到底面再看两条':'拖动换视角，不用转动实物'}{full&&<button onClick={()=>setShow(!show)}>{show?'突出目标':'显示原色'}</button>}</small>

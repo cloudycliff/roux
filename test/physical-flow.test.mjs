@@ -4,6 +4,7 @@ import {left,right} from '../app/beginner.ts'
 import {apply,solved,turn,complete} from '../app/cube.ts'
 import {optionsFor,bridgesByStep} from '../app/bridgeLookup.ts'
 import {example} from '../app/prototype/bridgePlan.ts'
+import {fresh,withHelp,reached,levelOf} from '../app/prototype/soloModel.ts'
 import {readCorners} from '../app/cmll.ts'
 import {eoState,eoDone,lrDone,epDone} from '../app/lse.ts'
 import {places} from '../app/edgeHelp.ts'
@@ -106,6 +107,25 @@ test('收尾：两种中心位置和全部四棱排列，120 次乱方跟练复�
     assert.equal(count,12)
   }
   for(let i=1;i<=120;i++)assert.ok(epDone(run(lrSolved(i),'ep')))
+})
+test('独立还原：检测已完成阶段，求助后不能恢复独立成绩',()=>{
+  const r=fresh(true)
+  assert.equal(levelOf(r),'alone')
+  const helped=withHelp(withHelp(r,2),2)
+  assert.deepEqual(helped.help,[2])
+  assert.equal(levelOf({...helped,step:5}),'helped')
+  assert.equal(levelOf({...r,external:true}),'helped')
+  for(let i=1;i<=30;i++){
+    const c=bridges(i)
+    assert.ok(reached(c)>=2)
+    const corners=run(run(c,'orient'),'permute')
+    assert.ok(reached(corners)>=3)
+    const eo=run(corners,'eo')
+    assert.ok(reached(eo)>=4)
+    const lr=run(eo,'lr')
+    assert.ok(reached(lr)>=5)
+    assert.equal(reached(run(lr,'ep')),6)
+  }
 })
 function topSolved(i){return run(run(bridges(i),'orient'),'permute')}
 test('任意打乱连续完成双桥',()=>{for(let i=1;i<=60;i++)bridges(i)})

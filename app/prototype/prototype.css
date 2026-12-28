@@ -1,3 +1,16 @@
+.independent{padding:clamp(12px,4vh,48px) 12px}
+.soloCard{margin:auto;max-width:680px;background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,36px);display:grid;gap:14px}
+.soloCard a{color:var(--accent);font-weight:600}
+.soloCard label{font-size:14px;line-height:1.7}
+.soloSteps,.soloKeys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;font-size:13px;text-align:center}
+.soloSteps span{padding:7px 0;background:#eff5f4;border-radius:7px}
+.soloSteps span[aria-current]{background:var(--accent);color:#fff}
+.soloKeys{grid-template-columns:repeat(7,1fr);margin-block:8px}
+.soloKeys button{background:#eff6f5;padding:2px}
+.soloPlay{min-width:0}
+.soloPlay .cube{height:clamp(190px,32vh,330px);background:#eff5f4;border-radius:14px}
+.vapp .reviewReturn{display:flex;position:sticky;z-index:4;top:0;width:100%;border-radius:0}
+@media(max-width:550px){.soloSteps{grid-template-columns:repeat(3,1fr)}.soloCard{gap:10px}.soloPlay .fchoices button{padding:4px}}
 .fread{display:grid;gap:14px;width:min(100%,430px);text-align:center}
 .fread .fchoices{justify-content:center}
 .fbar{display:flex;gap:16px;justify-content:center;align-items:center}

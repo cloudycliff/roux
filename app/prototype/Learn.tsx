@@ -9,6 +9,7 @@ import {observation,optionsFor} from '../bridgeLookup'
 import {seq} from '../course'
 import {usePlayer} from '../player'
 import {describeMove,inverseMove} from '../setup'
+import {Independent} from './Independent'
 import {Follow,Entry} from './Follow'
 import {route,type Flow} from './flow'
 import {Scanner} from './Scanner'
@@ -265,8 +266,8 @@ function observationSafe(q:Cube[number]){
   return solved.find(v=>v.p.every((n,i)=>n===q.p[i]))!.id
 }
 const variants=['A','B','C']
-function Prototype(){
-  const [stack,setStack]=useState([start])
+function Prototype({atUnit,exit}:{atUnit?:Flow['unit'],exit?:()=>void}){
+  const [stack,setStack]=useState<State[]>(()=>atUnit?[start,{...start,step:'done',flow:{unit:atUnit}}]:[start])
   const [camera,setCamera]=useState<Camera>(home)
   const [show,setShow]=useState(false)
   const [mode,setMode]=useState<''|'full'|'local'>(new URLSearchParams(location.search).has('scan')?'full':'')
@@ -287,15 +288,18 @@ function Prototype(){
   const compare=new URLSearchParams(location.search).has('variant')||location.protocol==='file:'
   return <div className={'vapp'+(compare?'':' trial')}>
     <div inert={!!mode}>
+    {exit&&<button className="vmain reviewReturn" onClick={exit}>← 返回独立还原 · 保留本局</button>}
     <div className="vhead"><div className="vline"><a href={location.protocol==='file:'?undefined:'/'}><img src={new URL('../cube.svg',import.meta.url).href}/>桥式自习室</a><small>实物跟练 · 六面还原 · 试用</small>
       <div className="vhold">{(['D','L','F'] as const).map((f,i)=><span key={f}><i style={{background:colors[standard[f]]}}/>{['红底','白左','蓝前'][i]}</span>)}</div>
       <button className="voutline" onClick={()=>setMode('full')}><Lens/>双角扫描</button></div></div>
     {state.flow?<Follow key={stack.length} flow={state.flow} full={state.full} camera={camera} setCamera={setCamera} paused={!!mode}
+      show={show} setShow={setShow} exit={exit}
       go={(flow,full)=>go({...start,step:'done',flow,full})} back={()=>setStack(stack.slice(0,-1))}
       reset={()=>{setCamera(home);setShow(false);setStack([start])}}/>:
     <Lesson key={stack.length+state.step} state={state} go={go} back={()=>setStack(stack.slice(0,-1))} reset={()=>{setCamera(home);setShow(false);setStack([start])}}
       camera={camera} setCamera={setCamera} show={show} setShow={setShow}
       scan={local=>setMode(local?'local':'full')} variant={variants[variant]} paused={!!mode}/>}
+    {state.step==='find'&&!exit&&<a className="vcontinue" href="?solo=1">换一颗打乱，独立还原 <ArrowRight/></a>}
     {state.step==='find'&&<Entry enter={unit=>go({...start,step:'done',flow:{unit}})}/>}
     {compare&&<div className="vswitch"><button aria-label="上一种布局" onClick={()=>change(-1)}><ChevronLeft/></button>
       {variants[variant]}　{['左右对照','单步跟练','图形优先'][variant]}
@@ -311,4 +315,5 @@ function Prototype(){
     }:undefined}/>}
   </div>
 }
-createRoot(document.getElementById('root')!).render(<Prototype/>)
+createRoot(document.getElementById('root')!).render(new URLSearchParams(location.search).has('solo')?
+  <Independent review={(unit,exit)=><Prototype atUnit={unit==='left'?undefined:unit} exit={exit}/>}/>:<Prototype/>)
