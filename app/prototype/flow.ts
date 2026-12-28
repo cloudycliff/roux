@@ -1,5 +1,5 @@
 import {cmll,readCorners,suggestCard} from '../cmll.ts'
-import {eoHelp,places,type Place} from '../edgeHelp.ts'
+import {cornerColors,lrHelp,eoHelp,places,type Place} from '../edgeHelp.ts'
 import {backSwap,frontSwap,eoState} from '../lse.ts'
 import {corners,six,fromEnd} from '../beginner.ts'
 import {routeOf} from '../course.ts'
@@ -10,7 +10,7 @@ import {plan,slot,locationMoves,type Beat} from './bridgePlan.ts'
 
 export const units={
   rd:'右底棱',rf:'右前黄蓝对',rb:'右后黄绿对',
-  orient:'顶角定向',permute:'顶角换位',eo:'六棱方向',
+  orient:'顶角定向',permute:'顶角换位',eo:'六棱方向',lr:'左右顶棱',
 }
 export type Unit=keyof typeof units
 export const stages=Object.keys(units) as Unit[]
@@ -121,10 +121,43 @@ function eoRoute(c:Cube){
   beats.push(group(c,six,'六条棱的方向都对了吗？','好棱可以还没归位。只要朝上或朝下的是橙色或红色，它的方向就对了。','核对顶面四个棱位、底面前后两个棱位，以及顶中心。七处都应是红或橙。',[],'六棱全好，中心轴正确',4))
   return beats
 }
+type Front=typeof cornerColors[number]
+export function lrExample(a:Place,b:Place,f:Front){
+  const steps=lrHelp(standard,a,b,f)
+  if(steps)return apply(solved,fromEnd(steps.flatMap(q=>q.moves)))
+}
+export function lrRead(c:Cube){
+  const place=(id:string)=>slot(c,id).replace('LU','UL').replace('RU','UR') as Place
+  const front=c.find(q=>q.id.length===3&&q.p[0]===-1&&q.p[1]===1&&q.p[2]===1)!
+  const color=cornerColors.find(f=>front.stickers[f]&&faceOf(front.stickers[f]!)==='F')!
+  return {a:place('LU'),b:place('RU'),color}
+}
+function lrRoute(c:Cube){
+  const beats:Beat[]=[],{a,b,color}=lrRead(c)
+  const focus=['LU','RU',...corners]
+  const steps=lrHelp(standard,a,b,color)!
+  for(const step of steps){
+    const lifting=step.title==='沿对角提起'
+    const storing=step.title.startsWith('暂存')
+    const why=lifting?'倒三角的关键是交叉接应。前面的棱去后面，后面的棱去前面。':
+      storing?'借底，给两枚目标各留一个底层位置。中层打开，顶层半圈，关回中层，六棱方向不变。':
+      step.title==='对准空底位'?'先认橙白和橙黄。把顶上的目标对准空底位，别把藏好的另一条换出来。':
+      step.title==='让同色角来接'?'两枚都藏到底下了。想想中层转半圈后，它们会各自到哪一排？':
+      '两条目标棱已经夹在各自的同色角中间。连同四角一起转，让白回左边、黄回右边。'
+    const g=group(c,focus,step.title,why,step.why,step.moves,'')
+    const pos=lrRead(g.end)
+    g.aim='橙白在'+places[pos.a]+'，橙黄在'+places[pos.b]
+    if(storing)g.cues=['打开中层','转顶半圈','关回中层']
+    beats.push(g);c=g.end
+  }
+  beats.push(group(c,focus,'左右两面都接上了吗？','左面九格白，右面九格黄。两条顶棱的橙色都朝上。','看正面顶排的两个角是否都朝蓝，前后两座桥的短边是否对齐。最后只剩中层和中心。',[],'左右顶棱与四角归位',4))
+  return beats
+}
 export function route(unit:Unit,c:Cube):Beat[]{
   if(!left.every(id=>complete(c,id)))throw Error('先恢复左桥')
   if(unit==='rd')return base(c)
   if(unit==='orient'||unit==='permute')return cornerRoute(unit,c)
   if(unit==='eo')return eoRoute(c)
+  if(unit==='lr')return lrRoute(c)
   return plan(unit,c)
 }

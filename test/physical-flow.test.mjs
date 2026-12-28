@@ -5,9 +5,9 @@ import {apply,solved,turn,complete} from '../app/cube.ts'
 import {optionsFor,bridgesByStep} from '../app/bridgeLookup.ts'
 import {example} from '../app/prototype/bridgePlan.ts'
 import {readCorners} from '../app/cmll.ts'
-import {eoState,eoDone} from '../app/lse.ts'
+import {eoState,eoDone,lrDone} from '../app/lse.ts'
 import {places} from '../app/edgeHelp.ts'
-import {eoExample,cornerExample,route} from '../app/prototype/flow.ts'
+import {lrRead,lrExample,eoExample,cornerExample,route} from '../app/prototype/flow.ts'
 import {scramble} from '../app/catalog.ts'
 import {plan,locationMoves,slot} from '../app/prototype/bridgePlan.ts'
 import {find,faceOf} from '../app/cube.ts'
@@ -81,5 +81,15 @@ test('六棱方向：所有好坏分布、两种中心轴和非法输入',()=>{
   }
   for(let i=1;i<=60;i++)assert.ok(eoDone(run(topSolved(i),'eo')))
 })
+test('左右顶棱：120 种两棱位置与顶角偏移',()=>{
+  for(const a of Object.keys(places))for(const b of Object.keys(places))for(const color of 'FRBL'){
+    const c=lrExample(a,b,color)
+    if(a===b){assert.equal(c,undefined);continue}
+    assert.deepEqual(lrRead(c),{a,b,color})
+    assert.ok(lrDone(run(c,'lr')))
+  }
+  for(let i=1;i<=80;i++)assert.ok(lrDone(lrSolved(i)))
+})
+function lrSolved(i){return run(run(topSolved(i),'eo'),'lr')}
 function topSolved(i){return run(run(bridges(i),'orient'),'permute')}
 test('任意打乱连续完成双桥',()=>{for(let i=1;i<=60;i++)bridges(i)})

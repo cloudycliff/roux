@@ -1,8 +1,8 @@
 import {useState} from 'react'
-import {directions,type Cube,type Face} from '../cube'
+import {standard,directions,type Cube,type Face} from '../cube'
 import {corners} from '../beginner'
-import {places,type Place} from '../edgeHelp'
-import {eoExample,cornerExample} from './flow'
+import {cornerColors,places,type Place} from '../edgeHelp'
+import {lrExample,eoExample,cornerExample} from './flow'
 
 export type ObserveProps={proceed:(c:Cube)=>void}
 export function EdgePad({chosen,toggle}:{chosen:Place[],toggle:(p:Place)=>void}){
@@ -10,6 +10,17 @@ export function EdgePad({chosen,toggle}:{chosen:Place[],toggle:(p:Place)=>void})
     <button key={pos} style={{gridArea:pos}} aria-pressed={chosen.includes(pos)} onClick={()=>toggle(pos)}>{places[pos]}</button>)}
     <span style={{gridArea:'top'}}>顶</span><span style={{gridArea:'bottom'}}>底</span>
   </div>
+}
+export function LrRead({proceed}:ObserveProps){
+  const [positions,set]=useState<Place[]>([])
+  const [color,choose]=useState<typeof cornerColors[number]>()
+  const c=positions.length===2&&color?lrExample(positions[0],positions[1],color):undefined
+  return <div className="fread"><h2>{['橙白棱在哪儿？','橙黄棱在哪儿？','正面两个顶角是什么颜色？'][positions.length]}</h2>
+    <EdgePad chosen={positions} toggle={pos=>set(positions.includes(pos)?positions.filter(q=>q!==pos):[...positions.slice(0,1),pos])}/>
+    <p>橙白 · {positions[0]?places[positions[0]]:'待选'}　橙黄 · {positions[1]?places[positions[1]]:'待选'}</p>
+    {positions.length===2&&<div className="fchoices">{cornerColors.map(f=><button key={f} aria-pressed={color===f} onClick={()=>choose(f)}>{standard[f]}</button>)}</div>}
+    <button className="vmain" disabled={!c} onClick={()=>c&&proceed(c)}>看两条棱怎样归位</button>
+    <button onClick={()=>{set([]);choose(undefined)}}>重新点选</button></div>
 }
 export function EoRead({proceed}:ObserveProps){
   const [bad,set]=useState<Place[]>([]),[axis,choose]=useState<boolean>()

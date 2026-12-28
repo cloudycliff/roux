@@ -6,7 +6,7 @@ import {usePlayer} from '../player'
 import {describeMove} from '../setup'
 import {bridgesByStep,observation} from '../bridgeLookup'
 import {example} from './bridgePlan'
-import {CornerRead,EoRead} from './Observe'
+import {CornerRead,EoRead,LrRead} from './Observe'
 import {route,stages,units,type Flow,type Unit} from './flow'
 
 const views:Record<string,Camera>={前上:[38,32],后上:[142,32],前底:[38,-34],后底:[142,-34],顶面:[0,88],底面:[0,-88]}
@@ -34,7 +34,12 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
   let model=scene.cube,focus=b?.focus??[],pick:((id:string,f:Face)=>void)|undefined
   let title=b?.title,why=b?.why,body=b?.body,controls:ReactNode
   let reader:ReactNode
-  if(!b&&unit==='eo'){
+  if(!b&&unit==='lr'){
+    reader=<LrRead proceed={proceed}/>
+    title='找橙白、橙黄两条顶棱'
+    why='它们分别要回到左、右两个同色角中间。看颜色找棱，别跟着中心改变拿法。'
+    body='先点橙白棱，再点橙黄棱。最后读正面顶排两端角块朝前的颜色。图示只跟踪这两棱和四角。'
+  }else if(!b&&unit==='eo'){
     reader=<EoRead proceed={proceed}/>
     title='六棱方向，先数坏棱'
     why='看顶面四条棱和底面前后两条棱。朝上或朝下的格子是红或橙，就是好棱。其余是坏棱。'
@@ -76,7 +81,7 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
         {guess&&<p className="vtip">{guess===b.question?'判断正确。':'再想想棱的哪一面会翻到上方。'}{b.question==='match'?'提棱后同色相邻，可以入槽。':'两色会交叉，下一组换边再提。'}</p>}</>}
       {b.phase!==4&&<div className="vgoal"><CubeView small cube={b.end} scheme={standard} progress={0} camera={camera} targets={focus} aids={{...plain,focus:true}} selected={focus}/><div><small>做完核对 · 同一视角</small><strong>{b.aim}</strong></div></div>}
       {(b.phase!==4||next)?<button className="vmain" disabled={p.playing} onClick={advance}><Check/>{b.phase===4?'已核对，继续'+units[next]:b.question?'已经提棱，看结果':'完成这组，继续'}</button>:
-        <a className="vcontinue" href="/#learn/solo">六棱方向已完成，进入实物自检</a>}
+        <a className="vcontinue" href="/#learn/solo">左右顶棱已完成，进入实物自检</a>}
       <button onClick={()=>{p.pause();setHelp(!help)}}>对不上，重新观察</button>
       {help&&<div className="vtip">先停在一组结束的地方。按手中实际情况重选起点，切换后只跟踪局部，不用退回整颗魔方。
         <div className="fchoices">{stages.slice(0,stages.indexOf(unit)+1).map(u=><button key={u} onClick={()=>go({unit:u},false)}>{units[u]}</button>)}</div></div>}
