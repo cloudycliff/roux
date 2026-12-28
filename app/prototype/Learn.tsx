@@ -287,7 +287,7 @@ function Prototype(){
   const compare=new URLSearchParams(location.search).has('variant')||location.protocol==='file:'
   return <div className={'vapp'+(compare?'':' trial')}>
     <div inert={!!mode}>
-    <div className="vhead"><div className="vline"><a href={location.protocol==='file:'?undefined:'/'}><img src={new URL('../cube.svg',import.meta.url).href}/>桥式自习室</a><small>实物搭双桥 · 试用</small>
+    <div className="vhead"><div className="vline"><a href={location.protocol==='file:'?undefined:'/'}><img src={new URL('../cube.svg',import.meta.url).href}/>桥式自习室</a><small>实物跟练 · 六面还原 · 试用</small>
       <div className="vhold">{(['D','L','F'] as const).map((f,i)=><span key={f}><i style={{background:colors[standard[f]]}}/>{['红底','白左','蓝前'][i]}</span>)}</div>
       <button className="voutline" onClick={()=>setMode('full')}><Lens/>双角扫描</button></div></div>
     {state.flow?<Follow key={stack.length} flow={state.flow} full={state.full} camera={camera} setCamera={setCamera} paused={!!mode}

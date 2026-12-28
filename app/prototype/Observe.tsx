@@ -1,8 +1,8 @@
 import {useState} from 'react'
 import {standard,directions,type Cube,type Face} from '../cube'
 import {corners} from '../beginner'
-import {cornerColors,places,type Place} from '../edgeHelp'
-import {lrExample,eoExample,cornerExample} from './flow'
+import {edgeName,four,cornerColors,places,type Place} from '../edgeHelp'
+import {epExample,type End,lrExample,eoExample,cornerExample} from './flow'
 
 export type ObserveProps={proceed:(c:Cube)=>void}
 export function EdgePad({chosen,toggle}:{chosen:Place[],toggle:(p:Place)=>void}){
@@ -10,6 +10,20 @@ export function EdgePad({chosen,toggle}:{chosen:Place[],toggle:(p:Place)=>void})
     <button key={pos} style={{gridArea:pos}} aria-pressed={chosen.includes(pos)} onClick={()=>toggle(pos)}>{places[pos]}</button>)}
     <span style={{gridArea:'top'}}>顶</span><span style={{gridArea:'bottom'}}>底</span>
   </div>
+}
+export function EpRead({proceed}:ObserveProps){
+  const [order,set]=useState<End[]>([]),[red,choose]=useState<boolean>()
+  const left=four.filter(id=>!order.includes(id))
+  const all=[...order,...left]
+  const c=order.length===3&&red!==undefined?epExample(all,red):undefined
+  return <div className="fread"><strong>还没转中层时，顶中心是？</strong>
+    <div className="fchoices">{[false,true].map(v=><button key={String(v)} aria-pressed={red===v} onClick={()=>choose(v)}>{v?'红色':'橙色'}</button>)}</div>
+    <h2>{order.length<3?'看'+places[four[order.length]]+'这条棱的两色':'下后这条棱对吗？'}</h2>
+    <div className="fnet">{four.map((pos,i)=><div key={pos}><strong>{places[pos]}</strong>{i<order.length||order.length===3?edgeName(standard,all[i]):'—'}</div>)}</div>
+    {order.length<3&&<div className="fchoices">{left.map(id=><button key={id} onClick={()=>set([...order,id])}>{edgeName(standard,id)}</button>)}</div>}
+    {order.length===3&&red!==undefined&&!c&&<p className="verror">只交换两条棱无法收尾。请复查中心、前后位置和左右两面。</p>}
+    <button className="vmain" disabled={!c} onClick={()=>c&&proceed(c)}>一致，看收尾步骤</button>
+    <button disabled={!order.length} onClick={()=>set(order.slice(0,-1))}>退回一格</button></div>
 }
 export function LrRead({proceed}:ObserveProps){
   const [positions,set]=useState<Place[]>([])

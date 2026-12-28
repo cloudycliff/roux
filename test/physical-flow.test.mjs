@@ -5,9 +5,9 @@ import {apply,solved,turn,complete} from '../app/cube.ts'
 import {optionsFor,bridgesByStep} from '../app/bridgeLookup.ts'
 import {example} from '../app/prototype/bridgePlan.ts'
 import {readCorners} from '../app/cmll.ts'
-import {eoState,eoDone,lrDone} from '../app/lse.ts'
+import {eoState,eoDone,lrDone,epDone} from '../app/lse.ts'
 import {places} from '../app/edgeHelp.ts'
-import {lrRead,lrExample,eoExample,cornerExample,route} from '../app/prototype/flow.ts'
+import {epExample,epOrder,lrRead,lrExample,eoExample,cornerExample,route} from '../app/prototype/flow.ts'
 import {scramble} from '../app/catalog.ts'
 import {plan,locationMoves,slot} from '../app/prototype/bridgePlan.ts'
 import {find,faceOf} from '../app/cube.ts'
@@ -91,5 +91,21 @@ test('左右顶棱：120 种两棱位置与顶角偏移',()=>{
   for(let i=1;i<=80;i++)assert.ok(lrDone(lrSolved(i)))
 })
 function lrSolved(i){return run(run(topSolved(i),'eo'),'lr')}
+test('收尾：两种中心位置和全部四棱排列，120 次乱方跟练复原',()=>{
+  const permutations=a=>a.length?a.flatMap(id=>permutations(a.filter(v=>v!==id)).map(rest=>[id,...rest])):[[]]
+  for(const red of [false,true]){
+    let count=0
+    for(const order of permutations(['UF','UB','DF','DB'])){
+      const c=epExample(order,red)
+      if(!c)continue
+      count++
+      assert.deepEqual(epOrder(c),order)
+      assert.equal(complete(c,'U'),!red)
+      assert.ok(epDone(run(c,'ep')))
+    }
+    assert.equal(count,12)
+  }
+  for(let i=1;i<=120;i++)assert.ok(epDone(run(lrSolved(i),'ep')))
+})
 function topSolved(i){return run(run(bridges(i),'orient'),'permute')}
 test('任意打乱连续完成双桥',()=>{for(let i=1;i<=60;i++)bridges(i)})

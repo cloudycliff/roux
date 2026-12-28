@@ -1,5 +1,5 @@
 import {cmll,readCorners,suggestCard} from '../cmll.ts'
-import {cornerColors,lrHelp,eoHelp,places,type Place} from '../edgeHelp.ts'
+import {four,epHelp,cornerColors,lrHelp,eoHelp,places,type Place} from '../edgeHelp.ts'
 import {backSwap,frontSwap,eoState} from '../lse.ts'
 import {corners,six,fromEnd} from '../beginner.ts'
 import {routeOf} from '../course.ts'
@@ -10,7 +10,7 @@ import {plan,slot,locationMoves,type Beat} from './bridgePlan.ts'
 
 export const units={
   rd:'右底棱',rf:'右前黄蓝对',rb:'右后黄绿对',
-  orient:'顶角定向',permute:'顶角换位',eo:'六棱方向',lr:'左右顶棱',
+  orient:'顶角定向',permute:'顶角换位',eo:'六棱方向',lr:'左右顶棱',ep:'最后四棱',
 }
 export type Unit=keyof typeof units
 export const stages=Object.keys(units) as Unit[]
@@ -153,11 +153,37 @@ function lrRoute(c:Cube){
   beats.push(group(c,focus,'左右两面都接上了吗？','左面九格白，右面九格黄。两条顶棱的橙色都朝上。','看正面顶排的两个角是否都朝蓝，前后两座桥的短边是否对齐。最后只剩中层和中心。',[],'左右顶棱与四角归位',4))
   return beats
 }
+export type End=typeof four[number]
+export const epOrder=(c:Cube)=>four.map(pos=>four.find(id=>slot(c,id)===pos)!)
+export function epExample(order:End[],red:boolean){
+  const groups=epHelp(standard,red?[...order].reverse():order)
+  if(groups)return apply(solved,fromEnd([...(red?seq('M2'):[]),...groups.flatMap(g=>g.moves)]))
+}
+function epRoute(c:Cube){
+  const beats:Beat[]=[],focus=[...four,'U','D','F','B']
+  if(!complete(c,'U')){
+    const b=group(c,focus,'先转回中心','现在顶中心是红色。转中层半圈，六棱的好坏不变，中心就能回家。','这一步会同时交换两组对角的棱。转完再看四棱，别沿用刚才的位置。',['M2'],'顶橙底红，前蓝后绿')
+    beats.push(b);c=b.end
+  }
+  const groups=epHelp(standard,epOrder(c))
+  if(!groups)throw Error('请核对四棱与中心')
+  for(const g of groups){
+    const row=g.moves[0]==='U2',front=g.title.includes('前列')
+    const b=group(c,focus,g.title,g.why,
+      '顶排用 U2 调换前后两棱。'+(front?'前':'后')+'列借中层上下换棱。两组连起来，顶角和左右棱就会回到原位。',
+      g.moves,'核对下前红蓝、下后红绿，找还没归位的棱')
+    b.cues=row?['顶排半圈','开中层','上下换棱','关中层']:['开中层','上下换棱','关中层','顶排半圈']
+    beats.push(b);c=b.end
+  }
+  beats.push(group(c,[],'六面都同色了吗？','把实物转一圈，别漏掉背面和底面。','左白右黄、上橙下红、前蓝后绿。每个面的九格都要和中心同色。',[],'六面全部复原',4))
+  return beats
+}
 export function route(unit:Unit,c:Cube):Beat[]{
   if(!left.every(id=>complete(c,id)))throw Error('先恢复左桥')
   if(unit==='rd')return base(c)
   if(unit==='orient'||unit==='permute')return cornerRoute(unit,c)
   if(unit==='eo')return eoRoute(c)
   if(unit==='lr')return lrRoute(c)
+  if(unit==='ep')return epRoute(c)
   return plan(unit,c)
 }

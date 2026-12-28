@@ -6,7 +6,7 @@ import {usePlayer} from '../player'
 import {describeMove} from '../setup'
 import {bridgesByStep,observation} from '../bridgeLookup'
 import {example} from './bridgePlan'
-import {CornerRead,EoRead,LrRead} from './Observe'
+import {CornerRead,EoRead,LrRead,EpRead} from './Observe'
 import {route,stages,units,type Flow,type Unit} from './flow'
 
 const views:Record<string,Camera>={前上:[38,32],后上:[142,32],前底:[38,-34],后底:[142,-34],顶面:[0,88],底面:[0,-88]}
@@ -34,7 +34,12 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
   let model=scene.cube,focus=b?.focus??[],pick:((id:string,f:Face)=>void)|undefined
   let title=b?.title,why=b?.why,body=b?.body,controls:ReactNode
   let reader:ReactNode
-  if(!b&&unit==='lr'){
+  if(!b&&unit==='ep'){
+    reader=<EpRead proceed={proceed}/>
+    title='剩下四棱，先别急着转'
+    why='确认两侧九格已同色、顶角归位。只读中层四条棱，顶面前后各一条，底面前后各一条。'
+    body='按原来的前后来读。先记顶中心，再点上前、上后、下前的两色。下后会自动补出。'
+  }else if(!b&&unit==='lr'){
     reader=<LrRead proceed={proceed}/>
     title='找橙白、橙黄两条顶棱'
     why='它们分别要回到左、右两个同色角中间。看颜色找棱，别跟着中心改变拿法。'
@@ -81,7 +86,7 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
         {guess&&<p className="vtip">{guess===b.question?'判断正确。':'再想想棱的哪一面会翻到上方。'}{b.question==='match'?'提棱后同色相邻，可以入槽。':'两色会交叉，下一组换边再提。'}</p>}</>}
       {b.phase!==4&&<div className="vgoal"><CubeView small cube={b.end} scheme={standard} progress={0} camera={camera} targets={focus} aids={{...plain,focus:true}} selected={focus}/><div><small>做完核对 · 同一视角</small><strong>{b.aim}</strong></div></div>}
       {(b.phase!==4||next)?<button className="vmain" disabled={p.playing} onClick={advance}><Check/>{b.phase===4?'已核对，继续'+units[next]:b.question?'已经提棱，看结果':'完成这组，继续'}</button>:
-        <a className="vcontinue" href="/#learn/solo">左右顶棱已完成，进入实物自检</a>}
+        <button className="vcontinue vmain" onClick={reset}>已核对六面，换一颗乱方</button>}
       <button onClick={()=>{p.pause();setHelp(!help)}}>对不上，重新观察</button>
       {help&&<div className="vtip">先停在一组结束的地方。按手中实际情况重选起点，切换后只跟踪局部，不用退回整颗魔方。
         <div className="fchoices">{stages.slice(0,stages.indexOf(unit)+1).map(u=><button key={u} onClick={()=>go({unit:u},false)}>{units[u]}</button>)}</div></div>}
