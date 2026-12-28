@@ -54,7 +54,7 @@ function info({step,cube,full,layer}:State){
   return {data:book[step],whiteUp,wrong,layer}
 }
 function Diagram({cube,targets,angle=home}:{cube:Cube,targets:string[],angle?:Camera}){
-  return <CubeView small cube={cube} scheme={standard} targets={targets} aids={aids} camera={angle} onCamera={()=>{}} progress={0}/>
+  return <CubeView small cube={cube} scheme={standard} targets={targets} aids={aids} camera={angle} progress={0}/>
 }
 function LayerIcon({n}:{n:number}){
   return <svg viewBox="0 0 62 55" width="54" aria-hidden="true">{[0,1,2].map(i=><g key={i} transform={'translate(0,'+i*10+')'} stroke="#fff" strokeWidth="1.5">

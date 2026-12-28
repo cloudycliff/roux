@@ -25,7 +25,7 @@ function FlipDemo({triple}:{triple:Face[]}){
   },[replay])
   const [u,f,r]=triple,[d,l,b]=flip(triple)
   return <div className="vflip">
-    <CubeView small cube={solved} progress={0} camera={[45,pitch]} onCamera={()=>{}}
+    <CubeView small cube={solved} progress={0} camera={[45,pitch]}
       targets={faces} scheme={{U:standard[u],F:standard[f],R:standard[r],D:standard[d],L:standard[l],B:standard[b]}}
       aids={{focus:true,labels:false,xray:false,trail:false}}/>
     <div><small>整颗上下翻半圈，只看中心色。</small>

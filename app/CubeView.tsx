@@ -1,6 +1,6 @@
 import { useId, useRef, type PointerEvent } from 'react'
 import {
-  axisVector, colors, cross, dot, faces, find, layerNames, layers, normals, plus, rotate,
+  axisVector, colors, cross, directions, dot, faces, find, layerNames, layers, normals, plus, rotate,
   rotation, scale, type Cube, type Face, type Move, type Scheme, type Vec
 } from './cube.ts'
 
@@ -10,7 +10,7 @@ export type Aids={ focus:boolean, xray:boolean, trail:boolean, labels:boolean, e
 type Point=[number,number]
 type Props={
   cube:Cube,move?:Move,progress:number,scheme:Scheme,targets:string[],aids:Aids,
-  camera:Camera,onCamera:(cam:Camera)=>void,onTurn?:(m:Move)=>void,small?:boolean,callouts?:boolean
+  camera:Camera,onCamera?:(cam:Camera)=>void,onTurn?:(m:Move)=>void,small?:boolean,callouts?:boolean
   onPick?:(id:string,face:Face)=>void,selected?:string[]
 }
 type Drag={pointer:number,x:number,y:number,cam:Camera,sticker?:{p:Vec,f:Face},pick?:{id:string,face:Face}}
@@ -37,8 +37,32 @@ function projection([yaw,pitch]:Camera) {
   return {eye,right,up,xy}
 }
 
+// Use the same basis as the stickers. A face seen head-on projects to the hub.
+// At an exact side view, break ties consistently despite sin(π) rounding.
+function viewAxes({eye,right,up}:ReturnType<typeof projection>) {
+  const near:Face[]=[eye[1]<-1e-8?'D':'U',eye[0]>1e-8?'R':'L',eye[2]<-1e-8?'B':'F']
+  return near.map(face=>({
+    face,label:face==='D'?'下':directions[face],
+    x:round(30*dot(normals[face],right)),y:round(-30*dot(normals[face],up))
+  }))
+}
+
+function Compass({axes}: {axes:ReturnType<typeof viewAxes>}) {
+  return <svg className="cube-axes" viewBox="-44 -44 88 88" preserveAspectRatio="xMinYMin meet"
+    pointerEvents="none" aria-hidden="true">
+    {axes.map(({face,x,y})=><line key={face} x2={x} y2={y} stroke="#39796f" strokeWidth="2.6"/>)}
+    <circle r="4" fill="#215b54"/>
+    {axes.map(({face,label,x,y})=><g key={face} data-axis={face} transform={`translate(${x} ${y})`}>
+      <circle r="12" fill="#fff" stroke="#39796f" strokeWidth="1.6"/>
+      <text textAnchor="middle" y="5.4" fontSize="15" fontWeight="700" fill="#154e47">{label}</text>
+    </g>)}
+  </svg>
+}
+
 export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera,onTurn,small,callouts=true,onPick,selected}:Props) {
-  const {eye,xy,right,up}=projection(camera)
+  const view=projection(camera)
+  const {eye,xy,right,up}=view
+  const axes=onCamera?viewAxes(view):null
   const drag=useRef<Drag|null>(null)
   const id=useId()
   const {axis,moving:inTurn,angle}=rotation(move??'M')
@@ -55,7 +79,7 @@ export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera
     || dot(a.p,eye)-dot(b.p,eye))
   const turnable=onTurn && (!move || progress===0)
   function down(e:PointerEvent<SVGSVGElement>) {
-    if (drag.current || e.button!==0) return
+    if (drag.current || e.button!==0 || !onCamera&&!onTurn&&!onPick) return
     const el=e.target as SVGElement
     const p=turnable && el.dataset.piece ? find(cube,el.dataset.piece).p : null
     drag.current={pointer:e.pointerId,x:e.clientX,y:e.clientY,cam:camera,
@@ -87,7 +111,7 @@ export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera
       const choice=options.sort((a,b)=>b.score-a.score)[0]
       if(choice)onTurn(choice.move)
       drag.current=null
-    } else onCamera([d.cam[0]-dx*.5,Math.max(-89,Math.min(89,d.cam[1]+dy*.5))])
+    } else onCamera?.([d.cam[0]-dx*.5,Math.max(-89,Math.min(89,d.cam[1]+dy*.5))])
   }
   const trajectory = move && aids.trail && targets.length
     ? targets.map(t=>find(cube,t)).find(q=>moving(q.p)&&q.id.length>1) : undefined
@@ -107,16 +131,18 @@ export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera
     const pos=projected(find(cube,t).p)
     const [x,y]=xy(scale(pos,1.34))
     const side=x<310?-1:1
-    return {t,x,y,side,cx:310+side*246,cy:Math.max(49,Math.min(390,y+(y<216?-32:32))),
+    const minY=axes&&side<0?165:49
+    return {t,x,y,side,minY,cx:310+side*246,cy:Math.max(minY,Math.min(390,y+(y<216?-32:32))),
       visible:dot(pos,eye)>=-.32||seeThrough}
   }).filter(l=>l.visible)
   if(labels.length===2&&labels[0].side===labels[1].side&&Math.abs(labels[0].cy-labels[1].cy)<42) {
     const [top,bottom]=labels.sort((a,b)=>a.y-b.y)
-    top.cy=Math.max(49,(top.cy+bottom.cy)/2-21)
+    top.cy=Math.max(top.minY,(top.cy+bottom.cy)/2-21)
     bottom.cy=top.cy+42
   }
-  return <svg className={'cube'+(small?' small':'')} viewBox={small?'76 3 468 432':'0 0 620 440'}
-    aria-label="三阶魔方，拖动观察角度" role="img"
+  return <div className={'cube'+(small?' small':'')} role="img"
+    aria-label={axes?'三阶魔方，拖动观察角度。方向轴：'+axes.map(a=>a.label).join('、'):'三阶魔方示意图'}>
+  <svg viewBox={small?'76 3 468 432':'0 0 620 440'} overflow="visible"
     onPointerDown={down} onPointerMove={track}
     onPointerUp={e=>{
       const d=drag.current
@@ -185,4 +211,6 @@ export function CubeView({cube,move,progress,scheme,targets,aids,camera,onCamera
       </g>
     })}
   </svg>
+  {axes&&<Compass axes={axes}/>}
+  </div>
 }

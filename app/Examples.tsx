@@ -36,7 +36,7 @@ export function Examples({scheme,change,id}:Settings&{id?:string}) {
           const setup=e.stages[0],step=savedStep(e)
           return <a key={e.id} href={'#examples/'+e.id} className="example-card">
             <div className="stage" aria-hidden="true">
-              <CubeView cube={apply(solved,setup.moves)} camera={home} onCamera={()=>{}} scheme={scheme}
+              <CubeView cube={apply(solved,setup.moves)} camera={home} scheme={scheme}
                 progress={0} targets={[]} aids={{focus:false,xray:false,trail:false,labels:false}}/>
               <span>示例 0{i+1} · 打乱后</span>
             </div>

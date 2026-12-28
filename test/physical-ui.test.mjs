@@ -123,7 +123,7 @@ test('实物纠错只解释实际错手的逆转；屏幕退转和重新摆题�
   click('.setup-play .primary')
   assert.equal($('.setup-checks').open,true)
   click('.check-piece:last-child button')
-  assert.ok($('.cube text'))
+  assert.ok($('.cube > svg:first-child text'))
   press('退一手');tick(8)
   assert.equal($('.setup-caption strong').textContent,"M'")
   tick(60);check(3)

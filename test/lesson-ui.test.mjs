@@ -2,6 +2,28 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { mountLesson } from './ui-harness.mjs'
 
+test('方向轴随视角变化，转层时保持持方方向',async t=>{
+  const {$,click,tick}=await mountLesson(t)
+  const axes=()=>$('.cube-axes').textContent
+  const point=face=>$('.cube-axes [data-axis="'+face+'"]').getAttribute('transform')
+    .slice(10,-1).split(' ').map(Number)
+  click('.views button:first-child')
+  assert.equal(axes(),'上左前')
+  assert.ok(point('U')[1]<0 && point('L')[0]<0 && point('F')[0]>0)
+  const start=$('.cube-axes').innerHTML
+  click('[aria-label="播放"]');tick(12);click('[aria-label="暂停"]')
+  assert.equal($('.cube-axes').innerHTML,start)
+  click('.views button:nth-child(2)')
+  assert.equal(axes(),'下左前')
+  assert.ok(point('D')[1]>0)
+  click('.views button:nth-child(3)')
+  assert.equal(axes(),'上左后')
+  assert.ok(point('L')[0]>0 && point('B')[0]<0)
+  click('.views button:last-child')
+  assert.ok(Math.abs(point('L')[0])<1)
+  assert.equal($('.cube-axes').getAttribute('pointer-events'),'none')
+})
+
 test('试学流程：停帧、改持方、倒放、甲乙对照、动手修和换题',async t=>{
   const {$,click,tick}=await mountLesson(t)
   const play='[aria-label="播放"]'
