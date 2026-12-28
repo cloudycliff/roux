@@ -8,6 +8,9 @@ export default defineConfig({
   } },
   build: {
     outDir: '../dist', emptyOutDir: true,
-    rollupOptions: {output: {manualChunks: {react: ['react', 'react-dom/client']}}},
+    rollupOptions: {
+      input: ['index.html','prototype.html'].map(file=>fileURLToPath(new URL('./app/'+file,import.meta.url))),
+      output: {manualChunks: {react: ['react', 'react-dom/client']}},
+    },
   },
 })

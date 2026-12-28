@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronRight, Orbit, Target, Trophy } from 'lucide-react'
+import { ArrowRight, ChevronRight, Orbit, Target, Trophy, ScanLine } from 'lucide-react'
 import { CubeView, type Camera } from './CubeView'
 import { apply, colors, solved, type Scheme } from './cube.ts'
 import { submissions, levels } from './progress'
@@ -48,6 +48,7 @@ export function Courses(){
             <small>{c.lessons.filter(finished).length} / {c.lessons.length}</small></a>):
           (i===2?insights:advancedLinks).map(([path,label])=><a key={path} href={'#'+path}>{label}</a>)}
         {i===0&&<a href="#basics">选修 · 持方与记号</a>}
+        {i===1&&<a href="/prototype.html">新课试用 · 实物搭左桥 <ScanLine/></a>}
       </section>)}
     </div>
   </main>
@@ -74,6 +75,7 @@ export function Home({scheme,resume,stats,clear,personal}:{
           <p>第一次玩魔方，也可以直接学桥式。<br/>跟着动画转，用手里的魔方一步步核对。</p>
           <div className="home-actions">
             <a href={resume?.href??'#learn/pieces'}>{resume?`继续学习 · ${resume.label}`:'开始第一课'}<ArrowRight/></a>
+            <a href="/prototype.html"><ScanLine/>实物搭左桥 · 试用</a>
           </div>
         </div>
         <BlockModel scheme={scheme}/>

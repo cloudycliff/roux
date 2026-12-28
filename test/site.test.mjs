@@ -21,7 +21,9 @@ const real='button[aria-label="拿实物跟练"]'
 test('首页 → 课程目录 → 整解对比：分组停顿，中途补课、返回，5B 连续到六面完成',async t=>{
   const {$,click,tick}=await mountLesson(t,'')
   assert.ok($('.roux-home .cube'))
+  assert.ok($('.home-actions a[href="/prototype.html"]'))
   click('.site-nav a[href="#courses"]')
+  assert.ok($('.course-index a[href="/prototype.html"]'))
   click('.course-index a[href="#solve"]')
   click('.tools button');click(play);tick(900)
   assert.equal($('.solve').dataset.time,'5')
@@ -50,7 +52,7 @@ test('首页 → 课程目录 → 整解对比：分组停顿，中途补课、�
   }
   assert.match($('.solve-caption').textContent,/示例已复原/)
   click('.brand')
-  assert.equal($('.home-actions a:last-child').getAttribute('href'),'#solve/ep')
+  assert.equal($('.home-actions a[href^="#"]').getAttribute('href'),'#solve/ep')
 })
 
 test('普通终点与全程保护分别验收；EO 的两个可选答案都能独立验证',async t=>{
@@ -122,7 +124,7 @@ test('整解实物：中途离开后重新确认，能回到原整步',async t=>
   click(real);click(play);tick(320)
   const stop=$('.solve').dataset.time
   assert.equal(stop,'5')
-  go('#home');click('.home-actions a:last-child')
+  go('#home');click('.home-actions a[href^="#solve/"]')
   assert.ok($('.solve-confirm'))
   assert.equal($('.transport'),null)
   click('.solve-confirm .primary')
@@ -137,7 +139,7 @@ test('独立挑战：保留虚拟手顺，实物续接确认，查卡和复练�
   click('.return-bar')
   assert.equal($('.history span').textContent,'U')
   click(real);click('[aria-label="下一手"]');tick(80)
-  go('#home');click('.home-actions a:last-child')
+  go('#home');click('.home-actions a[href^="#challenge/"]')
   assert.ok($('.resume-real'))
   click('.resume-real .primary')
   assert.equal($('.physical').dataset.time,'1')

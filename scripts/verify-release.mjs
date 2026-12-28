@@ -48,7 +48,7 @@ function inspectDist() {
     const path = join(entry.parentPath, entry.name)
     const name = relative(dist, path).split(sep).join('/')
     if (entry.isDirectory() && name === 'assets') continue
-    assert(entry.isFile() && /^(?:index\.html|assets\/[\w-]+\.(?:css|js|svg))$/.test(name),
+    assert(entry.isFile() && /^(?:(?:index|prototype)\.html|assets\/[\w-]+\.(?:css|js|svg))$/.test(name),
       `非预期交付文件：dist/${name}`)
     const bytes = readFileSync(path)
     assert(bytes.length > 0, `空文件：dist/${name}`)
@@ -57,6 +57,7 @@ function inspectDist() {
     files.set(`/${name}`, bytes)
   }
   assert(files.has('/index.html'), '缺少 dist/index.html')
+  assert(files.has('/prototype.html'), '缺少实物课入口')
   console.log(`dist/ 检查通过：${[...files.keys()].join('、')}`)
   return files
 }
@@ -69,14 +70,16 @@ async function checkPreview(files) {
   const server = await preview({ preview: { host, port: 0, strictPort: true, open: false } })
   try {
     const origin = `http://${host}:${server.httpServer.address().port}`
-    const html = JSDOM.fragment(files.get('/index.html').toString('utf8'))
-    assert(html.querySelector('script[type="module"][src]') && html.querySelector('link[rel="stylesheet"][href]'),
-      '首页缺少脚本或样式入口')
-    for (const el of html.querySelectorAll('[src], link[href]')) {
-      const ref = el.getAttribute('src') ?? el.getAttribute('href')
-      if (ref.startsWith('data:image/svg+xml')) continue
-      const url = new URL(ref, origin)
-      assert(url.origin === origin && files.has(url.pathname), `首页资源不在 dist/：${ref}`)
+    for (const page of ['/index.html','/prototype.html']) {
+      const html = JSDOM.fragment(files.get(page).toString('utf8'))
+      assert(html.querySelector('script[type="module"][src]') && html.querySelector('link[rel="stylesheet"][href]'),
+        page+' 缺少脚本或样式入口')
+      for (const el of html.querySelectorAll('[src], link[href]')) {
+        const ref = el.getAttribute('src') ?? el.getAttribute('href')
+        if (ref.startsWith('data:image/svg+xml')) continue
+        const url = new URL(ref, origin)
+        assert(url.origin === origin && files.has(url.pathname), `${page} 资源不在 dist/：${ref}`)
+      }
     }
     for (const [name, bytes] of files) {
       const path = name === '/index.html' ? '/' : name
