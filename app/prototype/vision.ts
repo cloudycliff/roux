@@ -2,7 +2,7 @@ import {faces, normals, dot, cross, plus, scale, faceOf, solved, find, colors, s
 
 export type Point=[number,number]
 export type RGB=[number,number,number]
-export type Sample={rgb:RGB,color:Color,weak:boolean}
+export type Sample={rgb:RGB,color:Color,weak:boolean,locked?:boolean}
 export const palette=Object.keys(colors) as Color[]
 export const opposite=(f:Face)=>faceOf(scale(normals[f],-1))
 export const role=(col:Color)=>faces.find(f=>standard[f]===col)!
@@ -114,4 +114,56 @@ export function reconstruct(shots:Color[][]):Cube{
   }
   if(parity%2)throw Error('角、棱交换关系不符，请确认两张图之间没有转层。')
   return solved.map(q=>q.id.length<2?q:find(pieces,q.id))
+}
+
+// White balance and sticker shades differ between cubes. Learn the six reference
+// colours from this pair only. Never override a centre or an explicit edit.
+export function reviewPair(shots:Sample[][]){
+  const raw=shots.map(shot=>shot.map(s=>s.color))
+  const result=(cube:Cube,values:Color[][])=>({
+    cube,changes:values.flatMap((shot,j)=>shot.flatMap((to,i)=>to===raw[j][i]?[]:[{j,i,from:raw[j][i],to}]))
+  })
+  try{return result(reconstruct(raw),raw)}catch(error){
+    if(raw.length!==2||raw.some(s=>s.length!==27)||new Set(raw.flatMap(centers)).size!==6)throw error
+    for(const shot of raw)geometry(centers(shot))
+    const refs=shots.flatMap(shot=>[4,13,22].map(i=>shot[i]))
+    const candidates=shots.flatMap((shot,j)=>shot.flatMap(({rgb,color,locked},i)=>{
+      const [h,s,v]=hsv(rgb)
+      if(locked||i%9===4||v<45||s<.12)return []
+      const choices=refs.map(ref=>{
+        const [h0,s0]=hsv(ref.rgb)
+        const d=Math.abs(h-h0)
+        const score=ref.color==='白'?Math.max(0,s-s0)*92:
+          Math.min(d,360-d)+Math.abs(s-s0)*12
+        return {to:ref.color,score}
+      }).sort((a,b)=>a.score-b.score)
+      const own=choices.find(c=>c.to===color)!.score
+      const alt=choices.find(c=>c.to!==color)!
+      if(alt.score>26||alt.score>own+16)return []
+      return [{j,i,...alt,margin:alt.score-own}]
+    })).sort((a,b)=>a.margin-b.margin)
+    const calibrated=raw.map(shot=>shot.slice())
+    for(const c of candidates)if(c.margin< -3)calibrated[c.j][c.i]=c.to
+    try{return result(reconstruct(calibrated),calibrated)}catch{/* Check isolated ambiguous stickers below. */}
+    // A bounded search over one or two close colour alternatives only.
+    // Accept a unique legal reading, never force a colour count or a centre pose.
+    const options=candidates.slice(0,18)
+    const singles=options.map(c=>[c])
+    const pairs=options.flatMap((c,i)=>options.slice(i+1).map(other=>[c,other]))
+    for(const alternatives of [singles,pairs]){
+      let unique:ReturnType<typeof result>|undefined
+      for(const edits of alternatives){
+        const values=raw.map(shot=>shot.slice())
+        for(const c of edits)values[c.j][c.i]=c.to
+        const flat=values.flat()
+        if(palette.some(col=>flat.filter(v=>v===col).length!==9))continue
+        let cube:Cube
+        try{cube=reconstruct(values)}catch{continue}
+        if(unique)throw error
+        unique=result(cube,values)
+      }
+      if(unique)return unique
+    }
+    throw error
+  }
 }

@@ -45,7 +45,14 @@
 .voptions .vhelp button{color:#4a6a66}
 .vgoal{grid-area:goal;padding:10px 18px;margin:0 36px 24px;background:#f0f6f4;border-radius:14px;gap:14px}
 .vgoal .cube{width:92px;height:80px;cursor:default}
-.vgoal div{display:grid;gap:4px}
+.vgoal>div:not(.cube){display:grid;gap:4px}
+.vgoal .cube,.vgoal button{flex-shrink:0}
+.vgoal button{margin-left:auto;padding:4px}
+.vapp .vwhy{color:#086454;font-weight:600;line-height:1.55;margin:0 0 8px}
+.vvisual>.vline button{padding-inline:6px}
+.vvisual>.vline{flex-wrap:wrap;gap:2px}
+.vplayer>div:nth-child(2){display:flex;flex-wrap:wrap}
+@media(max-width:480px){.vgoal{padding:6px;gap:6px}.vgoal .cube{width:68px;height:66px}.vgoal strong{font-size:13px}}
 .vtip,.vapp .verror{padding:12px 14px;background:#fff6e1;border-radius:12px}
 .vapp .verror{font-size:14px;color:#923f10}
 .vapp .vtip,.vtip p{font-size:14px}
@@ -87,6 +94,7 @@
 .vframe circle{cursor:move}
 .vscanInfo,.vresult{display:flex;flex-direction:column;gap:12px}
 .vscanInfo p{font-size:14px}
+.vscanInfo summary{cursor:pointer;font-size:14px;color:#076b5f;padding:10px 0}
 .vgrids{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .vgrids>div>div{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
 .vgrids button,.vpalette button{min-height:0;aspect-ratio:1;padding:0;border:1px solid #173e4638;color:#172b30;text-shadow:0 0 4px white;font-size:12px;border-radius:6px}
@@ -138,7 +146,7 @@
  .vlesson .vvisual{order:1;padding:5px 12px}
  .vlesson .vmodel{height:210px}
  .vlesson .voptions{order:2;padding:12px;gap:7px}
- .vlesson .vgoal{order:3;margin:0 12px 12px}
+ .vlesson .vgoal{order:1;margin:8px 12px 0}
  .vangles button{min-height:36px;padding:3px 8px;font-size:12px}
  .vvisual small{font-size:12px}
  .vlesson .voptions .vlayer{padding:6px;gap:4px}
@@ -165,7 +173,7 @@
 @media(pointer:coarse){
  .vapp button,.vfile{min-height:44px}
  .vgrids button,.vpalette button{min-height:32px}
- .vframe circle{r:19px}
+ .vframe circle:not(.vreading){r:19px}
 }
 @media(min-width:740px) and (max-width:1024px){
  .vlesson .vmodel{height:clamp(245px,32vh,348px)}
@@ -183,3 +191,11 @@
  .vprogress .active{padding-inline:4px}
 }
 @media(max-width:365px){.vprogress>button:last-child{display:none}}
+@media(min-width:851px){
+ .vlesson.modeA .vwork{grid-template-areas:'view question' 'view goal' 'view options';grid-template-rows:auto auto 1fr}
+ .vlesson.modeA .vgoal{margin-block:12px 0}
+ .vlesson.modeA .vvisual{justify-content:flex-start}
+ .vlesson.modeA .vmodel{margin:0 auto;max-height:330px}
+ .vlesson.modeA .voptions:has(.vlayer){display:grid;grid-template-columns:1fr 1fr}
+ .vlesson.modeA .voptions:has(.vlayer)>:is(.vlayer,.vhelp,.vtip){grid-column:1/-1}
+}

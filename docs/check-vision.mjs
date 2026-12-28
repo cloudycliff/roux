@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {apply,solved,schemes,faces,standard,colors,dot,scale,plus,normals,faceOf} from '../app/cube.ts'
 import {scramble} from '../app/catalog.ts'
 import {flip,snapshot,reconstruct,sample,guide} from '../app/prototype/vision.ts'
+import {fitGrid} from '../app/prototype/align.ts'
 const sorted=schemes.map(s=>[s.U,s.F,s.R].map(col=>faces.find(f=>standard[f]===col)))
 let count=0
 for(const tri of sorted)for(let i=1;i<=10;i++){
@@ -18,12 +19,13 @@ for(const tri of sorted)for(let i=1;i<=10;i++){
 console.log(count*3,'exact pairs reconstructed (24 poses × 10 scrambles × 3 rolls)')
 // Render each sticker by projecting cubie coordinates from a pinhole camera,
 // independently of the scanner's UV grid. The seven points are supplied like manual anchors.
-function render(c,tri,seed){
+function render(c,tri,seed,{dx=0,dy=0,size=1,tilt=0}={}){
   const [up,left,right]=tri.map(f=>normals[f])
   const project=p=>{
     const [u,l,r]=[up,left,right].map(a=>dot(p,a))
     const k=113/(1-(u+l+r)*.036)
-    return [300+k*((r-l)*.707+.045*u),300+k*((r+l-2*u)*.408+.035*r)]
+    const x=(r-l)*.707,y=(r+l-2*u)*.408
+    return [300+dx+size*k*(x+.045*u-tilt*y),300+dy+size*k*(y+.035*r+tilt*x)]
   }
   const corners=[[1,1,1],[1,1,-1],[1,-1,1],[-1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]]
   const pts=corners.map(([u,l,r])=>project(plus(scale(up,1.5*u),plus(scale(left,1.5*l),scale(right,1.5*r)))))
@@ -65,6 +67,16 @@ for(const [i,tri] of sorted.entries()){
 }
 console.log({syntheticStickers:24*54,rgb,weak,correctCubes:exact})
 assert.equal(exact,24)
+let fixed=0,fitted=0
+for(const [i,t] of sorted.entries()){
+  const c=apply(solved,scramble(i+1000)),wanted=snapshot(c,t)
+  const {data}=render(c,t,i,{dx:(i%5-2)*17,dy:(i%3-1)*15,size:.75+i%4*.055,tilt:(i%7-3)*.035})
+  const correct=p=>sample(data,p).every((s,j)=>s.color===wanted[j])
+  fixed+=Number(correct(guide))
+  fitted+=Number(correct(fitGrid(data)))
+}
+console.log('All 27 colours correct in offset frames',{fixed,fitted,total:sorted.length})
+assert.equal(fitted,24)
 const base=[snapshot(solved,['U','F','R']),snapshot(solved,['D','L','B'])]
 function invalid(pairs,regex){
   const shots=structuredClone(base)

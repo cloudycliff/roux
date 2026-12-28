@@ -1,9 +1,9 @@
 // Public trial of the physical lesson. Layout comparison via ?variant=A|B|C.
 import {useEffect,useMemo,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowLeft,ArrowRight,Camera as Lens,Check,ChevronLeft,ChevronRight,CircleHelp,Hand,Pause,Play,RotateCcw,ScanLine,StepForward,Undo2} from 'lucide-react'
+import {ArrowLeft,ArrowRight,Camera as Lens,Check,ChevronLeft,ChevronRight,Hand,Pause,Play,RotateCcw,ScanLine,StepForward,Undo2} from 'lucide-react'
 import {CubeView,type Camera} from '../CubeView'
-import {apply,at,colors,complete,faceOf,find,solved,standard,timeline,type Cube,type Face,type Move} from '../cube'
+import {apply,at,colors,complete,direction,faceOf,find,solved,standard,timeline,type Cube,type Face,type Move} from '../cube'
 import {fromEnd} from '../beginner'
 import {observation,optionsFor} from '../bridgeLookup'
 import {seq} from '../course'
@@ -39,11 +39,11 @@ function info({step,cube,full,layer}:State){
   const whiteUp=faceOf(find(cube,'LD').stickers.L!)==='U'
   const wrong=faceOf(find(cube,'LF').stickers.L!)==='D'
   const book:Record<Step,[string,string,string,string]> = {
-    find:['找到白红棱','只找一枚同时有白色和红色的双色块。它在哪一层？','先把它带到上前。到了这里，只剩两种朝向。',''],
-    pick:['点出白色贴纸','把图转到和手里一样的角度，点白红棱的白色那一格。','只点一格就能得到位置和朝向。若选错了，可以原地修改。',''],
-    lift:['带到上前',full?'对照白红棱的两贴。把它带到顶层靠你的一边。':'先看白红两贴是否和实物一致，再按动画把它带到顶层靠你的一边。','顶层转动只改变棱的位置。到了上前，再检查红色贴纸朝哪里。',path],
+    find:['先给左桥搭个支点','找到同时有白色和红色的双色块。它在哪一层？','把白红棱放在白中心下方，前后各补一对角棱，就搭成了左桥。',''],
+    pick:['点出白红棱的白贴','拖动图找到和实物相同的位置，点白色那一格。','知道白贴在哪一面，就能推算怎样把这枚棱带到上前。',''],
+    lift:['把白红棱带到上前','跟着白红棱，把它带到顶层靠你的中间。先不管红贴朝哪里。','把不同的起点变成同一个位置，接下来只需判断红贴朝上还是朝前。',path],
     read:['红色贴纸朝哪里？','看顶面靠你的中格，和正面最上排的中格。只比这两格。','红朝上时，顶层往左拨就能把白贴送到左面。红朝前时，直接拨会把红贴送到左面。',''],
-    flip:['让红色转到上面','先让中列往上卷，把白红棱带到上后。再转顶层半圈，把它带回上前。','中层转动改变了朝向，顶层半圈把它放回原来的观察位置。',"M' U2"],
+    flip:['原位翻色，让红贴朝上','先让中列往上卷，把白红棱带到上后。再转顶层半圈，回到上前。','这时白贴朝前，下一步向左拨就能和白中心相接。',"M' U2"],
     finish:['接上白中心','顶层前排向左拨，让两张白贴连起来。再转左层半圈，把这一枚送到底下。','两张白贴已经在同一侧。转左层时白贴仍朝左，红贴会从顶面转到底面。','U L2'],
     done:['第一枚棱归位了','白中心下方是白贴，同一块的底面是红贴。其他块还可以是乱的。','有了这枚棱，就可以分别在它的前后补上一对角棱。',''],
     pair:['两块挨着就算配好吗？','这是一道独立对照练习。角在左前上，红贴朝左。白蓝棱在下前，选一种摆法，预测提起后会怎样。','白贴要朝同一面，两张蓝贴也要朝同一面。先看棱的白贴在哪里。',''],
@@ -54,7 +54,7 @@ function info({step,cube,full,layer}:State){
   return {data:book[step],whiteUp,wrong,layer}
 }
 function Diagram({cube,targets,angle=home}:{cube:Cube,targets:string[],angle?:Camera}){
-  return <CubeView small cube={cube} scheme={standard} targets={targets} aids={aids} camera={angle} progress={0}/>
+  return <CubeView small cube={cube} scheme={standard} targets={targets} selected={targets.filter(t=>t.length>1)} aids={aids} camera={angle} progress={0}/>
 }
 function LayerIcon({n}:{n:number}){
   return <svg viewBox="0 0 62 55" width="54" aria-hidden="true">{[0,1,2].map(i=><g key={i} transform={'translate(0,'+i*10+')'} stroke="#fff" strokeWidth="1.5">
@@ -63,7 +63,7 @@ function LayerIcon({n}:{n:number}){
     {!i&&<path d="M5 14L30 4L56 14L30 24Z" fill={n===0?'#68d7bc':'#dfebe9'}/>}
   </g>)}</svg>
 }
-function Lesson({state,go,back,reset,scan,variant,paused}:{state:State,go:(s:State)=>void,back:()=>void,reset:()=>void,scan:(local:boolean)=>void,variant:string,paused:boolean}){
+function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,setShow}:{state:State,go:(s:State)=>void,back:()=>void,reset:()=>void,scan:(local:boolean)=>void,variant:string,paused:boolean,camera:Camera,setCamera:(c:Camera)=>void,show:boolean,setShow:(v:boolean)=>void}){
   const {step,full,layer,bridge,edge,beats,cursor=0,graduated}=state
   const beat=beats?.[cursor],locating=!!bridge&&!beat&&!graduated
   const cube=beat?.cube??state.cube
@@ -81,8 +81,6 @@ function Lesson({state,go,back,reset,scan,variant,paused}:{state:State,go:(s:Sta
   useEffect(()=>{if(paused)p.pause()},[paused])
   const picking=step==='pick'||locating,pair=['pair','try','retry','paired'].includes(step)
   const [error,warn]=useState('')
-  const [reveal,setReveal]=useState(false)
-  const [show,setShow]=useState(false)
   const [choice,setChoice]=useState<string>()
   const [help,setHelp]=useState(false)
   const target=graduated?['L','LD','LF','LDF','LB','LDB']:beat?.focus??(locating?edge||choice?ids.slice(0,edge&&choice?2:1):['L','R','F','B','U','D']:pair?['LF','LDF']:step==='done'?['L','LD']:['LD'])
@@ -93,7 +91,7 @@ function Lesson({state,go,back,reset,scan,variant,paused}:{state:State,go:(s:Sta
     if(graduated||beat?.phase===4)return [bridge==='lf'?-45:-132,-28]
     if(locating)return bridge==='lf'?home:[-140,32]
     if(beat){
-      const [x,y,z]=find(cube,beat.phase===2?ids[1]:beat.focus[0]).p
+      const [x,y,z]=find(cube,beat.phase===2||beat.phase===1&&beat.focus.length>1?ids[1]:beat.focus[0]).p
       return [Math.atan2(x,z)*180/Math.PI,y*32]
     }
     if(step==='done')return [-45,-34]
@@ -105,7 +103,6 @@ function Lesson({state,go,back,reset,scan,variant,paused}:{state:State,go:(s:Sta
     }
     return step==='pair'||step==='try'?[-29,9]:home
   }
-  const [camera,setCamera]=useState<Camera>(recommended)
   useEffect(()=>{document.querySelector('.vapp')?.scrollTo(0,0)},[])
   const done=p.time===p.end
   const action=moves[Math.floor(p.time)]
@@ -130,17 +127,34 @@ function Lesson({state,go,back,reset,scan,variant,paused}:{state:State,go:(s:Sta
   const mainCube=picking?selected??solved:scene.cube
   const progress=bridge?['找块','摆位','配对','入槽','核对']:pair?['看摆位','试配','纠错','确认']:['找棱','到上前','辨朝向','归位']
   const stage=bridge?graduated?4:beat?.phase??0:pair?['pair','try','retry','paired'].indexOf(step):step==='find'?0:picking||step==='lift'?1:step==='read'||step==='flip'?2:3
-  const goal=bridge?beat&&stage<3?beats!.find(b=>b.phase===3)!.cube:solved:pair?apply(aligned,seq("M'")):stage<3?standardEdge:solved
-  const goalText=bridge?beat&&stage<3?'两白同向，两'+col+'同向':'左'+(bridge==='lf'?'前四格':'桥下两排')+'和底沿':pair?'白与白、蓝与蓝同向':stage<3?'上前位置 · 红朝上，白朝前':'白中心下方 · 红贴朝底'
-  const goalAngle:Camera=bridge?beat&&stage<3?[find(goal,ids[1]).p[0]* (find(goal,ids[0]).p[2]<0?145:35),32]:[bridge==='lf'?-45:-135,-28]:stage===3&&!pair?[-45,-32]:home
-  const goalCard=<div className="vgoal"><Diagram cube={goal} targets={bridge?stage===4?target:ids:pair?target:stage<3?['LD']:['L','LD']} angle={goalAngle}/>
-    <div><small>{stage>=3||locating?'完成图':'要构建的标态'}</small><strong>{goalText}</strong></div></div>
+  const depth=bridge==='lf'?'前':'后'
+  const goal=beat?.end??(bridge?solved:pair?step==='pair'?apply(aligned,seq("M'")):end:step==='lift'?end:step==='find'||stage===3?solved:standardEdge)
+  const goalText=bridge?locating?'把白'+col+'对送入左'+depth:
+    stage===1?target.length===1?'棱在下前，顶层可以单独转':'角在顶层，红朝'+direction(goal,ids[1],'D')+'。棱还在下前':
+    beat?.question?'比两组贴纸，判断同向还是交叉':
+    stage===2?'两白同向，两'+col+'同向':
+    stage===3&&!complete(goal,ids[0])?'棱在上'+depth+'，角的红贴朝'+direction(goal,ids[1],'D'):
+    bridge==='lf'?'左前四格白，前沿蓝，底沿红':'左侧下两排白，前蓝后绿，底沿红':
+    pair?step==='try'?'检查白和蓝是否分别同向':'白与白、蓝与蓝分别同向':
+    step==='lift'?'到上前，红贴朝上或朝前都行':step==='find'||stage===3?'白中心下方，白朝左、红朝下':'上前位置，红朝上、白朝前'
+  const goalTargets=bridge?stage===4?target:stage===1&&target.length===1?target:ids:pair?target:step==='find'||stage===3?['L','LD']:['LD']
+  function lookAtGoal():Camera{
+    if(!bridge&&!pair)return step==='find'||stage===3?[-45,-34]:home
+    if(bridge&&stage===1&&target.length===1)return [-22,-40]
+    const [x,y,z]=find(goal,bridge?ids[1]:'LDF').p
+    return [Math.atan2(x,z)*180/Math.PI,y*34]
+  }
+  const goalCard=<div className="vgoal"><Diagram cube={goal} targets={goalTargets} angle={camera}/>
+    <div><small>{moves.length?'这组做完后':'要认出的形态'} · 同一视角</small><strong>{goalText}</strong></div>
+    <button onClick={()=>setCamera(lookAtGoal())}>看落点</button></div>
   const viewer=<div className="vvisual">
     <div className="vline"><span>{picking?'在图上点白贴':pair?'对照练习':full?'实物推算 · 待核对':'局部示意 · 灰块可忽略'}</span>
-      <button onClick={()=>setCamera(recommended())}><RotateCcw/>回正</button></div>
+      <div className="vline"><button onClick={()=>setCamera(recommended())}>看起点</button>
+      <button onClick={()=>setCamera(home)}><RotateCcw/>回正</button></div></div>
     <div className={'vmodel'+(picking&&!selected?' selecting':'')}>
       <CubeView {...scene} cube={mainCube} small camera={camera} onCamera={setCamera} scheme={standard}
-        aids={{...aids,focus:!show}} targets={picking&&!selected?['L','D','F','R','B','U']:target}
+        selected={picking&&!selected?undefined:target.filter(t=>t.length>1)}
+        aids={{...aids,focus:!full||!show}} targets={picking&&!selected?['L','D','F','R','B','U']:target}
         onPick={picking?(id,f)=>{
           const q=find(mainCube,id)
           const slot=observationSafe(q)
@@ -158,7 +172,7 @@ function Lesson({state,go,back,reset,scan,variant,paused}:{state:State,go:(s:Sta
     </div>}
   </div>
   const prompt=<div className="vquestion"><small>{bridge==='lb'?'03　左后配对':bridge?'02　左前配对':pair?'专项　错配对照':'01　放好左底棱'}　/　{progress[stage]}{beat&&' · '+(cursor+1)+' / '+beats!.length}</small>
-    <h1>{title}</h1><p>{body}</p></div>
+    <h1>{title}</h1><p className="vwhy">{why}</p><p>{body}</p></div>
   const answers=<div className="voptions">
     {step==='find'&&<>
       {layers.map(([label,desc],i)=><button key={i} className="vlayer" onClick={()=>go({...start,step:'pick',layer:i})}>
@@ -173,8 +187,8 @@ function Lesson({state,go,back,reset,scan,variant,paused}:{state:State,go:(s:Sta
     </>}
     {step==='read'&&<>
       <div className="vduo">{[standardEdge,initial].map((c,i)=><button key={i} onClick={()=>{
-        const same=full&&whiteUp===!!i
-        next(i?'flip':'finish',same?cube:c,same)
+        const same=whiteUp===!!i
+        next(i?'flip':'finish',same?cube:c,full&&same)
       }}><Diagram cube={c} targets={['LD']}/>{i?'白朝上':'红朝上'}</button>)}</div>
       <button onClick={()=>scan(true)}><ScanLine/>拍一下上前棱</button>
     </>}
@@ -226,9 +240,8 @@ function Lesson({state,go,back,reset,scan,variant,paused}:{state:State,go:(s:Sta
     </>}
     {(step==='paired'||(step==='done'&&!bridge))&&<button className="voutline" onClick={reset}>换一颗乱方，重新观察</button>}
     {error&&<p className="verror" role="alert">{error}</p>}
-    <div className="vline vhelp"><button onClick={()=>setReveal(!reveal)}><CircleHelp/>为什么</button>
+    <div className="vline vhelp"><small>{bridge&&!graduated?(bridge==='lf'?'保住白红棱，搭好左前四格':'保住左前四格，补齐左后'):pair?'观察两种颜色':'红底 · 白左 · 蓝前'}</small>
       <button onClick={()=>{p.pause();setHelp(!help)}}><Hand/>对不上</button></div>
-    {reveal&&<p className="vtip">{why}</p>}
     {help&&<div className="vtip"><p>{bridge?'先核对白红棱和前面做好的部分。只要它们还好，就能从现在的位置接着做。':step==='find'?'沿着白色贴纸找双色棱，看看同一块另一面有没有红色。':pair?'这道题只练两种预设摆位。先核对角的红贴是否朝左，棱是否在下前。':'若只有灰块不同，可以继续。若目标不对，按实物重新定位，不用退回整颗魔方。'}</p>
       {Number.isInteger(p.time)&&p.time>0&&<p>仅当实物刚做了 {moves[p.time-1]}，要退回这一手才做 {inverseMove(moves[p.time-1])}。</p>}
       {bridge&&<><button onClick={()=>launch(bridge,solved,false)}>按实物重新找白{col}对</button>
@@ -249,6 +262,8 @@ function observationSafe(q:Cube[number]){
 const variants=['A','B','C']
 function Prototype(){
   const [stack,setStack]=useState([start])
+  const [camera,setCamera]=useState<Camera>(home)
+  const [show,setShow]=useState(false)
   const [mode,setMode]=useState<''|'full'|'local'>(new URLSearchParams(location.search).has('scan')?'full':'')
   const [variant,setVariant]=useState(Math.max(0,variants.indexOf(new URLSearchParams(location.search).get('variant')||'A')))
   const state=stack.at(-1)!
@@ -270,13 +285,15 @@ function Prototype(){
     <div className="vhead"><div className="vline"><a href={location.protocol==='file:'?undefined:'/'}><img src={new URL('../cube.svg',import.meta.url).href}/>桥式自习室</a><small>实物搭左桥 · 试用</small>
       <div className="vhold">{(['D','L','F'] as const).map((f,i)=><span key={f}><i style={{background:colors[standard[f]]}}/>{['红底','白左','蓝前'][i]}</span>)}</div>
       <button className="voutline" onClick={()=>setMode('full')}><Lens/>双角扫描</button></div></div>
-    <Lesson key={stack.length+state.step} state={state} go={go} back={()=>setStack(stack.slice(0,-1))} reset={()=>setStack([start])}
+    <Lesson key={stack.length+state.step} state={state} go={go} back={()=>setStack(stack.slice(0,-1))} reset={()=>{setCamera(home);setShow(false);setStack([start])}}
+      camera={camera} setCamera={setCamera} show={show} setShow={setShow}
       scan={local=>setMode(local?'local':'full')} variant={variants[variant]} paused={!!mode}/>
     {compare&&<div className="vswitch"><button aria-label="上一种布局" onClick={()=>change(-1)}><ChevronLeft/></button>
       {variants[variant]}　{['左右对照','单步跟练','图形优先'][variant]}
       <button aria-label="下一种布局" onClick={()=>change(1)}><ChevronRight/></button></div>}
     </div>
-    {mode&&<Scanner close={()=>setMode('')} accept={cube=>{
+    {mode&&<Scanner close={()=>setMode('')} accept={(cube,angle)=>{
+      setCamera(angle)
       const id=observation(find(cube,'LD'))
       go({step:id==='LD:L'?'done':id.startsWith('UF')?'read':'lift',cube,full:true});setMode('')
     }} local={mode==='local'?white=>{

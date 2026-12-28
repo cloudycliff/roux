@@ -50,28 +50,27 @@ export function plan(side:Side,start:Cube){
     if(!onTop()){
       const groups=front?[...common,...around('F',"F'")]:common
       const path=prepare(cube,edge,groups,c=>slot(c,edge)==='DF')
-      for(const [i,m] of path.entries()){
-        const last=i===path.length-1
-        add(1,last?'把白'+color+'棱停在下前':'先把棱带到方便的位置',
-          last?'将这枚棱放在底层靠你的中间。暂时不用管哪一贴朝下。':'只跟踪白'+color+'棱。先把它带到顶层，或在顶层调到中间一列。',
-          '下前的棱不会被顶层带走。等它停好，就能单独调整角。',m,
-          last?'棱已在下前':'核对亮起的棱',[edge])
-      }
+      if(path.length)add(1,'把白'+color+'棱停在下前',
+        '跟着亮起的棱，把它送到底层靠你的中间。白贴朝前或朝下都行。',
+        '先让棱停在顶层转不到的地方，等会儿就能单独调角。',path.join(' '),
+        '棱已在下前',[edge])
       const safe=groups.filter(m=>complete(apply(solved,seq(m)),'DF'))
-      for(const m of prepare(cube,corner,safe,c=>slot(c,corner).includes('U')&&'LR'.includes(facing(c,corner,'D')))){
+      const setup=prepare(cube,corner,safe,c=>slot(c,corner).includes('U')&&'LR'.includes(facing(c,corner,'D')))
+      if(setup.length){
         const up=slot(cube,corner).includes('U'),red=facing(cube,corner,'D')
-        add(1,up?'让角的红贴朝侧面':'把白红'+color+'角提到顶层',
-          !up?'看角如何离开底层。这组结束后，检查白'+color+'棱还在下前。':red==='U'?'红贴朝上，光转顶层无法改变它。借侧层把角重新提起。':'红贴朝前或后，转顶层就能让它朝左或右。',
-          '红色是角上多出的一贴。相遇时它要让出顶面和前后面，留给两种共享色。',m,'核对红贴和下前棱')
+        add(1,'让顶层的角红贴朝侧',
+          !up?'把白红'+color+'角从底层提上来，让红贴朝左或朝右。':red==='U'?'红贴朝上，光转顶层无法改变它。借侧层把角重新提起。':'红贴朝前或后，转顶层就能让它朝左或右。',
+          '棱只有白和'+color+'。把角上多出的红贴让到侧面，白和'+color+'才能跟棱对齐。',setup.join(' '),'角在顶层，棱仍在下前')
       }
       const lift=()=>slot(cube,corner).includes('F')?"M'":'M2'
       const first=lift(),correct=[...edge].every(f=>facing(apply(cube,seq(first)),edge,f as Face)===facing(cube,corner,f as Face))
       add(2,'提棱后，两块能配好吗？','红贴已经朝侧。角在'+(first==='M2'?'后面，转中层半圈，把棱送到上后。':'前面，把中列向上卷，让棱到上前。')+'看清两组颜色再判断。',
         '角和棱上，白贴要同向，两张'+color+'贴也要同向。仅仅挨在一起还不够。',first,'比较两种颜色',both,correct?'match':'cross')
       if(!joined()){
-        add(2,'白贴错开了，先退回','只撤回刚才的提棱，让白'+color+'棱回到下前。保留角的摆位。','先把棱藏回去，下一次转顶就只会带走角。',first==='M2'?'M2':'M','棱已回到下前')
-        add(2,'让角换到对面','把顶层转半圈。角换到另一侧，红贴仍朝侧面。','同一枚棱从下前到上前和上后，朝上的贴纸不同。换个位置相遇，就能把交叉的颜色对齐。','U2','角已到对面')
-        add(2,'再提一次，比较两色','这次改从'+(lift()==='M2'?'后面':'前面')+'相遇。看两张白和两张'+color+'是否分别同向。','底色朝侧、棱在下前、角在顶层，这三个条件都满足时才能这样重试。',lift(),'两种颜色都对齐了')
+        add(2,'两色交叉，换一边相遇',
+          '先退回刚才提棱的一手。顶层转半圈，只带走角。再把棱提到上'+(first==='M2'?'前':'后')+'。',
+          '从另一边提起，棱朝上的颜色就换了。角的顶色没变，这次两种颜色都能对上。',
+          first==='M2'?"M2 U2 M'":'M U2 M2','两种颜色都对齐了')
       }
     }
     if(!onTop())throw Error('未能构建角棱对')

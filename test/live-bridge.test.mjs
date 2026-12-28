@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import {apply,complete,find,solved,standard,schemes,faces} from '../app/cube.ts'
 import {observation,optionsFor} from '../app/bridgeLookup.ts'
 import {example,locationMoves,plan,targets} from '../app/prototype/bridgePlan.ts'
-import {flip,snapshot,reconstruct} from '../app/prototype/vision.ts'
+import {flip,snapshot,reconstruct,reviewPair,classify,guide} from '../app/prototype/vision.ts'
+import {fitGrid} from '../app/prototype/align.ts'
+import {colors} from '../app/cube.ts'
 import {fromEnd,left} from '../app/beginner.ts'
 import {scramble} from '../app/catalog.ts'
 import {seq} from '../app/course.ts'
@@ -33,9 +35,16 @@ for(const side of ['lf','lb'])test('实物课：'+side+' 所有角棱位置、�
     assert.equal(observation(find(example(side,[inputs[0]]),targets(side)[0])),inputs[0])
     assert.deepEqual(targets(side).map(id=>observation(find(start,id))),inputs)
     const steps=plan(side,start)
+    assert.ok(steps.length<=7)
+    assert.ok(steps.every(s=>s.why && s.aim))
+    assert.ok(steps.filter(s=>s.phase===1).length<=2)
     let c=start
     for(const beat of steps){
-      if(beat.question==='cross')retries++
+      if(beat.question==='cross'){
+        retries++
+        const retry=steps[steps.indexOf(beat)+1]
+        assert.deepEqual(retry.moves,beat.moves[0]==='M2'?['M2','U2',"M'"]:['M','U2','M2'])
+      }
       assert.strictEqual(c,beat.cube)
       c=beat.end
       for(const id of side==='lf'?['LD']:['LD','LF','LDF'])assert.ok(complete(c,id))
@@ -45,6 +54,24 @@ for(const side of ['lf','lb'])test('实物课：'+side+' 所有角棱位置、�
   }
   assert.equal(retries,side==='lf'?264:210)
   assert.equal(plan(side,solved).length,1)
+})
+test('双角读色校验保留手改色，只建议可验证的修正',()=>{
+  const cube=apply(solved,scramble(53)),view=['U','F','R']
+  const shots=[view,flip(view)].map(t=>snapshot(cube,t).map(color=>({
+    color,rgb:colors[color].slice(1).match(/../g).map(v=>parseInt(v,16)),weak:false
+  })))
+  assert.deepEqual(reviewPair(shots),{cube,changes:[]})
+  const j=shots.findIndex(s=>s.some((v,i)=>i%9!==4&&v.color==='橙'))
+  const i=shots[j].findIndex((v,k)=>k%9!==4&&v.color==='橙')
+  const v=shots[j][i]
+  v.rgb=[255,60,0];v.color=classify(v.rgb)
+  assert.equal(v.color,'红')
+  assert.deepEqual(reviewPair(shots),{cube,changes:[{j,i,from:'红',to:'橙'}]})
+  assert.equal(v.color,'红')
+  v.locked=true
+  assert.throws(()=>reviewPair(shots))
+  assert.throws(()=>reviewPair([shots[0],shots[0]]),/中心色重复/)
+  assert.deepEqual(fitGrid(new Uint8ClampedArray(600*600*4)),guide)
 })
 test('双角识别 → 底棱 → 左前 → 左后：同一颗魔方连续走到底',()=>{
   for(let seed=0;seed<120;seed++){
