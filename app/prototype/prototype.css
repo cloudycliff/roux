@@ -1,3 +1,15 @@
+.follow .vgoal{margin:0;padding:10px}
+.follow .voptions{min-width:0}
+.fchoices{display:flex;gap:8px;flex-wrap:wrap}
+.fchoices button,.fentry summary{border:1px solid #b9d9d2;background:white;border-radius:12px}
+.fchoices button[aria-pressed=true]{color:white;background:#08695d}
+.fentry{width:min(1120px,94%);margin:14px auto}
+.fentry summary{padding:14px;color:#006f61;cursor:pointer;font-weight:600}
+.fentry p{padding:10px 0}
+.follow .vplayer>div:nth-child(2) button{padding-inline:10px}
+.follow .vquestion,.follow .vplayer,.follow .vvisual{min-width:0}
+.follow .vangles{flex-wrap:wrap;justify-content:center}
+.follow .vvisual .cube [data-picked] path:last-child{stroke-width:3px}
 .vapp{min-height:100dvh;background:#f3f6f4;color:#153539;padding-bottom:94px;--accent:#006f61;--line:#dae6e2;font-family:"Microsoft YaHei",system-ui,sans-serif}
 .vapp button,.vfile{min-height:40px;line-height:1.45;color:var(--accent);padding:6px 12px;cursor:pointer;font-size:14px;font-weight:600}
 .vapp button:hover,.vfile:hover{background:#ecf7f3}

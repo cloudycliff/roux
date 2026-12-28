@@ -9,6 +9,8 @@ import {observation,optionsFor} from '../bridgeLookup'
 import {seq} from '../course'
 import {usePlayer} from '../player'
 import {describeMove,inverseMove} from '../setup'
+import {Follow,Entry} from './Follow'
+import {route,type Flow} from './flow'
 import {Scanner} from './Scanner'
 import {example,locationMoves,plan,targets,type Side,type Beat} from './bridgePlan'
 import '../style.css'
@@ -31,7 +33,7 @@ const layers=[
  ['底层','抬起来，看底面四边','左右的棱转侧面半圈。下前向上卷中层，下后转中层半圈。']
 ]
 type Step='find'|'pick'|'lift'|'read'|'flip'|'finish'|'done'|'pair'|'try'|'retry'|'paired'
-type State={step:Step,cube:Cube,full:boolean,layer?:number,bridge?:Side,edge?:string,beats?:Beat[],cursor?:number,graduated?:boolean}
+type State={flow?:Flow,step:Step,cube:Cube,full:boolean,layer?:number,bridge?:Side,edge?:string,beats?:Beat[],cursor?:number,graduated?:boolean}
 const start:State={step:'find',cube:initial,full:false}
 function info({step,cube,full,layer}:State){
   const front=observation(find(cube,'LD')).split(':')[0]
@@ -239,8 +241,7 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
     </>}
     {graduated&&<>
       <button className="vmain" onClick={reset}>换一颗乱方，再搭一次</button>
-      {location.protocol!=='file:'&&<><a className="vcontinue" href="/#learn/solo">进入原站实物自检，继续搭右桥 <ArrowRight/></a>
-        <small>在“当前目标”选“保住左桥，放右底棱”。原站使用自己的学习进度，不会接收照片和这颗魔方的状态。</small></>}
+      <button className="vmain" onClick={()=>go({step:'done',cube,full,flow:{unit:'rd',beats:full?route('rd',cube):undefined}})}>保住左桥，继续做右桥 <ArrowRight/></button>
     </>}
     {(step==='paired'||(step==='done'&&!bridge))&&<button className="voutline" onClick={reset}>换一颗乱方，重新观察</button>}
     {error&&<p className="verror" role="alert">{error}</p>}
@@ -286,12 +287,16 @@ function Prototype(){
   const compare=new URLSearchParams(location.search).has('variant')||location.protocol==='file:'
   return <div className={'vapp'+(compare?'':' trial')}>
     <div inert={!!mode}>
-    <div className="vhead"><div className="vline"><a href={location.protocol==='file:'?undefined:'/'}><img src={new URL('../cube.svg',import.meta.url).href}/>桥式自习室</a><small>实物搭左桥 · 试用</small>
+    <div className="vhead"><div className="vline"><a href={location.protocol==='file:'?undefined:'/'}><img src={new URL('../cube.svg',import.meta.url).href}/>桥式自习室</a><small>实物搭双桥 · 试用</small>
       <div className="vhold">{(['D','L','F'] as const).map((f,i)=><span key={f}><i style={{background:colors[standard[f]]}}/>{['红底','白左','蓝前'][i]}</span>)}</div>
       <button className="voutline" onClick={()=>setMode('full')}><Lens/>双角扫描</button></div></div>
+    {state.flow?<Follow key={stack.length} flow={state.flow} full={state.full} camera={camera} setCamera={setCamera} paused={!!mode}
+      go={(flow,full)=>go({...start,step:'done',flow,full})} back={()=>setStack(stack.slice(0,-1))}
+      reset={()=>{setCamera(home);setShow(false);setStack([start])}}/>:
     <Lesson key={stack.length+state.step} state={state} go={go} back={()=>setStack(stack.slice(0,-1))} reset={()=>{setCamera(home);setShow(false);setStack([start])}}
       camera={camera} setCamera={setCamera} show={show} setShow={setShow}
-      scan={local=>setMode(local?'local':'full')} variant={variants[variant]} paused={!!mode}/>
+      scan={local=>setMode(local?'local':'full')} variant={variants[variant]} paused={!!mode}/>}
+    {state.step==='find'&&<Entry enter={unit=>go({...start,step:'done',flow:{unit}})}/>}
     {compare&&<div className="vswitch"><button aria-label="上一种布局" onClick={()=>change(-1)}><ChevronLeft/></button>
       {variants[variant]}　{['左右对照','单步跟练','图形优先'][variant]}
       <button aria-label="下一种布局" onClick={()=>change(1)}><ChevronRight/></button></div>}
