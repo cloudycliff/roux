@@ -5,7 +5,9 @@ import {apply,solved,turn,complete} from '../app/cube.ts'
 import {optionsFor,bridgesByStep} from '../app/bridgeLookup.ts'
 import {example} from '../app/prototype/bridgePlan.ts'
 import {readCorners} from '../app/cmll.ts'
-import {cornerExample,route} from '../app/prototype/flow.ts'
+import {eoState,eoDone} from '../app/lse.ts'
+import {places} from '../app/edgeHelp.ts'
+import {eoExample,cornerExample,route} from '../app/prototype/flow.ts'
 import {scramble} from '../app/catalog.ts'
 import {plan,locationMoves,slot} from '../app/prototype/bridgePlan.ts'
 import {find,faceOf} from '../app/cube.ts'
@@ -66,6 +68,18 @@ test('两步顶角覆盖所有朝向、换位和真实双桥衔接',()=>{
     assert.equal(readCorners(c).pairs.length,4)
     assert.ok([...left,...right].every(id=>complete(c,id)))
   }
+})
+test('六棱方向：所有好坏分布、两种中心轴和非法输入',()=>{
+  const positions=Object.keys(places)
+  for(const axis of [true,false])for(let mask=0;mask<64;mask++){
+    const bad=positions.filter((_,i)=>mask&(1<<i))
+    const c=eoExample(bad,axis)
+    if(bad.length%2){assert.equal(c,undefined);continue}
+    assert.deepEqual(eoState(c).bad.sort(),bad.sort())
+    assert.equal(eoState(c).axis,axis)
+    assert.ok(eoDone(run(c,'eo')))
+  }
+  for(let i=1;i<=60;i++)assert.ok(eoDone(run(topSolved(i),'eo')))
 })
 function topSolved(i){return run(run(bridges(i),'orient'),'permute')}
 test('任意打乱连续完成双桥',()=>{for(let i=1;i<=60;i++)bridges(i)})

@@ -1,5 +1,7 @@
 import {cmll,readCorners,suggestCard} from '../cmll.ts'
-import {corners,fromEnd} from '../beginner.ts'
+import {eoHelp,places,type Place} from '../edgeHelp.ts'
+import {backSwap,frontSwap,eoState} from '../lse.ts'
+import {corners,six,fromEnd} from '../beginner.ts'
 import {routeOf} from '../course.ts'
 import {apply,standard,solved,directions,type Face,complete,faceOf,find,type Cube,type Move} from '../cube.ts'
 import {left} from '../beginner.ts'
@@ -8,7 +10,7 @@ import {plan,slot,locationMoves,type Beat} from './bridgePlan.ts'
 
 export const units={
   rd:'右底棱',rf:'右前黄蓝对',rb:'右后黄绿对',
-  orient:'顶角定向',permute:'顶角换位',
+  orient:'顶角定向',permute:'顶角换位',eo:'六棱方向',
 }
 export type Unit=keyof typeof units
 export const stages=Object.keys(units) as Unit[]
@@ -67,9 +69,62 @@ function cornerRoute(unit:'orient'|'permute',c:Cube){
     orient?'绕一圈确认双桥都已恢复。下一步只调整四角之间的相对位置。':'四侧各有一对、两座桥完好就可以继续。顶层整排错开没关系，稍后一起对齐。',[],'双桥完整，四角已核对',4)
   return beats
 }
+export function eoExample(bad:Place[],axis:boolean){
+  const groups=eoHelp(bad,axis)
+  if(groups)return apply(solved,fromEnd(groups.flatMap(g=>g.moves)))
+}
+const positions=Object.keys(places) as Place[]
+export const badNames=(c:Cube)=>eoState(c).bad.map(p=>places[p as Place]).join('、')||'没有坏棱'
+function shape(c:Cube){
+  const bad=eoState(c).bad
+  const track=positions.filter(p=>bad.includes(p)===(bad.length===2))
+  const front=track.includes('UF'),back=track.includes('UB')
+  if(bad.length===2)return front&&track.includes('DB')||back&&track.includes('DF')
+  return front&&track.includes('DF')||back&&track.includes('DB')
+}
+// Top turns and the two column exchanges move the tracked edges without flipping them.
+function arrange(c:Cube){
+  const seen=new Map<string,[Cube,string[]]>([[badNames(c),[c,[]]]])
+  for(const [current,path] of seen.values()){
+    if(shape(current))return path
+    for(const m of ['U',"U'",'U2',frontSwap,backSwap]){
+      const next=apply(current,seq(m)),k=eoState(next).bad.sort().join()
+      if(!seen.has(k))seen.set(k,[next,[...path,m]])
+    }
+  }
+  throw Error('请重新核对六棱')
+}
+function eoRoute(c:Cube){
+  const beats:Beat[]=[]
+  function add(title:string,why:string,m:string,cues?:string[]){
+    const before=eoState(c),b=group(c,six,title,why,'坏棱位置 · '+badNames(c)+'。只读上面四格和底面前后两格，看到红或橙就是好棱。',seq(m),'')
+    b.aim='转完有 '+eoState(b.end).bad.length+' 枚坏棱 · '+badNames(b.end)
+    b.cues=cues
+    if(!before.axis)b.focus=[...six,'U','F','D','B']
+    beats.push(b);c=b.end
+  }
+  if(!eoState(c).axis)add('先把红橙中心转回上下','顶中心是蓝或绿。中层转四分之一圈，让红或橙回到上面，再重新数坏棱。','M')
+  if(eoState(c).bad.length===6)add('六坏先变两坏','六枚都坏，先翻中层四枚，再转顶层换两枚进来，最后把中层转回来。',"M U M'",['翻四枚','转顶换人','中层退回'])
+  for(const n of [2,4]){
+    if(eoState(c).bad.length!==n)continue
+    const why=n===2?'两坏看坏棱。把一枚放上面，一枚放下面，前后一远一近。':'四坏反过来找两枚好棱。把它们摆到同一列，一上一下。'
+    for(const m of arrange(c)){
+      const swap=m.includes(' ')
+      add(swap?'借'+(m===frontSwap?'前':'后')+'列上下换棱':'转顶层，'+(n===2?'把两坏分远':'把两好对齐'),
+        why+(swap?'中层打开、顶层半圈、中层关回。左右也会互换。':'只转顶层不改变好坏。'),m)
+    }
+    const frontBad=eoState(c).bad.includes('UF')
+    add(n===2?'两坏分远了，转成四坏':'两好同列了，翻好四坏',
+      why+(n===2?'先让坏棱变多，换成容易收尾的形态。':'看最后一次转中层时，四枚坏棱是不是全在里面。'),
+      (n===2?frontBad:!frontBad)?"M U M'":"M' U M",['翻中层四枚','转顶换人','中层退回'])
+  }
+  beats.push(group(c,six,'六条棱的方向都对了吗？','好棱可以还没归位。只要朝上或朝下的是橙色或红色，它的方向就对了。','核对顶面四个棱位、底面前后两个棱位，以及顶中心。七处都应是红或橙。',[],'六棱全好，中心轴正确',4))
+  return beats
+}
 export function route(unit:Unit,c:Cube):Beat[]{
   if(!left.every(id=>complete(c,id)))throw Error('先恢复左桥')
   if(unit==='rd')return base(c)
   if(unit==='orient'||unit==='permute')return cornerRoute(unit,c)
+  if(unit==='eo')return eoRoute(c)
   return plan(unit,c)
 }

@@ -6,7 +6,7 @@ import {usePlayer} from '../player'
 import {describeMove} from '../setup'
 import {bridgesByStep,observation} from '../bridgeLookup'
 import {example} from './bridgePlan'
-import {CornerRead} from './Observe'
+import {CornerRead,EoRead} from './Observe'
 import {route,stages,units,type Flow,type Unit} from './flow'
 
 const views:Record<string,Camera>={前上:[38,32],后上:[142,32],前底:[38,-34],后底:[142,-34],顶面:[0,88],底面:[0,-88]}
@@ -34,7 +34,12 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
   let model=scene.cube,focus=b?.focus??[],pick:((id:string,f:Face)=>void)|undefined
   let title=b?.title,why=b?.why,body=b?.body,controls:ReactNode
   let reader:ReactNode
-  if(!b&&(unit==='orient'||unit==='permute')){
+  if(!b&&unit==='eo'){
+    reader=<EoRead proceed={proceed}/>
+    title='六棱方向，先数坏棱'
+    why='看顶面四条棱和底面前后两条棱。朝上或朝下的格子是红或橙，就是好棱。其余是坏棱。'
+    body='不看棱的侧面。翻看底面时记住原来的前后方向。下前紧挨蓝色那一端。'
+  }else if(!b&&(unit==='orient'||unit==='permute')){
     reader=<CornerRead unit={unit} proceed={proceed}/>
     title=unit==='orient'?'只看四个顶角，找橙色':'方向好了，再看位置'
     why=unit==='orient'?'顶角分两步。先把每个角的橙色转到上面，再让每个侧面的两个角配成同色。':'每侧顶排的两头同色，就算一对。只有一对做邻换，零对做对角换。'
@@ -71,7 +76,7 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
         {guess&&<p className="vtip">{guess===b.question?'判断正确。':'再想想棱的哪一面会翻到上方。'}{b.question==='match'?'提棱后同色相邻，可以入槽。':'两色会交叉，下一组换边再提。'}</p>}</>}
       {b.phase!==4&&<div className="vgoal"><CubeView small cube={b.end} scheme={standard} progress={0} camera={camera} targets={focus} aids={{...plain,focus:true}} selected={focus}/><div><small>做完核对 · 同一视角</small><strong>{b.aim}</strong></div></div>}
       {(b.phase!==4||next)?<button className="vmain" disabled={p.playing} onClick={advance}><Check/>{b.phase===4?'已核对，继续'+units[next]:b.question?'已经提棱，看结果':'完成这组，继续'}</button>:
-        <a className="vcontinue" href="/#learn/solo">顶角已完成，进入实物自检</a>}
+        <a className="vcontinue" href="/#learn/solo">六棱方向已完成，进入实物自检</a>}
       <button onClick={()=>{p.pause();setHelp(!help)}}>对不上，重新观察</button>
       {help&&<div className="vtip">先停在一组结束的地方。按手中实际情况重选起点，切换后只跟踪局部，不用退回整颗魔方。
         <div className="fchoices">{stages.slice(0,stages.indexOf(unit)+1).map(u=><button key={u} onClick={()=>go({unit:u},false)}>{units[u]}</button>)}</div></div>}
@@ -84,10 +89,10 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused}:Props){
         <div className="vline"><span>{unit==='orient'||unit==='permute'?'顶角 · 只看橙色与同色对':full?'实物推算':'局部示意'} · 红底白左</span><button onClick={()=>setCamera([-38,30])}><RotateCcw/>回正</button></div>
         <div className={'vmodel'+(pick&&!picks.length?' selecting':'')}>
           <CubeView small cube={model} camera={camera} onCamera={setCamera} scheme={standard} progress={scene.progress} move={scene.move}
-            targets={focus} selected={b||picks.length?focus:[]} onPick={pick} aids={{...plain,focus:!show,trail:!!action&&focus.length<4}}/>
+            targets={focus} selected={b||picks.length?focus:[]} onPick={pick} aids={{...plain,eo:unit==='eo',focus:!show,trail:!!action&&focus.length<4}}/>
         </div>
         <div className="vangles">{Object.entries(views).map(([label,c])=><button key={label} onClick={()=>setCamera(c)}>{label}</button>)}</div>
-        <small>拖动换视角，不用转动实物{full&&<button onClick={()=>setShow(!show)}>{show?'突出目标':'显示原色'}</button>}</small>
+        <small>{unit==='eo'?'✓ 好棱　× 坏棱 · 切到底面再看两条':'拖动换视角，不用转动实物'}{full&&<button onClick={()=>setShow(!show)}>{show?'突出目标':'显示原色'}</button>}</small>
         {!!moves.length&&<div className="vplayer">
           <div className="vline"><button aria-label="退一手" disabled={!p.time} onClick={()=>p.step(-1)}><Undo2/></button>
           <button className="vmain" onClick={()=>p.playing?p.pause():p.play()}>{p.playing?<Pause/>:<Play/>}{p.playing?'暂停':action?'播放示范':'重播'}</button>

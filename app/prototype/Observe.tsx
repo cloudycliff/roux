@@ -1,9 +1,25 @@
 import {useState} from 'react'
 import {directions,type Cube,type Face} from '../cube'
 import {corners} from '../beginner'
-import {cornerExample} from './flow'
+import {places,type Place} from '../edgeHelp'
+import {eoExample,cornerExample} from './flow'
 
 export type ObserveProps={proceed:(c:Cube)=>void}
+export function EdgePad({chosen,toggle}:{chosen:Place[],toggle:(p:Place)=>void}){
+  return <div className="fpad">{(['UB','UL','UR','UF','DB','DF'] as Place[]).map(pos=>
+    <button key={pos} style={{gridArea:pos}} aria-pressed={chosen.includes(pos)} onClick={()=>toggle(pos)}>{places[pos]}</button>)}
+    <span style={{gridArea:'top'}}>顶</span><span style={{gridArea:'bottom'}}>底</span>
+  </div>
+}
+export function EoRead({proceed}:ObserveProps){
+  const [bad,set]=useState<Place[]>([]),[axis,choose]=useState<boolean>()
+  const c=axis===undefined?undefined:eoExample(bad,axis)
+  return <div className="fread"><strong>顶面中心是什么颜色？</strong>
+    <div className="fchoices">{[true,false].map(a=><button key={String(a)} aria-pressed={axis===a} onClick={()=>choose(a)}>{a?'橙或红':'蓝或绿'}</button>)}</div>
+    <EdgePad chosen={bad} toggle={pos=>set(bad.includes(pos)?bad.filter(q=>q!==pos):[...bad,pos])}/>
+    <p>点出坏棱，已选 {bad.length} 枚。{bad.length%2?'坏棱应成双，检查底面有没有漏掉。':'重复点选可取消。'}</p>
+    <button className="vmain" disabled={!c} onClick={()=>c&&proceed(c)}>看怎样整理六棱</button></div>
+}
 export function CornerRead({unit,proceed}:ObserveProps&{unit:'orient'|'permute'}){
   const [picks,set]=useState<Record<string,string>>({})
   const sig=corners.map(id=>picks[id]??'-').join('')
