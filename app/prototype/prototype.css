@@ -1,3 +1,12 @@
+.fread{display:grid;gap:14px;width:min(100%,430px);text-align:center}
+.fread .fchoices{justify-content:center}
+.fbar{display:flex;gap:16px;justify-content:center;align-items:center}
+.fbar i{width:46px;height:46px;background:#3582e2;border-radius:8px}
+.fnet{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fnet>div{padding:10px 0;background:#fff;border-radius:12px}
+.fnet strong{display:block}
+.fnet button{padding:6px 10px}
+.fnet button[aria-pressed=true]{background:#ffb356;color:#4f2900}
 .follow .vgoal{margin:0;padding:10px}
 .follow .voptions{min-width:0}
 .fchoices{display:flex;gap:8px;flex-wrap:wrap}

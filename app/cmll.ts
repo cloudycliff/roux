@@ -28,7 +28,7 @@ export function suggestCard(signature:string):{id:string;adjust:string}|null {
 }
 
 // Only read the top slots once the two blocks (including all four bottom corners) are back.
-function readCorners(c:Cube){
+export function readCorners(c:Cube){
   const top=slots.map(p=>c.find(q=>dot(p,q.p)===3)!)
   const signature=top.map(q=>faceOf(q.stickers.U!)).join('')
   const pairs:Face[]=[]

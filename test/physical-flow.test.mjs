@@ -4,7 +4,8 @@ import {left,right} from '../app/beginner.ts'
 import {apply,solved,turn,complete} from '../app/cube.ts'
 import {optionsFor,bridgesByStep} from '../app/bridgeLookup.ts'
 import {example} from '../app/prototype/bridgePlan.ts'
-import {route} from '../app/prototype/flow.ts'
+import {readCorners} from '../app/cmll.ts'
+import {cornerExample,route} from '../app/prototype/flow.ts'
 import {scramble} from '../app/catalog.ts'
 import {plan,locationMoves,slot} from '../app/prototype/bridgePlan.ts'
 import {find,faceOf} from '../app/cube.ts'
@@ -45,4 +46,26 @@ export function bridges(seed){
   assert.ok([...left,...right].every(id=>complete(c,id)))
   return c
 }
+test('两步顶角覆盖所有朝向、换位和真实双桥衔接',()=>{
+  let legal=0
+  for(const a of 'ULF')for(const b of 'URF')for(const d of 'URB')for(const e of 'ULB'){
+    const sig=a+b+d+e,c=cornerExample('orient',sig)
+    if(!c)continue
+    legal++
+    assert.equal(readCorners(c).signature,sig)
+    assert.equal(readCorners(run(c,'orient')).signature,'UUUU')
+  }
+  assert.equal(legal,27)
+  for(const key of ['F','R','B','L','all','none']){
+    const c=cornerExample('permute',key)
+    assert.equal(readCorners(c).pairs.length,key==='all'?4:key==='none'?0:1)
+    assert.equal(readCorners(run(c,'permute')).pairs.length,4)
+  }
+  for(let i=1;i<=80;i++){
+    const c=topSolved(i)
+    assert.equal(readCorners(c).pairs.length,4)
+    assert.ok([...left,...right].every(id=>complete(c,id)))
+  }
+})
+function topSolved(i){return run(run(bridges(i),'orient'),'permute')}
 test('任意打乱连续完成双桥',()=>{for(let i=1;i<=60;i++)bridges(i)})
