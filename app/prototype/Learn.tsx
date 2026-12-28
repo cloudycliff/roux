@@ -39,17 +39,17 @@ function info({step,cube,full,layer}:State){
   const whiteUp=faceOf(find(cube,'LD').stickers.L!)==='U'
   const wrong=faceOf(find(cube,'LF').stickers.L!)==='D'
   const book:Record<Step,[string,string,string,string]> = {
-    find:['先给左桥搭个支点','找到同时有白色和红色的双色块。它在哪一层？','把白红棱放在白中心下方，前后各补一对角棱，就搭成了左桥。',''],
-    pick:['点出白红棱的白贴','拖动图找到和实物相同的位置，点白色那一格。','知道白贴在哪一面，就能推算怎样把这枚棱带到上前。',''],
-    lift:['把白红棱带到上前','跟着白红棱，把它带到顶层靠你的中间。先不管红贴朝哪里。','把不同的起点变成同一个位置，接下来只需判断红贴朝上还是朝前。',path],
-    read:['红色贴纸朝哪里？','看顶面靠你的中格，和正面最上排的中格。只比这两格。','红朝上时，顶层往左拨就能把白贴送到左面。红朝前时，直接拨会把红贴送到左面。',''],
-    flip:['原位翻色，让红贴朝上','先让中列往上卷，把白红棱带到上后。再转顶层半圈，回到上前。','这时白贴朝前，下一步向左拨就能和白中心相接。',"M' U2"],
-    finish:['接上白中心','顶层前排向左拨，让两张白贴连起来。再转左层半圈，把这一枚送到底下。','两张白贴已经在同一侧。转左层时白贴仍朝左，红贴会从顶面转到底面。','U L2'],
-    done:['第一枚棱归位了','白中心下方是白贴，同一块的底面是红贴。其他块还可以是乱的。','有了这枚棱，就可以分别在它的前后补上一对角棱。',''],
-    pair:['两块挨着就算配好吗？','这是一道独立对照练习。角在左前上，红贴朝左。白蓝棱在下前，选一种摆法，预测提起后会怎样。','白贴要朝同一面，两张蓝贴也要朝同一面。先看棱的白贴在哪里。',''],
-    try:['提起来，看两组颜色','把中层往上卷一次。看角和棱的两张白贴，再看两张蓝贴。','角的白贴朝上。棱的白贴要是朝前，提起后刚好朝上。',"M'"],
-    retry:['退回，再换个位置相遇','退回刚才提棱的一手。顶层转半圈让角去后面，再用中层半圈把棱送到上后。','角的红贴已经朝侧，只是两种共享色交叉。让角去对面，再用另一种方式提棱。','M U2 M2'],
-    paired:['两种颜色都对齐了','转动视角核对。两白同向、两蓝同向，这才是配好的一对。','再遇到错配，先检查底色朝向和两块的位置，别盲目反复转顶。','']
+    find:['搭左桥，先找白红底棱','沿着白色找一圈，找到另一面是红色的那条棱。它在顶层、腰部，还是底层？','左桥分三步搭。先把白红棱放在白中心下面，再往前补白蓝一对，往后补白绿一对。',''],
+    pick:['白红棱的白色朝哪儿？','把图转到和手里一样，点白红棱上白色的那一格。','棱块只有两种颜色，夹在两个角块之间。找到白色那一格，顺着棱看过去，另一格应该是红色。',''],
+    lift:['先把白红棱带到上前','看顶面最靠近你的一排，中间那格就是上前棱的一面。跟着示范把白红棱带到这里。','先统一位置，再看朝向。棱到了上前，就只剩两种情况，红色朝上，或者红色朝前。',path],
+    read:['红色朝上，还是朝前？','看上前这条棱。对照手里的魔方，选朝上的颜色。','想把白色接到左边的白中心，白色就得先朝前。如果朝前的是红色，直接往左拨就会接错。',''],
+    flip:['先翻棱，再接白中心','中层往上拨一下（M′），把棱送到顶面后排。再把顶层转半圈（U2），带回前排。','白色朝上了。让棱回到原位，但把白、红两色的朝向对调，这就叫翻棱。',"M' U2"],
+    finish:['白色接上中心，再落到底层','把顶层前排向左拨一下（U），看两格白色连起来。左层再转半圈（L2），把棱送到白中心下方。','红色朝上、白色朝前，就是这一步要找的标准形态。白色先对上左面，转左层时它就始终朝左。','U L2'],
+    done:['白红底棱归位了吗？','看白中心下面那一格，再看看同一条棱的底面。左边白、底下红，就可以接着做白蓝这一对。','记住开头定的红底。转过中层后，底面中心可能换了颜色，不用追着中心重新摆魔方。',''],
+    pair:['藏好棱，先猜能不能配上','白蓝棱藏在下前，白蓝红角在左前上，红色朝左。选一种棱的朝向，试着猜一猜。','从前排提棱，棱上朝前的颜色会翻到顶面。角的白色朝上，棱的白色该朝哪里？',''],
+    try:['提棱试配，先看顶面','把中层往上拨一下（M′）。先看顶面挨着的两格，再看正面挨着的两格。','棱和角要配成一对，得白挨白、蓝挨蓝。要是白挨着蓝，就配反了。',"M'"],
+    retry:['配反了，换到后排再提棱','先把棱藏回下前。顶层转半圈，让角到后排。再把中层转半圈，把棱提到角旁边。','角的白色还是朝上。换到后排，棱上原本朝下的白色会翻到顶面，这回就能对上了。','M U2 M2'],
+    paired:['白挨白、蓝挨蓝，配好了','转动视角，找出连在一起的两格白和两格蓝。接下来就能把它们当作一整块来移动。','下次遇到交叉，先看角的红色。红色朝左或朝右，才可以用刚才的藏棱、换边、再提棱。','']
   }
   return {data:book[step],whiteUp,wrong,layer}
 }
@@ -70,11 +70,12 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
   const {data,whiteUp,wrong}=info(state)
   const col=bridge==='lf'?'蓝':'绿'
   const ids=bridge?targets(bridge):[]
-  const [title,body,why,notation]=graduated?['你搭好了第一座桥','把魔方换个角度，指一指支点和前后两对。换个打乱，试试只看目标，自己构建标态。','中间一列还没有拼好，正好留给右桥和最后六棱使用。','']:
+  const [title,body,why,notation]=graduated?['你搭好了第一座桥','再打乱一次，试着先自己说出下一步。棱藏在哪儿？角的红色朝哪儿？该从前排还是后排提棱？','从白红底棱开始，前面接白蓝棱角对，后面接白绿棱角对。左面下面两排就这样拼好了。','']:
     beat?[beat.title,beat.body,beat.why,'']:locating?[
-      '找到白'+col+(edge?'红角':'棱'),
-      '拖动图或切换视角，点出手中'+(edge?'这枚三色角':'这枚双色棱')+'的白色贴纸。先别转层。'+(bridge==='lb'?'保留左前四格。':'保留白红棱。'),
-      '白和'+col+'是这两块共有的颜色。各自的两贴都朝同一方向，就可以把它们一起送入。','']:data
+      '找白'+col+(edge?'红角':'棱'),
+      '先别转层。找到'+(edge?'白、'+col+'、红三色的角块':'只有白、'+col+'两色的棱块')+'，在图上点它的白色那一格。',
+      edge?'角和棱都有白、'+col+'两色。角上多出来的红色，等会儿用来判断怎么配对。':
+        (bridge==='lf'?'白红底棱放好了，接着搭左前。':'保住左前的小方块，用同样的方法搭左后。')+'白'+col+'棱和白'+col+'红角配在一起，叫白'+col+'棱角对。','']:data
   const moves=useMemo(()=>beat?.moves??seq(notation),[beat,notation])
   const frames=useMemo(()=>timeline(cube,moves),[cube,moves]),end=frames.at(-1)!
   const p=usePlayer(moves,550)
@@ -125,18 +126,21 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
   }
   const selected=bridge&&locating?example(bridge,[edge,choice].filter((s):s is string=>!!s)):choice?build(choice):null
   const mainCube=picking?selected??solved:scene.cube
-  const progress=bridge?['找块','摆位','配对','入槽','核对']:pair?['看摆位','试配','纠错','确认']:['找棱','到上前','辨朝向','归位']
+  const progress=bridge?['找块','藏棱','调角','试配','入槽','核对']:pair?['藏棱','试配','换边','核对']:['找棱','到上前','辨朝向','归位']
   const stage=bridge?graduated?4:beat?.phase??0:pair?['pair','try','retry','paired'].indexOf(step):step==='find'?0:picking||step==='lift'?1:step==='read'||step==='flip'?2:3
+  const navStep=bridge&&stage>0?(stage===1&&target.length===1?1:stage+1):stage
+  const cues=beat?.cues??(step==='retry'?['藏棱，退回下前','转顶，让角换边','提棱，再比两色']:
+    step==='flip'?['翻棱，红色转到上面','转顶，回到上前']:step==='finish'?['接上白中心','底棱归位']:undefined)
   const depth=bridge==='lf'?'前':'后'
   const goal=beat?.end??(bridge?solved:pair?step==='pair'?apply(aligned,seq("M'")):end:step==='lift'?end:step==='find'||stage===3?solved:standardEdge)
-  const goalText=bridge?locating?'把白'+col+'对送入左'+depth:
-    stage===1?target.length===1?'棱在下前，顶层可以单独转':'角在顶层，红朝'+direction(goal,ids[1],'D')+'。棱还在下前':
-    beat?.question?'比两组贴纸，判断同向还是交叉':
-    stage===2?'两白同向，两'+col+'同向':
-    stage===3&&!complete(goal,ids[0])?'棱在上'+depth+'，角的红贴朝'+direction(goal,ids[1],'D'):
-    bridge==='lf'?'左前四格白，前沿蓝，底沿红':'左侧下两排白，前蓝后绿，底沿红':
-    pair?step==='try'?'检查白和蓝是否分别同向':'白与白、蓝与蓝分别同向':
-    step==='lift'?'到上前，红贴朝上或朝前都行':step==='find'||stage===3?'白中心下方，白朝左、红朝下':'上前位置，红朝上、白朝前'
+  const goalText=bridge?locating?'把白'+col+'棱角对放进左'+depth+'槽':
+    stage===1?target.length===1?'棱在正面底排的中间':'角在顶层，红色朝'+direction(goal,ids[1],'D')+'。棱还在下前':
+    beat?.question?'顶面两格同色吗？另一面呢？':
+    stage===2?'白挨白，'+col+'挨'+col:
+    stage===3&&!complete(goal,ids[0])?'棱在上'+depth+'，角的红色朝'+direction(goal,ids[1],'D'):
+    bridge==='lf'?'左面四格白，前面两格蓝，底下两格红':'左面下两排白，前蓝后绿，底下三格红':
+    pair?step==='try'?'白挨白、蓝挨蓝了吗？':'白挨白，蓝挨蓝':
+    step==='lift'?'看上前棱哪一色朝上':step==='find'||stage===3?'白中心下方，白朝左、红朝下':'上前棱红朝上、白朝前'
   const goalTargets=bridge?stage===4?target:stage===1&&target.length===1?target:ids:pair?target:step==='find'||stage===3?['L','LD']:['LD']
   function lookAtGoal():Camera{
     if(!bridge&&!pair)return step==='find'||stage===3?[-45,-34]:home
@@ -168,10 +172,10 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
         <button className="vmain" onClick={()=>p.playing?p.pause():p.play()}>{p.playing?<Pause/>:<Play/>}{p.playing?'暂停':done?'重播':'播放示范'}</button>
         <button aria-label="下一手" disabled={done} onClick={()=>p.step(1)}><StepForward/></button></div>
       <div>{moves.map((m,i)=><button key={i} onClick={()=>p.one(i)} aria-current={Math.floor(p.time)===i}>{m}</button>)}</div>
-      <small>{action?describeMove(action):'已播完 · 请核对实物'}</small>
+      <small>{action?<>{cues&&<strong>{cues[Math.floor(p.time)]} · </strong>}{describeMove(action)}</>:'已播完 · 请核对实物'}</small>
     </div>}
   </div>
-  const prompt=<div className="vquestion"><small>{bridge==='lb'?'03　左后配对':bridge?'02　左前配对':pair?'专项　错配对照':'01　放好左底棱'}　/　{progress[stage]}{beat&&' · '+(cursor+1)+' / '+beats!.length}</small>
+  const prompt=<div className="vquestion"><small>{bridge==='lb'?'03　左后白绿棱角对':bridge?'02　左前白蓝棱角对':pair?'专项　提棱试配':'01　白红底棱'}　/　{progress[navStep]}{beat&&' · '+(cursor+1)+' / '+beats!.length}</small>
     <h1>{title}</h1><p className="vwhy">{why}</p><p>{body}</p></div>
   const answers=<div className="voptions">
     {step==='find'&&<>
@@ -193,7 +197,7 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
       <button onClick={()=>scan(true)}><ScanLine/>拍一下上前棱</button>
     </>}
     {step==='pair'&&<div className="vduo">{[cross,aligned].map((c,i)=><button key={i} onClick={()=>next('try',c,false)}>
-      <Diagram cube={c} targets={target} angle={[-26,-31]}/>{i?'棱白朝前':'棱白朝下'}</button>)}</div>}
+      <Diagram cube={c} targets={target} angle={[-26,-31]}/>{i?'棱的白色朝前':'棱的白色朝下'}</button>)}</div>}
     {step==='try'&&<>
       <p>提起之后，配好了吗？</p>
       {['两色都对齐了','白蓝交叉了'].map((label,i)=><button className="voutline" key={i} onClick={()=>{
@@ -221,11 +225,11 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
     </>}
     {beat&&bridge&&<>
       {beat.question?<>
-        <p>提起来以后，白贴和{col}贴分别同向吗？</p>
+        <p>提棱后，是白挨白、{col}挨{col}，还是白挨着{col}？</p>
         {(['match','cross'] as const).map(answer=><button key={answer} className="voutline" onClick={()=>{
-          if(answer!==beat.question){warn('和图上推算的结果不同。先检查两组贴纸，再看实物是否与示范的起点一致。若不同，请按当前实物重新定位。');setHelp(true);return}
+          if(answer!==beat.question){warn('再看顶面挨着的两格。它们同色吗？如果实物跟图不同，先确认棱是从下前提起来的，角的红色朝左或朝右。');setHelp(true);return}
           go({...state,cursor:cursor+1})
-        }}>{answer==='match'?'两种颜色都对齐了':'白'+col+'交叉了'}</button>)}
+        }}>{answer==='match'?'配好了，两面都同色':'配反了，白'+col+'交叉'}</button>)}
       </>:<button className="vmain" onClick={()=>{
         if(beat.phase<4)go({...state,cursor:cursor+1})
         else if(bridge==='lf')launch('lb',end,full)
@@ -251,7 +255,7 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
   </div>
   return <main className={'vlesson mode'+variant}>
     <div className="vline vprogress"><button onClick={back} disabled={step==='find'}><ArrowLeft/>上一步</button>
-      <div>{progress.map((s,i)=><span key={s} className={i===stage?'active':i<stage?'past':''}>{i<stage?<Check/>:i+1} {s}</span>)}</div>
+      <div>{progress.map((s,i)=><span key={s} className={i===navStep?'active':i<navStep?'past':''}><b>{i<navStep?<Check/>:i+1}</b> {s}</span>)}</div>
       <button onClick={reset}>重新开始</button></div>
     <div className="vwork">{variant==='B'?<>{prompt}{viewer}{answers}{goalCard}</>:variant==='C'?<>{prompt}{answers}{viewer}{goalCard}</>:<>{viewer}{prompt}{answers}{goalCard}</>}</div>
   </main>

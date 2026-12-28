@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {apply,complete,find,solved,standard,schemes,faces} from '../app/cube.ts'
+import {apply,complete,faceOf,find,solved,standard,schemes,faces} from '../app/cube.ts'
 import {observation,optionsFor} from '../app/bridgeLookup.ts'
 import {example,locationMoves,plan,targets} from '../app/prototype/bridgePlan.ts'
 import {flip,snapshot,reconstruct,reviewPair,classify,guide} from '../app/prototype/vision.ts'
@@ -40,6 +40,24 @@ for(const side of ['lf','lb'])test('实物课：'+side+' 所有角棱位置、�
     assert.ok(steps.filter(s=>s.phase===1).length<=2)
     let c=start
     for(const beat of steps){
+      if(beat.cues)assert.equal(beat.cues.length,beat.moves.length)
+      const [edge,corner]=targets(side)
+      if(beat.phase===1){
+        assert.equal(observation(find(beat.end,edge)).split(':')[0],'DF')
+        if(beat.focus.length===2){
+          const red=faceOf(find(beat.end,corner).stickers.D)
+          assert.ok(['L','R'].includes(red))
+          assert.ok(beat.title.endsWith(red==='L'?'左':'右'))
+        }else assert.match(beat.title,/藏棱/)
+      }
+      if(beat.question){
+        const near=find(beat.cube,corner).p[2]===1
+        const up=(cube,id,f)=>Object.entries(find(cube,id).stickers).find(([,v])=>faceOf(v)===f)[0]
+        const predicted=up(beat.cube,edge,near?'F':'D')
+        assert.match(beat.why,near?/朝前的颜色/:/朝下的颜色/)
+        assert.equal(up(beat.end,edge,'U'),predicted)
+        assert.equal(beat.question,predicted===up(beat.end,corner,'U')?'match':'cross')
+      }
       if(beat.question==='cross'){
         retries++
         const retry=steps[steps.indexOf(beat)+1]
