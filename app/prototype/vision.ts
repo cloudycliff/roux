@@ -1,5 +1,7 @@
 import {faces, normals, dot, cross, plus, scale, faceOf, solved, find, colors, standard, type Cube, type Face, type Vec, type Color} from '../cube.ts'
 
+import {rankReadings,type Costs} from './infer.ts'
+
 export type Point=[number,number]
 export type RGB=[number,number,number]
 export type Sample={rgb:RGB,color:Color,weak:boolean,locked?:boolean}
@@ -116,54 +118,68 @@ export function reconstruct(shots:Color[][]):Cube{
   return solved.map(q=>q.id.length<2?q:find(pieces,q.id))
 }
 
-// White balance and sticker shades differ between cubes. Learn the six reference
-// colours from this pair only. Never override a centre or an explicit edit.
+// Keep centre identities and explicit edits fixed. Distances are relative
+// colour costs, not probabilities. A dark unreadable sticker contributes no vote.
+function costsFor(s:Sample,refs:Sample[]):Costs{
+  if(s.locked)return {[s.color]:0}
+  const [h,sat,v]=hsv(s.rgb)
+  const out:Costs={}
+  if(v<45){
+    for(const c of palette)out[c]=0
+    return out
+  }
+  const scores=refs.map(ref=>{
+    const [h0,s0]=hsv(ref.rgb)
+    const d=Math.abs(h-h0)
+    const score=ref.color==='白'?Math.max(0,sat-s0)*92:
+      Math.min(d,360-d)+Math.abs(sat-s0)*12+Math.max(0,.26-sat)*100
+    return {color:ref.color,score}
+  })
+  const own=scores.find(r=>r.color===s.color)!.score
+  for(const {color,score} of scores){
+    if(color===s.color)out[color]=own
+    else if(score<=(s.weak?42:26)&&score<=own+(s.weak?30:16))out[color]=score+(s.weak?0:3)
+  }
+  return out
+}
+
+export class CheckSticker extends Error{
+  j:number
+  i:number
+  constructor(pos:number,a:Color,b:Color){
+    super('有多种可能。请看第 '+(Math.floor(pos/27)+1)+' 张照片里黄框这格，更像'+a+'还是'+b+'？点实际颜色后会重新推算。')
+    this.j=Math.floor(pos/27)
+    this.i=pos%27
+  }
+}
+
 export function reviewPair(shots:Sample[][]){
   const raw=shots.map(shot=>shot.map(s=>s.color))
   const result=(cube:Cube,values:Color[][])=>({
     cube,changes:values.flatMap((shot,j)=>shot.flatMap((to,i)=>to===raw[j][i]?[]:[{j,i,from:raw[j][i],to}]))
   })
-  try{return result(reconstruct(raw),raw)}catch(error){
-    if(raw.length!==2||raw.some(s=>s.length!==27)||new Set(raw.flatMap(centers)).size!==6)throw error
-    for(const shot of raw)geometry(centers(shot))
-    const refs=shots.flatMap(shot=>[4,13,22].map(i=>shot[i]))
-    const candidates=shots.flatMap((shot,j)=>shot.flatMap(({rgb,color,locked},i)=>{
-      const [h,s,v]=hsv(rgb)
-      if(locked||i%9===4||v<45||s<.12)return []
-      const choices=refs.map(ref=>{
-        const [h0,s0]=hsv(ref.rgb)
-        const d=Math.abs(h-h0)
-        const score=ref.color==='白'?Math.max(0,s-s0)*92:
-          Math.min(d,360-d)+Math.abs(s-s0)*12
-        return {to:ref.color,score}
-      }).sort((a,b)=>a.score-b.score)
-      const own=choices.find(c=>c.to===color)!.score
-      const alt=choices.find(c=>c.to!==color)!
-      if(alt.score>26||alt.score>own+16)return []
-      return [{j,i,...alt,margin:alt.score-own}]
-    })).sort((a,b)=>a.margin-b.margin)
-    const calibrated=raw.map(shot=>shot.slice())
-    for(const c of candidates)if(c.margin< -3)calibrated[c.j][c.i]=c.to
-    try{return result(reconstruct(calibrated),calibrated)}catch{/* Check isolated ambiguous stickers below. */}
-    // A bounded search over one or two close colour alternatives only.
-    // Accept a unique legal reading, never force a colour count or a centre pose.
-    const options=candidates.slice(0,18)
-    const singles=options.map(c=>[c])
-    const pairs=options.flatMap((c,i)=>options.slice(i+1).map(other=>[c,other]))
-    for(const alternatives of [singles,pairs]){
-      let unique:ReturnType<typeof result>|undefined
-      for(const edits of alternatives){
-        const values=raw.map(shot=>shot.slice())
-        for(const c of edits)values[c.j][c.i]=c.to
-        const flat=values.flat()
-        if(palette.some(col=>flat.filter(v=>v===col).length!==9))continue
-        let cube:Cube
-        try{cube=reconstruct(values)}catch{continue}
-        if(unique)throw error
-        unique=result(cube,values)
-      }
-      if(unique)return unique
-    }
-    throw error
+  let original:Cube|undefined,reason:unknown
+  try{original=reconstruct(raw)}catch(error){reason=error}
+  if(original&&!shots.some(s=>s.some(v=>v.weak&&!v.locked)))return result(original,raw)
+  if(raw.length!==2||raw.some(s=>s.length!==27)||new Set(raw.flatMap(centers)).size!==6)throw reason
+  const positions=new Map<string,number>()
+  raw.forEach((shot,j)=>geometry(centers(shot)).forEach(({id,side},i)=>positions.set(id+side,27*j+i)))
+  function slots(size:number){
+    return solved.filter(q=>q.id.length===size).map(({id})=>{
+      const sides=order(id)
+      return {home:sides.map(f=>standard[f]),spots:sides.map(f=>positions.get(id+f)!)}
+    })
   }
+  const refs=shots.flatMap(shot=>[4,13,22].map(i=>shot[i]))
+  const samples=shots.flat()
+  if(samples.filter(s=>!s.locked&&Math.max(...s.rgb)<45).length>8)throw Error('太多格被遮挡或过暗，请补光后重拍。')
+  const costs=samples.map(s=>costsFor(s,refs))
+  const [best,second]=rankReadings(slots(2),slots(3),costs,raw.flat())
+  if(!best)throw reason
+  if(second&&second.score-best.score<6){
+    const pos=best.values.findIndex((c,i)=>c!==second.values[i])
+    throw new CheckSticker(pos,best.values[pos],second.values[pos])
+  }
+  const values=[best.values.slice(0,27),best.values.slice(27)]
+  return result(reconstruct(values),values)
 }

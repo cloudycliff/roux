@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {Camera,ImagePlus,ScanLine,X,RefreshCw,Check} from 'lucide-react'
 import {apply,colors,standard,solved,faces,type Color,type Cube,type Face} from '../cube'
-import {centers,flip,grid,guide,palette,reviewPair,sample,snapshot,tiles,type Point,type Sample} from './vision'
+import {centers,flip,grid,guide,palette,reviewPair,sample,snapshot,tiles,CheckSticker,type Point,type Sample} from './vision'
 import {fitGrid} from './align'
 import {CubeView} from '../CubeView'
 import {seq} from '../course'
@@ -57,6 +57,7 @@ export function Scanner({close,accept,local}:Props){
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
   const [picked,setPicked]=useState(-1)
+  const [check,setCheck]=useState<CheckSticker>()
   const [result,setResult]=useState<ReturnType<typeof reviewPair>>()
   const [adjust,setAdjust]=useState(false)
   const [invalidGrid,setInvalidGrid]=useState(false)
@@ -85,6 +86,7 @@ export function Scanner({close,accept,local}:Props){
     panel.current?.scrollTo(0,0)
   },[frozen,index,result])
   function analyse(c:HTMLCanvasElement,p:Point[],fresh=false){
+    setCheck(undefined)
     const values=sample(c.getContext('2d')!.getImageData(0,0,600,600).data,p)
     setShots(prev=>prev.map((s,i)=>i===index?values.map((v,k)=>!fresh&&s[k]?.locked?s[k]:v):s))
     setError('');setPicked(-1);setInvalidGrid(false)
@@ -152,13 +154,15 @@ export function Scanner({close,accept,local}:Props){
     return ()=>clearInterval(timer)
   },[auto,active,index])
   function reset(all=false){
+    setCheck(undefined)
     stop();setResult(undefined);setError('');setPicked(-1);setDemo(false);setAdjust(false);setInvalidGrid(false)
     if(all)setIndex(0)
     setFrames(frames.map((v,i)=>all||i===index?null:v))
     setShots(shots.map((v,i)=>all||i===index?[]:v))
     setPoints(points.map((v,i)=>all||i===index?guide:v))
   }
-  function next(){
+  function next(pair=shots,recheck=false){
+    setCheck(undefined)
     try{
       const curr=read(shot)
       if(local){
@@ -166,16 +170,20 @@ export function Scanner({close,accept,local}:Props){
         local(curr[1]==='白');return
       }
       snapshot(solved,centers(curr))
-      if(index===0){
+      if(index===0&&!recheck){
         setIndex(1);setPicked(-1);setError('');setAdjust(false)
         if(demo&&!frames[1]){
           const c=mock(true)
           setFrames([frozen,c]);setShots([shot,sample(c.getContext('2d')!.getImageData(0,0,600,600).data,guide)])
         }
-      }else setResult(reviewPair(shots))
+      }else setResult(reviewPair(pair))
     }catch(e){
+      if(e instanceof CheckSticker){
+        setIndex(e.j);setPicked(e.i);setCheck(e);setAdjust(false);setError('')
+        return
+      }
       const message=(e as Error).message
-      const all=shots.flat()
+      const all=pair.flat()
       const excess=palette.filter(c=>all.filter(v=>v.color===c).length>9)
       const missing=palette.filter(c=>all.filter(v=>v.color===c).length<9)
       const hint=all.length===54&&excess.length&&new Set(shots.flatMap(s=>centers(read(s)))).size===6?
@@ -220,7 +228,7 @@ export function Scanner({close,accept,local}:Props){
             onClick={()=>!adjust&&shot.length&&(!local||focus)&&setPicked(i)}/>
         })}
         {frozen&&!adjust&&shot.map((v,i)=>{
-          if(local&&i!==1&&i!==10)return null
+          if((local&&i!==1&&i!==10)||picked===i)return null
           const [x,y]=grid(pts,Math.floor(i/9),(i%3+.5)/3,(Math.floor(i%9/3)+.5)/3)
           return <circle key={i} className="vreading" cx={x} cy={y} r="10" fill={colors[v.color]} pointerEvents="none"
             stroke={picked===i?'#ffdf31':'#152d30'} strokeWidth={picked===i?6:2} strokeDasharray={v.weak?'4 3':undefined}/>
@@ -230,12 +238,12 @@ export function Scanner({close,accept,local}:Props){
       </svg>
     </div>
     <div className="vscanInfo">
-      <h2>{local?'露出上前棱的两贴':frozen?'核对三个中心色':index?'翻到对角，不转层':'把一个角对准镜头'}</h2>
+      <h2>{local?'露出上前棱的两贴':check&&picked===check.i&&index===check.j?'确认黄框里的颜色':frozen?'核对三个中心色':index?'翻到对角，不转层':'把一个角对准镜头'}</h2>
       <p>{local?'保持红底白左，画面上、左、右分别展示顶面、前面和右面。只核对描边的两格。':frozen?
         centers(read(shot)).map((f,i)=>['上','左','右'][i]+'面 '+standard[f]).join('　'):index?
         '整颗翻转。画面上、左、右建议依次是 '+target.map(f=>standard[f]).join('、')+' 中心。':
         '从任意角开始，露出上、左、右三个完整面。三面交点对准中心，手指避开贴纸。'}</p>
-      {index===1&&(!frozen||demo)&&<FlipDemo triple={centers(read(shots[0]))}/>}
+      {index===1&&(!frozen||demo)&&!check&&<FlipDemo triple={centers(read(shots[0]))}/>}
       {frozen?<><small>{demo?'模拟图 · ':''}{adjust?'拖动绿色圆点微调网格。手动改过的颜色会保留。':'小圆点是读到的颜色。对准贴纸就能继续，颜色不对可直接点照片。'}</small>
         <div className="vline">
           <button disabled={invalidGrid} onClick={()=>{setAdjust(!adjust);setPicked(-1)}}>{adjust?'完成微调':'网格没对齐'}</button>
@@ -251,11 +259,15 @@ export function Scanner({close,accept,local}:Props){
               return <button key={i} aria-label={label+(k+1)+v.color}
               className={i===picked?'picked':v.weak?'weak':''} onClick={()=>setPicked(i)} style={{background:colors[v.color]}}>{v.color}</button>})}
           </div></div>)}</div></details>}
+          {check&&picked===check.i&&index===check.j&&<p role="status" className="vtip">{check.message}</p>}
           {picked!==-1?<div className="vpalette">{palette.map(c=><button key={c} style={{background:colors[c]}} onClick={()=>{
-            setShots(shots.map((s,j)=>j===index?s.map((v,i)=>i===picked?{...v,color:c,weak:false,locked:true}:v):s))
+            const pair=shots.map((s,j)=>j===index?s.map((v,i)=>i===picked?{...v,color:c,weak:false,locked:true}:v):s)
+            setShots(pair)
             setPicked(-1);setError('')
+            if(check&&picked===check.i&&index===check.j)next(pair,true)
+            else setCheck(undefined)
           }}>{c}</button>)}</div>:weak&&!local?<small>虚线圈的颜色可能有误，确认中心色后可继续整方校验。</small>:null}
-          <button className="vmain" onClick={next}>{local?'确认两贴':index?'检查并重建魔方':'确认第一张，翻到对角'}</button>
+          <button className="vmain" onClick={()=>next()}>{local?'确认两贴':index?'检查并重建魔方':'确认第一张，翻到对角'}</button>
         </>}
         <div className="vline"><button onClick={()=>reset(demo||!index)}><RefreshCw/>{demo?'退出模拟':'重拍'}</button>
           {index===1&&!invalidGrid&&<button onClick={()=>{stop();setIndex(0);setPicked(-1);setAdjust(false);setError('')}}>修改第一张</button>}</div>
