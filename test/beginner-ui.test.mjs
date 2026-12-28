@@ -48,7 +48,7 @@ test('看四个目标、逐段完整跟练、实物摆题和选修返回不丢�
   const {$,click,go,tick}=await mountLesson(t,'#learn/map',{'roux.orientation':'白绿'})
   assert.match($('.stage-top').textContent,/白底 · 绿左/)
   const step=()=>+$('.first-player').dataset.step
-  for(const [i,end] of [8,15,34,46].entries()){
+  for(const [i,end] of [8,15,35,47].entries()){
     click(`.beat-list button:nth-child(${i+1})`)
     assert.equal(step(),end)
   }
@@ -104,7 +104,9 @@ test('陌生实物：按角贴方向找到对应卡；补课、查卡后都可�
     inputs[i].value=color
     inputs[i].dispatchEvent(new window.Event('change',{bubbles:true}))
   })
-  assert.equal($('.corner-lookup a').hash,'#cards/o-u')
+  assert.equal($('.corner-lookup a').hash,'#cards/o-s')
+  assert.match($('.corner-lookup').textContent,/左前上角的橙贴要朝前/)
+  assert.match($('.corner-lookup').textContent,/先转 U'/)
   click('.corner-lookup a')
   assert.equal($('.return-bar').hash,'#learn/orient')
   click('.return-bar')

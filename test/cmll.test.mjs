@@ -4,6 +4,7 @@ import { apply, complete, faceOf, find, schemes, solved, standard, turn } from '
 import { bothDone } from '../app/bridges.ts'
 import { routeOf, seq, startOf } from '../app/course.ts'
 import { cmll, signatureHelp, suggestCard } from '../app/cmll.ts'
+import { route } from '../app/prototype/flow.ts'
 
 const units=cmll(standard)
 const unit=id=>units.find(u=>u.id===id)
@@ -141,6 +142,38 @@ function allStates(){
   }
   return states
 }
+
+test('入门两公式覆盖 648 种顶角状态，每轮只摆顶层，最多三遍小鱼、两遍邻换',()=>{
+  const states=allStates()
+  assert.equal(states.size,648)
+  const maxima=[]
+  for(let c of states.values()){
+    for(const [stage,id,max] of [['orient','o-s',3],['permute','j',2]]){
+      const beats=route(stage,c)
+      let rounds=0
+      for(const b of beats){
+        if(!b.moves.length)continue
+        if(b.moves.length===1)assert.ok(adjustments.includes(b.moves[0]))
+        else{
+          rounds++
+          assert.deepEqual(b.moves,routeOf(unit(id)))
+          if(stage==='orient'){
+            const sig=signature(c)
+            assert.equal(sig[0],'LUF'[sig.split('U').length-1])
+          }
+        }
+        c=apply(c,b.moves)
+        assert.ok(bothDone(c))
+        if(stage==='permute')assert.equal(signature(c),'UUUU')
+      }
+      assert.ok(rounds<=max)
+      if(rounds===max)maxima.push(stage)
+      assert.equal(signature(c),'UUUU')
+    }
+    assert.ok(adjustments.some(turns=>aligned(apply(c,seq(turns)))))
+  }
+  assert.equal(new Set(maxima).size,2)
+})
 
 test('648 种合法角态：预转 → 七选一或跳过 → J / Y / 跳过 → 最终对齐',()=>{
   const states=allStates()

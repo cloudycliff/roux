@@ -1,5 +1,5 @@
 import {bothDone,leftDone} from '../bridges.ts'
-import {readCorners} from '../cmll.ts'
+import {readCorners,fishRule,pairRule} from '../cmll.ts'
 import {eoDone,epDone,lrDone} from '../lse.ts'
 import type {Cube} from '../cube.ts'
 import type {Unit} from './flow.ts'
@@ -7,7 +7,7 @@ import type {Unit} from './flow.ts'
 export const goals=[
   {name:'左桥',check:'左面下面两排白，前蓝、后绿，底沿三格红。',hint:'从白红底棱开始。遇到配反，先检查角的红色有没有朝左或朝右。',units:['left']},
   {name:'右桥',check:'两座桥都完整，右面下面两排黄。',hint:'先找黄红底棱。只借顶层、中层、右层，右层打开后记得关回去。',units:['rd','rf','rb']},
-  {name:'顶角',check:'四个角的橙色都朝上，四侧顶排两端各自同色，双桥完整。',hint:'先数橙色朝上的角。都朝上后，忽略顶棱，找侧面有没有同色角对。',units:['orient','permute']},
+  {name:'顶角',check:'四个角的橙色都朝上，四侧顶排两端各自同色，双桥完整。',hint:fishRule+'做一遍小鱼 S，再数。四角都朝上后看侧面。'+pairRule,units:['orient','permute']},
   {name:'六棱方向',check:'顶面四条棱、底面前后两条棱和顶中心，朝上或朝下的都是红或橙。',hint:'先核对顶中心。两坏找两坏，上下分远。四坏找两好，上下对齐。',units:['eo']},
   {name:'左右顶棱',check:'左面九格白，右面九格黄。正面两个顶角和前桥对齐。',hint:'找橙白和橙黄。都藏到底下时，想想提到对面以后，应该由哪两组角来接。',units:['lr']},
   {name:'最后四棱',check:'把魔方翻到背面和底面，确认六个面各自九格同色。',hint:'先还原中心，再看下前红蓝、下后红绿的位置。用顶排和前后列交换把它们送回去。',units:['ep']}

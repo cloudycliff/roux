@@ -1,6 +1,6 @@
 import { beat, type Beat } from './course.ts'
 import type { Move, Scheme } from './cube.ts'
-import { cmll } from './cmll.ts'
+import { cmll, fishRule, pairRule } from './cmll.ts'
 import { inverseMove } from './setup.ts'
 import { lessonNames, type LessonId } from './learning.ts'
 
@@ -118,15 +118,15 @@ function remaining(s:Scheme):Record<'rd'|'rf'|'rb'|'orient'|'permute'|'eo'|'lr'|
       more:['上一对还没归位，能先看下一对吗？','#advanced/blocks'],
     },
     orient:{
-      goal:`忽略中心和棱，只看四个顶角上的${U}贴。示例里左边两张朝左，右边两张朝上。`,
-      why:'用七张朝向卡中的一张，把四个角的顶色都翻上去。可以边看边转，不要求背。中途允许桥暂时打开，整套做完再检查。',
+      goal:`只看四个顶角的${U}贴。这里仅左前上角的${U}贴朝上，直接做小鱼 S。`,
+      why:fishRule+'只转顶层摆起手。每做完一遍小鱼再数，最多三遍，四个都朝上就停。',
       check:`四角都有${U}朝上，双桥都回来了。侧面还可以不同色。`,
-      targets:corners,angle:[-43,38],beats:cards.find(c=>c.id==='o-u')!.beats,
-      more:['两张朝上的情况怎样区分？','#cmll'],
+      targets:corners,angle:[-43,38],beats:cards.find(c=>c.id==='o-s')!.beats,
+      more:['想少做几轮？再学按形状选公式','#cmll'],
     },
     permute:{
       goal:'绕四侧各看最上排两端，跳过夹在中间的棱。示例只有左侧两角同色，直接用邻换卡 J。',
-      why:'顶色朝上，不代表每个角都在正确的位置。先让同侧的两角成对，再按桥的颜色把整层转齐。',
+      why:pairRule+'最后按桥的颜色把整层转齐。',
       check:`前后角贴分别是${F}和${B}，左右各自接上${L}桥和${R}桥。示例做完已对齐。`,
       targets:corners,angle:[-45,24],beats:cards.find(c=>c.id==='j')!.beats,
       more:['顶角做完以后，怎样提前看到下一步？','#advanced/corners'],

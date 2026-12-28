@@ -4,6 +4,7 @@ import {CubeView,type Camera} from '../CubeView'
 import {at,find,solved,standard,timeline,type Cube,type Face} from '../cube'
 import {usePlayer} from '../player'
 import {describeMove} from '../setup'
+import {fishRule,pairRule} from '../cmll'
 import {bridgesByStep,observation} from '../bridgeLookup'
 import {example} from './bridgePlan'
 import {CornerRead,EoRead,LrRead,EpRead} from './Observe'
@@ -51,8 +52,8 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
   }else if(!b&&(unit==='orient'||unit==='permute')){
     reader=<CornerRead unit={unit} proceed={proceed}/>
     title=unit==='orient'?'只看四个顶角，找橙色':'方向好了，再看位置'
-    why=unit==='orient'?'顶角分两步。先把每个角的橙色转到上面，再让每个侧面的两个角配成同色。':'每侧顶排的两头同色，就算一对。只有一对做邻换，零对做对角换。'
-    body='保持红底、白左、蓝前。这里只用局部示例，忽略其他颜色和中间的棱。'
+    why=unit==='orient'?'定向只用小鱼 S。'+fishRule:'顶排两端同色就算一对。'+pairRule
+    body=unit==='orient'?'顶色是橙色。只转顶层，把左前上角摆好。做完一轮再数，四角都朝上就停。':'零对时，第一遍是为了造出一对。第二遍再让四侧都成对。'
   }else if(!b&&(unit==='rd'||unit==='rf'||unit==='rb')){
     const ids=bridgesByStep[unit],corner=picks.length===1&&ids.length===2
     const ready=picks.length===ids.length

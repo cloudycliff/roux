@@ -1,11 +1,9 @@
-import {cmll,readCorners,suggestCard} from '../cmll.ts'
+import {cmll,readCorners,suggestCard,fishStart,fishRule,pairRule} from '../cmll.ts'
 import {four,epHelp,cornerColors,lrHelp,eoHelp,places,type Place} from '../edgeHelp.ts'
 import {backSwap,frontSwap,eoState} from '../lse.ts'
-import {corners,six,fromEnd} from '../beginner.ts'
-import {routeOf} from '../course.ts'
+import {corners,six,fromEnd,left} from '../beginner.ts'
+import {routeOf,seq} from '../course.ts'
 import {apply,standard,solved,directions,type Face,complete,faceOf,find,type Cube,type Move} from '../cube.ts'
-import {left} from '../beginner.ts'
-import {seq} from '../course.ts'
 import {plan,slot,locationMoves,type Beat} from './bridgePlan.ts'
 
 export const units={
@@ -44,24 +42,45 @@ export function cornerExample(stage:'orient'|'permute',key:string){
   return apply(solved,fromEnd([...seq(match.adjust),...routeOf(card(match.id))]))
 }
 function cornerRoute(unit:'orient'|'permute',c:Cube){
-  const {signature,pairs}=readCorners(c),orient=unit==='orient'
-  const count=signature.split('U').length-1
+  const orient=unit==='orient'
   const beats:Beat[]=[]
   function add(title:string,why:string,body:string,moves:Move[],aim:string,phase=1){
     const b=group(c,corners,title,why,body,moves,aim,phase)
     beats.push(b);c=b.end
     return b
   }
-  if(!orient&&count!==4)throw Error('先让四角橙色朝上')
-  const match=orient?suggestCard(signature):pairs.length===4?null:pairs.length===1?
-    {id:'j',adjust:pairTurns[pairs[0]]!}:{id:'y',adjust:''}
-  if(match){
-    const u=card(match.id),name=u.title.split(' · ')[0]
-    const read=orient?'数四个角，有 '+count+' 个橙色朝上。'+(count===2?(signature.includes('UU')||signature.startsWith('U')&&signature.endsWith('U')?'这两个角挨着。':'这两个角在对角。'):'再看侧面的橙色。'):
-      pairs.length?'只有'+directions[pairs[0]]+'面顶排两端同色，先把这对放左边。':'四侧都找不到同色角对，用 Y 交换对角。'
-    if(match.adjust)add('转顶层，摆成 '+name+' 的起手图',read,u.intro,seq(match.adjust),'只转顶层，核对角的位置')
-    const formula=add(name+' · '+(orient?'让橙色朝上':'让同色角成对'),match.adjust?u.intro:read+u.intro,
-      '按下方分段提示做完整组。中间可能暂时拆开桥，收尾再检查两侧。',routeOf(u),orient?'四角橙色都朝上':'四个侧面都出现同色角对')
+  const u=card(orient?'o-s':'j')
+  const name=orient?'小鱼 S':'邻换 J'
+  const chunks=u.beats.map(b=>b.moves.join(' ')).join('  ·  ')
+  for(let round=1;;round++){
+    const {signature,pairs}=readCorners(c)
+    if(!orient&&signature!=='UUUU')throw Error('先让四角橙色朝上')
+    if(orient?signature==='UUUU':pairs.length===4)break
+    if(round>(orient?3:2))throw Error('请重新核对顶角')
+    let adjust:string,read:string,ready:string,go:string
+    if(orient){
+      const start=fishStart(signature)!
+      adjust=start.adjust
+      read='有 '+start.count+' 个角的橙色朝上。'+fishRule
+      ready='让左前上角的橙色朝'+directions[start.target]+(start.target==='F'?'，也就是朝自己。':'。')
+      go='左前上角的橙色已经朝'+directions[start.target]+'。做完整组，再数一次。'
+    }else{
+      adjust=pairs.length?pairTurns[pairs[0]]!:''
+      read=pairs.length?'只有'+directions[pairs[0]]+'面顶排两端同色，忽略夹在中间的棱。':'四侧都找不到同色对。先做一次 J，造出一对。'
+      ready=pairs.length?'把这对摆到左面，什么颜色都行。':'保持拿法，不用预转顶层。'
+      go=adjust?pairRule:pairs.length?'这对已经在左面，直接做 J。':ready
+    }
+    if(adjust)add('只转顶层，准备做'+name,read,ready,seq(adjust),ready)
+    const formula=add(name+' · 第 '+round+' 轮',(adjust?'':read)+go,chunks,routeOf(u),'')
+    const after=readCorners(formula.end)
+    if(orient){
+      const wasOne=signature.split('U').length===2
+      formula.aim=after.signature==='UUUU'?'四个橙角都朝上':
+        wasOne?'仍有一个橙角朝上，但侧贴方向变了':'现在应有一个橙角朝上'
+    }else{
+      formula.aim=after.pairs.length===4?'四侧顶排两端各自同色':
+        directions[after.pairs[0]]+'面出现一对，下一轮把它放左边'
+    }
     formula.cues=u.beats.flatMap(q=>q.moves.map(()=>q.title))
   }
   add(orient?'四个角的橙色都朝上了吗？':'四个侧面都有同色角对吗？',

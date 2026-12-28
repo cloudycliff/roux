@@ -12,6 +12,7 @@ const signatures={
 type Orientation=keyof typeof signatures
 const cardBySignature=new Map(Object.entries(signatures).map(([id,text])=>[text,id]))
 const afterU:Record<string,string>={F:'L',L:'B',B:'R',R:'F'}
+const rotateSignature=(text:string)=>(text.slice(1)+text[0]).replace(/[FRBL]/g,f=>afterU[f])
 export const signatureHelp='固定前面朝自己，按左前上 → 右前上 → 右后上 → 左后上，依次读四角顶色贴纸的朝向：上 U、前 F、右 R、后 B、左 L。只读角，不读棱或中心。'
 
 // Empty adjust means ready to start. UUUU needs the side-pair check, not an orientation card.
@@ -22,9 +23,25 @@ export function suggestCard(signature:string):{id:string;adjust:string}|null {
     const id=cardBySignature.get(text)
     if(id)return {id,adjust}
     // U takes the front-right corner to front-left and its front sticker to the left.
-    text=(text.slice(1)+text[0]).replace(/[FRBL]/g,f=>afterU[f])
+    text=rotateSignature(text)
   }
   return null
+}
+
+// Reuse the same S in every round. The reference is the upper front-left
+// position, not a particular physical corner. U does not change the count.
+export const fishRule='数顶色朝上的角，再看左前上角的顶色贴。零左、一上、二前。'
+export const pairRule='四对就停，一对放左，零对直接做。每次只做一遍邻换 J，再数同色对。'
+export function fishStart(signature:string){
+  if(!suggestCard(signature))return null
+  const count=signature.split('U').length-1
+  const target=(['L','U','F'] as const)[count]
+  let text=signature
+  for(const adjust of ['','U','U2',"U'"]){
+    if(text[0]===target)return {count,target,adjust}
+    text=rotateSignature(text)
+  }
+  throw Error('找不到小鱼的起手位置')
 }
 
 // Only read the top slots once the two blocks (including all four bottom corners) are back.
