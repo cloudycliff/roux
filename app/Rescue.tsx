@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import { beginnerCourse, solveSteps, type SolveStep } from './beginner.ts'
-import { cmll, fishStart, fishRule, pairRule } from './cmll'
+import { fishStart, readCorners } from './cmll'
 import { Header } from './controls'
-import { routeOf, seq } from './course'
-import { directions, type Face, type Scheme } from './cube'
+import { CornerMatch } from './CornerMatch'
+import { route } from './prototype/flow'
+import { directions, type Cube, type Scheme } from './cube'
 import { lessonNames, lessonUrl, type LessonId } from './learning'
 import type { Settings } from './Library'
 import { read, record, write, levels, type Level } from './progress'
@@ -12,51 +13,32 @@ import { describeMove } from './setup'
 import { EdgeHelp } from './EdgeHelp.tsx'
 import { BridgeLookupView } from './BridgeLookupView'
 
-const cornerSlots=[
-  ['左前上','ULF'],['右前上','URF'],['右后上','URB'],['左后上','ULB'],
-]
-
-function CornerHelp({scheme,orient}:{scheme:Scheme;orient:boolean}){
-  const [values,setValues]=useState(['','','',''])
-  const [pairs,setPairs]=useState('')
-  const signature=values.join('')
-  const match=fishStart(signature)
-  const id=orient?(match?'o-s':undefined):pairs==='1'||pairs==='0'?'j':undefined
-  const card=cmll(scheme).find(c=>c.id===id&&c.topic==='cards')
+function CornerHelp({scheme,unit}:{scheme:Scheme;unit:'orient'|'permute'}){
+  const [cube,setCube]=useState<Cube>()
+  if(!cube)return <div className="corner-lookup"><CornerMatch scheme={scheme} unit={unit} onPick={setCube}/></div>
+  const orient=unit==='orient'
+  const {signature,pairs}=readCorners(cube)
+  const start=orient?fishStart(signature):null
+  const [first,second]=route(unit,cube)
+  const prep=first.moves.length===1
+  const formula=prep?second:first
   return <div className="corner-lookup">
-    {orient?<><p>确认双桥完整。保持原来的前面朝自己，找每个角的{scheme.U}色贴纸。它朝哪里？</p>
-      {cornerSlots.map(([name,options],i)=><label key={name}>{name}
-        <select value={values[i]} onChange={e=>setValues(values.map((v,j)=>j===i?e.target.value:v))}>
-          <option value="">请选择</option>
-          {Array.from(options,f=><option key={f} value={f}>朝{directions[f as Face]}</option>)}
-        </select>
-      </label>)}
-      {signature==='UUUU'?<p>四角都朝上，跳过本步。</p>:signature.length===4&&!match?
-        <p>方向不成立。检查后面两个角的顺序，确认没有读到棱贴。</p>:null}
-      {match&&<><p>{fishRule}现在有 {match.count} 个朝上，左前上角的{scheme.U}贴要朝{directions[match.target]}。</p>
-        <p>{match.adjust?<b>先转 {match.adjust}，{describeMove(seq(match.adjust)[0])}。</b>:'起手已摆好。'}做一遍小鱼 S，再数一次。四角都朝上就停。</p></>}
-    </>:<>
-      <p>先确认四角都是{scheme.U}朝上。绕四面，跳过中间那格，数顶排两端同色的面。</p>
-      <label>同色的面有几个？
-        <select value={pairs} onChange={e=>setPairs(e.target.value)}>
-          <option value="">请选择</option>
-          {[0,1,2,3,4].map(n=><option key={n}>{n}</option>)}
-        </select>
-      </label>
-      {pairs==='0'&&<p>先做一次 J 造出一对，再把这对转到左面，重复一次 J。</p>}
-      {pairs==='1'&&<p>{pairRule}</p>}
-      {pairs==='4'&&<p>四对都有，跳过换位。</p>}
-      {(pairs==='2'||pairs==='3')&&<p>这种情况不成立，请检查四个顶角是否都朝上，再忽略棱重新数。</p>}
+    <button className="corner-repick" onClick={()=>setCube(undefined)}>← 重新选图</button>
+    {!formula.moves.length?<p>{orient?'四个角的'+scheme.U+'色都朝上了，可以看侧面了。':'四面都成对了。只转顶层，让两边的角和下面的桥对齐。'}</p>:<>
+      {prep&&<b>先转 {first.moves[0]}，{describeMove(first.moves[0])}。</b>}
+      <p>{start?(start.count?'有 '+start.count+' 个角的'+scheme.U+'色朝上。':'四张'+scheme.U+'色贴纸都在侧面。')+'看左前上角的'+scheme.U+'色贴纸，它应该朝'+directions[start.target]+'。现在做一遍小鱼 S。':
+        pairs.length?'看左面，最上排两头应该是同一种颜色。做一遍 J，把右边两个角换过来。':'保持现在的拿法，先做一遍 J。做完只要能找到一对，就做对了。'}</p>
+      <code>{formula.moves.join(' ')}</code>
+      <p>{orient?'再数一遍，四个角的'+scheme.U+'色都朝上就可以停了。还有没翻好的角，就重新选图。':
+        pairs.length?'再看一圈，四面应该都有一对了。最后把顶层转到和桥对齐。':'把新出现的一对转到左手边，再做一遍 J，四面就都有一对了。'}</p>
+      <a href={orient?'#cards/o-s':'#cards/j'}>慢放{orient?'小鱼 S':'邻换 J'} 的手法 →</a>
     </>}
-    {card&&<><p>{orient?'小鱼 S':'邻换 J'}</p><code>{routeOf(card).join(' ')}</code>
-      <a href={'#cards/'+card.id}>慢放手法，示例起始颜色可能不同 →</a></>}
-    {!orient&&(card||pairs==='4')&&<p>最后只转顶层，让左侧两角接上{scheme.L}桥，同时核对右侧。中间的棱可以不对。</p>}
   </div>
 }
 
 function Help({scheme,id}:{scheme:Scheme;id:SolveStep}){
   if(id==='eo'||id==='lr'||id==='ep')return <EdgeHelp scheme={scheme} stage={id}/>
-  if(id==='orient'||id==='permute')return <CornerHelp scheme={scheme} orient={id==='orient'}/>
+  if(id==='orient'||id==='permute')return <CornerHelp scheme={scheme} unit={id} key={id}/>
   const side=id.startsWith('r')?scheme.R:scheme.L
   const depth=id.endsWith('b')?scheme.B:scheme.F
   return <>

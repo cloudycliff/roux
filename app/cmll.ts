@@ -35,8 +35,8 @@ export function suggestCard(signature:string):{id:string;adjust:string}|null {
 
 // Reuse the same S in every round. The reference is the upper front-left
 // position, not a particular physical corner. U does not change the count.
-export const fishRule='数顶色朝上的角，再看左前上角的顶色贴。零左、一上、二前。'
-export const pairRule='四对就停，一对放左，零对直接做。每次只做一遍邻换 J，再数同色对。'
+export const fishRule='每次做小鱼之前，先数有几个角的顶色朝上。一个都没有，就转动顶层，让左前角的顶色朝左。只有一个，就把朝上的那个角转到左前方。有两个，就让左前角的顶色朝着你。'
+export const pairRule='只找到一对，就把它转到左面，做一遍 J。一对也找不到，就先做一遍 J 变出一对，再按刚才的方法做。四面都成对就可以停了。'
 export function fishStart(signature:string){
   if(!suggestCard(signature))return null
   const count=signature.split('U').length-1
@@ -70,11 +70,11 @@ const pass=(message:string):Result=>({ok:true,message})
 
 export function cmll(s:Scheme):Unit[] {
   const {U,L,F,R,B}=s
-  const orientCheck=`四角的${U}贴都朝上，左右桥下两排恢复。先不管六棱，再绕四侧看角贴。`
-  const pairCheck=`四角${U}朝上，四侧各有一对同色角贴，双桥完整。若角的侧色与桥错开，另转顶层对齐。`
+  const orientCheck=`看看顶面，四个角都是${U}色吗？再看左右两座桥，下面两排都应该拼好了。`
+  const pairCheck=`确认四个角的${U}色都朝上，两座桥也都拼好了。绕着看一圈，每个侧面顶排两头都应该同色。如果和下面的桥错开了，只转顶层就能对齐。`
   const check=`四角${U}朝上，每侧两张角贴接上同色桥面：前${F}、后${B}、左${L}、右${R}。左右下两排完整。六棱和中层中心可未解。`
   const observe=(c:Cube)=>{
-    if(!bothDone(c))return '双桥暂未恢复，等这一组公式做完再读角。'
+    if(!bothDone(c))return '两座桥还没拼回来。先做完这一组，再看四个角。'
     const {signature,pairs}=readCorners(c)
     if(signature!=='UUUU')return `${signature} · ${signature.split('U').length-1} 枚${U}朝上`
     const where=pairs.length===1?`（${directions[pairs[0]]}侧）`:''
@@ -83,14 +83,14 @@ export function cmll(s:Scheme):Unit[] {
   function assess(c:Cube,goal:'orient'|'pair'|'finish'):Result {
     if(!bothDone(c))return fail('双桥还没回来。检查左右两边下两排，尤其是后角和底棱。')
     const {signature,pairs}=readCorners(c)
-    if(signature!=='UUUU')return fail(`仍有角的${U}贴朝侧面。按固定顺序重读：${signature}。`)
-    if(goal==='orient')return pass(`定向完成，双桥已恢复。现在有 ${pairs.length} 侧同色对，另判排列。`)
+    if(signature!=='UUUU')return fail(`还有${U}色贴纸在侧面。先数一数，有几个角的${U}色朝上？再对照图解找下一步。`)
+    if(goal==='orient')return pass(`四个角都翻好了，两座桥也都在。再看每面顶排的两头，${pairs.length===4?'四面都成对了，只要检查有没有和桥对齐。':pairs.length?'只有'+directions[pairs[0]]+'面成对，接下来把这对放在左边。':'一对也没有，可以先做一遍 J 变出一对。'}`)
     if(pairs.length!==4)return fail(pairs.length
-      ?`定向完成，只有${directions[pairs[0]]}侧有一对。还要邻换。`
-      :'定向完成，但四侧都没有同色角贴对。还要对角换。')
-    if(goal==='pair')return pass('四侧都成对，双桥已恢复。再看侧色有没有接上桥。')
-    if(!corners.every(id=>complete(c,id)))return fail('四侧已成对，别再换角。只转顶层，让侧色对齐双桥。')
-    return pass('四角已定向、排对并接上双桥。下一步看六棱。')
+      ?`只有${directions[pairs[0]]}面有一对。${pairs[0]==='L'?'它已经在左边了，直接做邻换 J。':'把它转到左边，再做邻换 J。'}`
+      :'四面都没有一对。可以用 Y 做对角换，也可以先做一遍 J，等出现一对再把它转到左边，做第二遍 J。')
+    if(goal==='pair')return pass('四面都成对了。看看每一对的颜色，和下面的桥对齐了吗？')
+    if(!corners.every(id=>complete(c,id)))return fail('四面都成对了。现在只要转动顶层，让两边的角和下面的桥对齐。')
+    return pass('四个角都回到自己的位置了。接下来看看剩下的六条棱。')
   }
 
   const common={camera:[-32,35] as [number,number],targets:corners,observe}
@@ -103,8 +103,8 @@ export function cmll(s:Scheme):Unit[] {
     const unit:Unit={
       ...common,topic:'cards',id,title,intro,beats,setup:[],
       check:orient?orientCheck:pairCheck,
-      hints:[hint,orient?`起手前复读 ${signatures[id]}，结束应为 UUUU。`:'只比较每侧最外两角，夹在中间的棱可以不同色。',
-        '按组慢放。中途允许打开桥，最后务必检查两侧下两排。'],
+      hints:[hint,orient?`开始前对照图里的四张${U}色贴纸。做完后，它们应该都在顶面。`:'只比较每侧最外两角，夹在中间的棱可以不同色。',
+        '跟着慢放一组一组做。中途桥散开了没关系，做完再看两边的下两排。'],
       related:orient?[lessonLink,link('j','一侧成对'),link('y','没有同色对')]:[lessonLink,lookup],
       assess:c=>assess(c,orient?'orient':'pair'),
     }
@@ -137,20 +137,20 @@ export function cmll(s:Scheme):Unit[] {
     beat('宽提，窄收',"r U R' U'",'小写 r 同时转右边两层，大写 R 只转外层。中层暂时错开，左后半桥不动。'),
     beat('宽退，还前右',"r' F R",'用两层退回中层，再还前面和右面。检查两边下两排。'),
   ],'两张对角朝上仍有两种摆法。右前那张要朝前；小写 r 不能换成 R。')
-  const sun=card('o-s','S',`仅一张${U}朝上，放在左前。右前的${U}要朝自己，右后朝右，左后朝后。`,[
-    beat('短转连续两次',"R U R' U",'左桥不动。两次顶层都顺转，右前下角暂到左后上。'),
-    beat('半转送回',"R U2 R'",'最后才用半圈。收右面后底角回桥，四角顶色都朝上。'),
+  const sun=card('o-s','S',`把唯一朝上的${U}色角放在左前方。再看右前角，它的${U}色正朝着你。保持这个方向做小鱼，另外三个角就会一起翻好。`,[
+    beat('顶层拨两次',"R U R' U",'抬起右面，把顶层往左拨一下。放回右面，顶层再往左拨一下。右桥暂时少了一块，下一段会接回来。'),
+    beat('半转送回',"R U2 R'",'再抬起右面。这次把顶层转半圈，然后放下右面。看看右桥，是不是又拼好了？'),
   ],'把唯一朝上的角放到左前。如果右前的顶色贴朝右，就要查 AS。')
   const anti=card('o-as','AS',`仅一张${U}朝上，放在右后。左前的${U}朝自己，右前朝右，左后朝左。`,[
     beat('先用半转',"R U2 R' U'",'先转半圈再逆转四分之一圈。左桥不动，右前下角暂到左前上。'),
     beat('短转收回',"R U' R'",'顶层再逆转，右前下角回桥。对照 S：半转在前，不在末尾。'),
   ],'唯一朝上角放到右后仍不够，确认左前贴朝前。S 与 AS 不能只靠转顶层互换。')
-  const j=card('j','J 邻换 · UUUU / 一对在左',`四角${U}朝上。跳过中间棱看四侧，仅一侧两角同色。先把这一对转到左侧，颜色不必是${L}。`,[
-    beat('借右前区',"R U R' F'",'先从右面提角，再反开前面。左后半桥保持不动，原来的同色对可以暂时拆开。'),
-    beat('让角换位',"R U R' U'",'右面和顶层各一去一回。右前上现在是底角，还不能只看顶色判定。'),
-    beat('收回两桥',"R' F R2 U' R'",'还前面，右面半转后让顶层让位。最后收右面，四侧都应成对。'),
+  const j=card('j','J 邻换 · UUUU / 一对在左',`把成对的那一面放在左手边，什么颜色都可以。做完这遍 J，右边两个角会交换位置。再绕着看一圈，每面都应该有一对。`,[
+    beat('先动右面',"R U R' F'",'抬起右面，把顶层往左拨一下，再放回右面。接着把前面逆时针转一下。刚才那一对暂时分开了，继续做就好。'),
+    beat('让角换位',"R U R' U'",'右面抬起，顶层往左拨。右面放下，顶层再往右拨。右前方现在露出来的是底角，先别急着检查顶色。'),
+    beat('收回两桥',"R' F R2 U' R'",'把前面转回来以后，右面要转半圈。做完最后两手，再看四个侧面，顶排两头是不是都成对了？'),
   ],'只有一对时认的是位置，不是颜色；先放左，做完再按需转顶层。')
-  const y=card('y','Y 对角换 · UUUU / 零对',`四角${U}朝上，绕一圈确认四侧都没有同色角贴对。任一面朝前即可，不必预转。`,[
+  const y=card('y','Y 对角换 · UUUU / 零对',`四个角的${U}色都在上面，但绕了一圈也找不到一对。保持现在的拿法就能做 Y，把斜对角的两个角交换。`,[
     beat('先换出 T 形',"F R U' R' U' R U R' F'",'前面一开一合，双桥已经回来，但顶色变成 FUUB。这里还差一张 T 卡。'),
     ...tEnd,
   ],'前、右都没有同色对还不够，左、后也要检查。若找到一对，用 J。')

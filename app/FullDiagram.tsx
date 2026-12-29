@@ -33,7 +33,7 @@ export const Diagram=memo(function Diagram({cube,scheme,mark,letters=false,topOn
       const x=80+t.x*(v?70:38),y=80+t.z*(h?70:38)
       const w=v?15:34,b=h?15:34
       const color=scheme[t.role],selected=mark?.includes(t.key)||topOnly&&t.role==='U'
-      return <g key={t.key} opacity={mark&&!selected ? .28 : 1}>
+      return <g key={t.key} opacity={mark&&!selected ? 'var(--diagram-dim, .28)' : 1}>
         <rect x={x-w/2} y={y-b/2} width={w} height={b} rx={h||v?3:5}
           fill={topOnly&&!selected?'#d7e2e1':colors[color]} stroke={selected?'#122c33':h||v?'#52666b':'none'} strokeWidth={selected?3:1.5}/>
         {letters&&(!topOnly||selected)&&<text x={x} y={y} textAnchor="middle" dy=".34em" fontSize={h||v?10:14} fontWeight="700"

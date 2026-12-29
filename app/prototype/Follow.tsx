@@ -7,10 +7,10 @@ import {CubeView,home,type Camera} from '../CubeView'
 import {at,find,solved,standard,timeline,type Cube,type Face} from '../cube'
 import {usePlayer} from '../player'
 import {describeMove} from '../setup'
-import {fishRule,pairRule} from '../cmll'
+import {CornerMatch} from '../CornerMatch'
 import {bridgesByStep,observation} from '../bridgeLookup'
 import {example} from './bridgePlan'
-import {CornerRead,EoRead,LrRead,EpRead} from './Observe'
+import {EoRead,LrRead,EpRead} from './Observe'
 import {route,stages,units,type Flow,type Unit} from './flow'
 
 const plain={focus:false,labels:false,xray:false,trail:false}
@@ -51,11 +51,6 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
     title='六棱方向，先数坏棱'
     why='看顶面四条棱和底面前后两条棱。朝上或朝下的格子是红或橙，就是好棱。其余是坏棱。'
     body='不看棱的侧面。翻看底面时记住原来的前后方向。下前紧挨蓝色那一端。'
-  }else if(!b&&(unit==='orient'||unit==='permute')){
-    reader=<CornerRead unit={unit} proceed={proceed}/>
-    title=unit==='orient'?'只看四个顶角，找橙色':'方向好了，再看位置'
-    why=unit==='orient'?'定向只用小鱼 S。'+fishRule:'顶排两端同色就算一对。'+pairRule
-    body=unit==='orient'?'顶色是橙色。只转顶层，把左前上角摆好。做完一轮再数，四角都朝上就停。':'零对时，第一遍是为了造出一对。第二遍再让四侧都成对。'
   }else if(!b&&(unit==='rd'||unit==='rf'||unit==='rb')){
     const ids=bridgesByStep[unit],corner=picks.length===1&&ids.length===2
     const ready=picks.length===ids.length
@@ -96,11 +91,12 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
         <div className="fchoices">{stages.slice(0,stages.indexOf(unit)+1).map(u=><button key={u} onClick={()=>go({unit:u},false)}>{units[u]}</button>)}</div></div>}
     </>
   }
+  const choosing=!b&&(unit==='orient'||unit==='permute')
   return <main className="vlesson follow">
     <div className="vline vprogress"><button onClick={back}><ArrowLeft/>上一步</button><strong>{units[unit]} {beats&&' · '+(cursor+1)+' / '+beats.length}</strong><button onClick={reset}>重新开始</button></div>
     {(unit==='orient'||unit==='permute')&&<CornerGuide scheme={standard} section={'live-'+unit}
-      initial={b?shapeOf(b.cube):unit==='permute'?'J':'U'} collapsed={!!cursor||!!beats&&!full}/>}
-    <div className="vwork">
+      initial={b?shapeOf(b.cube):unit==='permute'?'J':'U'} collapsed={choosing||!!cursor||!!beats&&!full}/>}
+    {choosing?<CornerMatch unit={unit} scheme={standard} onPick={proceed}/>:<div className="vwork">
       <section className="vvisual">{reader??<>
         <div className="vline"><span>{unit==='orient'||unit==='permute'?'顶角 · 只看橙色与同色对':full?'实物推算':'局部示意'} · 红底白左</span><ResetView reset={()=>setCamera(home)}/></div>
         <div className={'vmodel'+(pick&&!picks.length?' selecting':'')}>
@@ -117,7 +113,7 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
       </>}</section>
       <section className="vquestion"><small>{full?'同一颗魔方 · 跟练':'看图跟练'}　/　{units[unit]}</small><h1>{title}</h1><p className="vwhy">{why}</p><p>{body}</p></section>
       <section className="voptions">{controls}{msg&&<p role="alert" className="verror">{msg}</p>}</section>
-    </div>
+    </div>}
   </main>
 }
 

@@ -1,4 +1,4 @@
-import {cmll,readCorners,suggestCard,fishStart,fishRule,pairRule,orientationName} from '../cmll.ts'
+import {cmll,readCorners,suggestCard,fishStart,orientationName} from '../cmll.ts'
 import {four,epHelp,cornerColors,lrHelp,eoHelp,places,type Place} from '../edgeHelp.ts'
 import {backSwap,frontSwap,eoState} from '../lse.ts'
 import {corners,six,fromEnd,left} from '../beginner.ts'
@@ -61,36 +61,33 @@ function cornerRoute(unit:'orient'|'permute',c:Cube){
     if(orient){
       const start=fishStart(signature)!
       adjust=start.adjust
-      read='有 '+start.count+' 个角的橙色朝上。'+fishRule
-      ready='让左前上角的橙色朝'+directions[start.target]+(start.target==='F'?'，也就是朝自己。':'。')
-      go='左前上角的橙色已经朝'+directions[start.target]+'。做完整组，再数一次。'
+      const facing=start.target==='F'?'朝着自己':'朝'+directions[start.target]
+      read=(start.count?'有 '+start.count+' 个角的橙色朝上。':'四个角的橙色都在侧面。')+'这是 '+orientationName(signature)+' 类，可以用小鱼 S 来翻角。'
+      ready='看左前上角，要让它的橙色'+facing+'。'
+      go='左前上角的橙色已经'+facing+'了。做一遍小鱼，再数一次朝上的角。'
     }else{
       adjust=pairs.length?pairTurns[pairs[0]]!:''
-      read=pairs.length?'只有'+directions[pairs[0]]+'面顶排两端同色，忽略夹在中间的棱。':'四侧都找不到同色对。先做一次 J，造出一对。'
-      ready=pairs.length?'把这对摆到左面，什么颜色都行。':'保持拿法，不用预转顶层。'
-      go=adjust?pairRule:pairs.length?'这对已经在左面，直接做 J。':ready
+      read=adjust?'你找到的这一对在'+directions[pairs[0]]+'面。J 会交换右边的两个角，所以先把这一对转到左手边。':''
+      ready='看左面，顶排两头应该是同一种颜色。'
+      go=pairs.length?'同色的两个角已经在左手边了。做一遍 J，把右边两个角换过来。':
+        '四面都找不到一对？保持现在的拿法，先做一遍 J。做完只要能找到一对，这一步就成功了。'
     }
-    if(round===1){
-      const shape=orient?orientationName(signature)+' 类，这里复用小鱼 S':
-        pairs.length?'一对，用 J 邻换':'零对，这里用两次 J 代替 Y'
-      read=shape+'。'+read
-    }
-    if(adjust)add('只转顶层，准备做'+name,read,ready,seq(adjust),ready)
-    const formula=add(name+' · 第 '+round+' 轮',(adjust?'':read)+go,chunks,routeOf(u),'')
+    if(adjust)add(orient?'只转顶层，摆好左前角':'只转顶层，把这一对放左边',read,ready,seq(adjust),ready)
+    const formula=add(name+(round>1?' · 第 '+round+' 遍':''),(adjust?'':read)+go,chunks,routeOf(u),'')
     const after=readCorners(formula.end)
     if(orient){
       const wasOne=signature.split('U').length===2
       formula.aim=after.signature==='UUUU'?'四个橙角都朝上':
-        wasOne?'仍有一个橙角朝上，但侧贴方向变了':'现在应有一个橙角朝上'
+        wasOne?'还有一个角朝上。看看另外三张橙色贴纸，它们换方向了':'现在应该有一个角的橙色朝上'
     }else{
-      formula.aim=after.pairs.length===4?'四侧顶排两端各自同色':
-        directions[after.pairs[0]]+'面出现一对，下一轮把它放左边'
+      formula.aim=after.pairs.length===4?'四个侧面，顶排两头都各自成对了':
+        directions[after.pairs[0]]+'面出现了一对，接下来把它转到左面'
     }
     formula.cues=u.beats.flatMap(q=>q.moves.map(()=>q.title))
   }
-  add(orient?'四个角的橙色都朝上了吗？':'四个侧面都有同色角对吗？',
-    orient?'顶色是橙色。只看四个角，忽略中心和十字。':'看每一侧顶排最左和最右两格，中间的棱可以不同色。',
-    orient?'绕一圈确认双桥都已恢复。下一步只调整四角之间的相对位置。':'四侧各有一对、两座桥完好就可以继续。顶层整排错开没关系，稍后一起对齐。',[],'双桥完整，四角已核对',4)
+  add(orient?'四个角的橙色都朝上了吗？':'四个侧面都能找到一对吗？',
+    orient?'只看四个角。中间的十字还没拼好也没关系。':'看每一侧顶排最左和最右两格，中间的棱可以不同色。',
+    orient?'看看左右两座桥，有没有都拼回来？接下来要看侧面，检查四个角有没有站对位置。':'四面都有一对，两座桥也都在，就可以继续了。顶层和下面的颜色还没对齐？我们稍后一起调。',[],'双桥完整，四角已核对',4)
   return beats
 }
 export function eoExample(bad:Place[],axis:boolean){

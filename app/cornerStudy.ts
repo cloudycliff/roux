@@ -4,24 +4,39 @@ import {cmll,readCorners,orientationName} from './cmll.ts'
 import {route} from './prototype/flow.ts'
 
 export const shapes={
-  H:{tag:'两组双灯',look:'前后各有两张顶色贴在同一面，像两对车灯。两组灯相对，横着看到时转顶层把它们摆到前后。'},
-  Pi:{tag:'一组双灯',look:'Pi 读作“派”，也写作 π。只有一面亮起双灯。双灯摆左，右前那张朝前，右后那张朝后。'},
-  S:{tag:'小鱼',look:'S 是 Sune 的简称。Sune 原是瑞典人名，Lars Petrus 用它给这组手法命名。唯一朝上的角摆左前，右前角的顶色朝自己。'},
-  AS:{tag:'反小鱼',look:'AS 是 Anti-Sune 的简称，三个角的扭向和小鱼相反。同样把唯一朝上的角放左前，右前角的顶色这次朝右。'},
-  U:{tag:'相邻同向',look:'右边两角朝上，左边两张顶色贴都朝左，形成一对车灯。看到这对灯就能和 T 分开。'},
-  T:{tag:'相邻分开',look:'右边两角朝上，左前那张朝自己，左后那张朝后。左面没有一对车灯。'},
-  L:{tag:'两角斜对',look:'朝上的两角隔着一条对角线。图中它们在左前和右后。用专用公式还要核对右前朝前、左后朝左。'},
-  J:{tag:'一对 · 邻换',look:'同色对放在左侧。只看角的位置，右侧两角需要相邻交换。J 是这组换位手法的名称。'},
-  Y:{tag:'零对 · 对角换',look:'四面都找不到同色对。Y 是对角换位手法的名称。也可以先做一次 J 造出一对，再按一对处理。'},
-  done:{tag:'四对 · 跳过',look:'四个侧面各有一对。即使整层与桥错开，也只要转顶层对齐，无须再换角。'}
+  H:{tag:'两对车灯',look:'看前面，顶排两头都是顶色。再看看背面，也有一对。两对隔着魔方，像两排车灯。'},
+  Pi:{tag:'一对车灯',look:'只有一面有两张顶色贴。把这对放左边，右边的两张就会一张朝前、一张朝后。Pi 读作“派”，也写作 π。'},
+  S:{tag:'小鱼',look:'把唯一朝上的那一角放在左前。看右前角，顶色朝着你，就是小鱼。S 是 Sune 的简称，Sune 原是个瑞典人名。'},
+  AS:{tag:'反小鱼',look:'还是把朝上的那一角放在左前。这次右前角的顶色朝右，和小鱼拧的方向相反，所以叫反小鱼（Anti-Sune）。'},
+  U:{tag:'都朝左',look:'右边两个角都朝上。看左面，顶排两头都是顶色，像一对车灯。这就是 U 类。'},
+  T:{tag:'一前一后',look:'右边两个角也都朝上。可你从左面找不到那对车灯了。两张顶色贴一张朝着你，一张在背面。'},
+  L:{tag:'斜对角',look:'朝上的两个角斜着相对，正中间隔着中心块。认出 L 就够了，等选好走法再摆方向。'},
+  J:{tag:'一面成对',look:'只找到一对？把这对转到左面。它可以是任意颜色。接下来用 J 把右边两个角交换，四个侧面就都有一对了。'},
+  Y:{tag:'没有一对',look:'四个侧面都看过了，找不到一对。会 Y 就直接交换对角。只记得 J 也能做，先用一次 J 变出一对。'},
+  done:{tag:'四面成对',look:'四个角已经排好了。看看正面顶排两头和下面的桥是不是同色。没对齐的话，只转顶层把它们对齐就好。'}
 }
 export type Shape=keyof typeof shapes
 export const families=[
-  {count:0,examples:['H','Pi'],tip:'四张都在侧面。看哪几面顶排两端都是顶色。这样的两张叫一对车灯。'},
-  {count:1,examples:['S','AS'],tip:'把唯一朝上的角摆在左前。看图中右下角旁的亮条，在下边还是右边？'},
-  {count:2,examples:['U','T','L'],tip:'先看两角挨着还是斜对。挨着就把它们摆到右边，再看左边两张顶色贴。'},
-  {count:4,examples:['J','Y','done'],tip:'这叫 O 类，定向已完成。改看四侧窄条，同一边两端同色就算一对，颜色不限。只会有零、一、四对。'}
+  {count:0,examples:['H','Pi'],tip:'绕着看一圈。哪一面顶排两头都是顶色？这样的两张像一对车灯，数数有几对。'},
+  {count:1,examples:['S','AS'],tip:'对照下面两张图。朝上的那一角都在左前，区别藏在右前角。'},
+  {count:2,examples:['U','T','L'],tip:'两个角斜着相对就是 L。要是挨着，想象把它们放到右边，再看左边的两张顶色贴。'},
+  {count:4,examples:['J','Y','done'],tip:'四个角都朝上了，这叫 O 类。现在改看每个侧面，顶排最左和最右两格同色就算一对，中间那格不用管。'}
 ] as const
+
+// Match the actual sticker layout without asking the learner to turn a layer.
+// H repeats after a half turn. For permutation, only the matched sides matter.
+export function positionsFor(name:Shape){
+  const states=new Map<string,Cube>()
+  let cube=exampleFor(name)
+  for(let n=0;n<4;n++){
+    const {signature,pairs}=readCorners(cube)
+    const key=signature==='UUUU'?pairs.join('')||'none':signature
+    if(!states.has(key))states.set(key,cube)
+    cube=apply(cube,['U'])
+  }
+  return [...states].map(([key,cube])=>({key,cube}))
+}
+
 export function shapeLabel(name:string){
   if(name==='O')return '四角朝上'
   return Object.hasOwn(shapes,name)?shapes[name as Shape].tag:''
@@ -46,7 +61,7 @@ export function studyPath(name:Shape,reuse:boolean):DemoStep[]{
   if(name==='done')return []
   const start=exampleFor(name),swap=name==='J'||name==='Y'
   if(reuse)return route(swap?'permute':'orient',start).filter(b=>b.moves.length).map(b=>({
-    title:b.moves.length===1?'摆起手':swap?'邻换 J':'小鱼 S',moves:b.moves,end:b.end
+    title:b.moves.length===1?(swap?'把这一对转到左边':'摆好左前角'):swap?'做一遍 J':'做一遍小鱼 S',moves:b.moves,end:b.end
   }))
   const steps:DemoStep[]=[]
   let c=start

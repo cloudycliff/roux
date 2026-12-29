@@ -39,3 +39,10 @@
   .corner-guide .cg-tabs,.corner-guide .cg-figures {gap:4px}
   .corner-guide .cg-body small {font-size:11px}
 }
+.corner-match .cg-body {padding-block:14px}
+.corner-match .cg-tabs button {min-height:44px;justify-content:center}
+.corner-match .cg-figures button {justify-content:center;gap:5px;font-size:13px}
+.corner-match .cg-figures button:hover,.corner-match .cg-figures button:focus-visible {border-color:#007461;background:#e5f3ed}
+.corner-match .cg-figures {margin:4px 0 10px}
+.corner-match .fc-diagram {--diagram-dim:.58}
+.corner-match .cg-tabs button[aria-pressed=true] {background:#006d5e;color:white}

@@ -95,17 +95,18 @@ test('陌生实物：查卡与主动求助均降级，换局后重置，明确�
   assert.match($('.own-solve h2').textContent,/实物自评/)
 })
 
-test('陌生实物：按角贴方向找到对应卡；补课、查卡后都可以回到原步骤',async t=>{
+test('陌生实物：按实物选图找到对应卡；补课、查卡后都可以回到原步骤',async t=>{
   const {$,go,click}=await mountLesson(t,'#learn/orient')
   click('.rescue summary')
-  const inputs=document.querySelectorAll('.corner-lookup select')
-  assert.equal(inputs.length,4)
-  for(const [i,color] of [...'LUUL'].entries())act(()=>{
-    inputs[i].value=color
-    inputs[i].dispatchEvent(new window.Event('change',{bubbles:true}))
-  })
+  assert.ok(!$('.corner-lookup select'))
+  click('.corner-lookup [data-count="2"]')
+  assert.equal(document.querySelectorAll('.corner-lookup [data-pattern]').length,12)
+  click('.corner-lookup [data-pattern="LUUL"]')
+  click('.corner-repick')
+  click('.corner-lookup [data-count="2"]')
+  click('.corner-lookup [data-pattern="LUUL"]')
   assert.equal($('.corner-lookup a').hash,'#cards/o-s')
-  assert.match($('.corner-lookup').textContent,/左前上角的橙贴要朝前/)
+  assert.match($('.corner-lookup').textContent,/左前上角的橙色贴纸，它应该朝前/)
   assert.match($('.corner-lookup').textContent,/先转 U'/)
   click('.corner-lookup a')
   assert.equal($('.return-bar').hash,'#learn/orient')
@@ -140,4 +141,17 @@ test('陌生实物：同位置不同朝向分开处理，分组跟转、跳过�
   assert.equal($('.bridge-trace'),null)
   choose(1,'U')
   assert.ok($('.bridge-trace'))
+})
+
+test('实物换位按一对所在的面给出转法，也能处理零对和四对',async t=>{
+  const {$,click}=await mountLesson(t,'#learn/permute')
+  click('.rescue summary')
+  for(const [key,expected] of [['F',/先转 U，/],['R',/先转 U2/],['B',/先转 U'/],['L',/换过来/],['none',/先做一遍 J/],['FRBL',/四面都成对/]]){
+    click('.corner-lookup [data-pattern="'+key+'"]')
+    assert.match($('.corner-lookup').textContent,expected)
+    if(key==='FRBL')assert.ok(!$('.corner-lookup a'))
+    else assert.equal($('.corner-lookup a').hash,'#cards/j')
+    if(['L','none','FRBL'].includes(key))assert.doesNotMatch($('.corner-lookup').textContent,/先转/)
+    click('.corner-repick')
+  }
 })

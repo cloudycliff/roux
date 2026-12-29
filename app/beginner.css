@@ -41,8 +41,9 @@
 .bridge-trace>button {display:block;width:100%;text-align:left;font-size:13px;line-height:1.65}
 .bridge-trace code {display:block}
 .bridge-trace [aria-current] {background:var(--pale)}
-.corner-lookup label {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
-.corner-lookup select,.own-solve>label select {
+.corner-lookup .corner-repick {color:var(--green);text-align:left;min-height:42px}
+.corner-lookup .corner-match {margin:0}
+.own-solve>label select {
   max-width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;
 }
 @media(min-width:851px){
