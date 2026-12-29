@@ -106,7 +106,7 @@ test('同为 LUUL，一题直接完成，一题先邻换再对齐；零对与跳
   assert.equal(signature(after),'UUUU')
   assert.deepEqual(pairs(after),['B'])
   assert.ok(grade('o-u',after).ok)
-  assert.match(grade('pairs',after).message,/邻换/)
+  assert.match(grade('pairs',after).message,/J-perm/)
   const left=turn(after,"U'")
   assert.deepEqual(pairs(left),['L'])
   const swapped=play('j',left)

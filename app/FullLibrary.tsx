@@ -209,7 +209,7 @@ function Detail({scheme,change,item,items,favorites,toggle}:Settings&Collection&
         <div className="fc-more">
           <Comparison item={item} items={items} scheme={scheme}/>
           <a className="fc-link" href={'#lab/'+item.id}>到实验室 · 同步比较主备手顺与六棱终态 →</a>
-          <a href={'#cards/'+card} className="fc-link">回看入门卡 · {item.group==='O'?card==='j'?'J 邻换':'Y 对角换':item.group+' 定向'} →</a>
+          <a href={'#cards/'+card} className="fc-link">回看入门卡 · {item.group==='O'?card==='j'?'J-perm':'Y-perm':item.group+' 定向'} →</a>
           <p>实物自检：四角{scheme.U}贴朝上，四侧角贴与桥色接齐，左右下两排恢复。棱和中层中心可以留到下一步。</p>
         </div>
       </div>

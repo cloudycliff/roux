@@ -1,3 +1,6 @@
+import {EdgeGuide} from './EdgeGuide'
+import {EdgeChange} from './EdgeDiagram'
+import {isEdge} from './edgeStudy'
 import {CornerGuide} from './CornerGuide'
 import {ViewBar,ResetView,Transport} from './CubeControls'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -142,9 +145,11 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
         <section className="panel first-notes">
           {(id==='orient'||id==='permute')&&<CornerGuide scheme={scheme} section={id}
             initial={id==='orient'?'S':'J'}/>}
+          {hasSetup&&isEdge(id)&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
+          {isEdge(id)&&<EdgeGuide scheme={scheme} stage={id} section="learn" lesson={frames[0]} expanded/>}
           <p>{lesson.why}</p>
           {hasSetup&&<button className="secondary" onClick={()=>switchSetup(true)}><Box/>从复原态摆成这个示例</button>}
-          {hasSetup&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
+          {hasSetup&&!isEdge(id)&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
           {segment&&<>
             <div className="beat-list">
               {sections.map((b,i)=><button key={b.from} aria-current={i===active?'step':undefined}
@@ -155,6 +160,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
             <div className="beat-why">
               <b>{follow?'做完这段再检查':segment.title}</b>
               <p>{segment.why}</p>
+              {isEdge(id)&&<EdgeChange stage={id} s={scheme} before={frames[segment.from]} after={frames[segment.to]}/>}
               {map&&<button className="link" onClick={()=>show(active)}>慢放这一段 <Play/></button>}
             </div>
           </>}

@@ -3,7 +3,7 @@ import {four,epHelp,cornerColors,lrHelp,eoHelp,places,type Place} from '../edgeH
 import {backSwap,frontSwap,eoState} from '../lse.ts'
 import {corners,six,fromEnd,left} from '../beginner.ts'
 import {routeOf,seq} from '../course.ts'
-import {apply,standard,solved,directions,type Face,complete,faceOf,find,type Cube,type Move} from '../cube.ts'
+import {apply,standard,solved,directions,type Face,type Scheme,complete,faceOf,find,type Cube,type Move} from '../cube.ts'
 import {plan,slot,locationMoves,type Beat} from './bridgePlan.ts'
 
 export const units={
@@ -50,7 +50,7 @@ function cornerRoute(unit:'orient'|'permute',c:Cube){
     return b
   }
   const u=card(orient?'o-s':'j')
-  const name=orient?'小鱼 S':'邻换 J'
+  const name=orient?'小鱼 S':'J-perm'
   const chunks=u.beats.map(b=>b.moves.join(' ')).join('  ·  ')
   for(let round=1;;round++){
     const {signature,pairs}=readCorners(c)
@@ -67,10 +67,10 @@ function cornerRoute(unit:'orient'|'permute',c:Cube){
       go='左前上角的橙色已经'+facing+'了。做一遍小鱼，再数一次朝上的角。'
     }else{
       adjust=pairs.length?pairTurns[pairs[0]]!:''
-      read=adjust?'你找到的这一对在'+directions[pairs[0]]+'面。J 会交换右边的两个角，所以先把这一对转到左手边。':''
+      read=adjust?'你找到的这一对在'+directions[pairs[0]]+'面。J-perm 会交换右边的两个角，所以先把这一对转到左手边。':''
       ready='看左面，顶排两头应该是同一种颜色。'
-      go=pairs.length?'同色的两个角已经在左手边了。做一遍 J，把右边两个角换过来。':
-        '四面都找不到一对？保持现在的拿法，先做一遍 J。做完只要能找到一对，这一步就成功了。'
+      go=pairs.length?'同色的两个角已经在左手边了。做一遍 J-perm，把右边两个角换过来。':
+        '四面都找不到一对？保持现在的拿法，先做一遍 J-perm。做完只要能找到一对，这一步就成功了。'
     }
     if(adjust)add(orient?'只转顶层，摆好左前角':'只转顶层，把这一对放左边',read,ready,seq(adjust),ready)
     const formula=add(name+(round>1?' · 第 '+round+' 遍':''),(adjust?'':read)+go,chunks,routeOf(u),'')
@@ -96,8 +96,9 @@ export function eoExample(bad:Place[],axis:boolean){
 }
 const positions=Object.keys(places) as Place[]
 export const badNames=(c:Cube)=>eoState(c).bad.map(p=>places[p as Place]).join('、')||'没有坏棱'
-function shape(c:Cube){
+export function eoReady(c:Cube){
   const bad=eoState(c).bad
+  if(bad.length!==2&&bad.length!==4)return false
   const track=positions.filter(p=>bad.includes(p)===(bad.length===2))
   const front=track.includes('UF'),back=track.includes('UB')
   if(bad.length===2)return front&&track.includes('DB')||back&&track.includes('DF')
@@ -107,7 +108,7 @@ function shape(c:Cube){
 function arrange(c:Cube){
   const seen=new Map<string,[Cube,string[]]>([[badNames(c),[c,[]]]])
   for(const [current,path] of seen.values()){
-    if(shape(current))return path
+    if(eoReady(current))return path
     for(const m of ['U',"U'",'U2',frontSwap,backSwap]){
       const next=apply(current,seq(m)),k=eoState(next).bad.sort().join()
       if(!seen.has(k))seen.set(k,[next,[...path,m]])
@@ -115,31 +116,38 @@ function arrange(c:Cube){
   }
   throw Error('请重新核对六棱')
 }
-function eoRoute(c:Cube){
+function eoRoute(c:Cube,s:Scheme){
+  const up=s.U+'或'+s.D
   const beats:Beat[]=[]
   function add(title:string,why:string,m:string,cues?:string[]){
-    const before=eoState(c),b=group(c,six,title,why,'坏棱位置 · '+badNames(c)+'。只读上面四格和底面前后两格，看到红或橙就是好棱。',seq(m),'')
-    b.aim='转完有 '+eoState(b.end).bad.length+' 枚坏棱 · '+badNames(b.end)
+    const before=eoState(c)
+    const b=group(c,six,title,why,before.bad.length?'找找这 '+before.bad.length+' 条坏棱。它们在'+badNames(c)+'。':'现在六条棱都朝对了，还要检查顶中心。',seq(m),'')
+    const after=eoState(b.end)
+    b.aim=after.bad.length?after.bad.length+' 条坏棱在'+badNames(b.end):'六格都打勾了，顶中心也是'+up
     b.cues=cues
     if(!before.axis)b.focus=[...six,'U','F','D','B']
     beats.push(b);c=b.end
   }
-  if(!eoState(c).axis)add('先把红橙中心转回上下','顶中心是蓝或绿。中层转四分之一圈，让红或橙回到上面，再重新数坏棱。','M')
-  if(eoState(c).bad.length===6)add('六坏先变两坏','六枚都坏，先翻中层四枚，再转顶层换两枚进来，最后把中层转回来。',"M U M'",['翻四枚','转顶换人','中层退回'])
+  if(!eoState(c).axis)add('先把上下两色转回来','顶中心是'+s.F+'或'+s.B+'。把中间一列往下卷一格，让'+up+'回到顶面中心。四条棱也会跟着翻，转完再数。','M')
+  if(eoState(c).bad.length===6)add('六条都坏，先翻好四条','先把中间四条翻过来。顶层拨一下，让左右两条坏棱进来，再把中层转回去。做完就只剩两条坏棱了。',"M U M'",['翻四条','让左右两条进来','中层转回来'])
   for(const n of [2,4]){
     if(eoState(c).bad.length!==n)continue
-    const why=n===2?'两坏看坏棱。把一枚放上面，一枚放下面，前后一远一近。':'四坏反过来找两枚好棱。把它们摆到同一列，一上一下。'
+    const two=n===2
+    const target=two?'两条坏棱':'仅剩的两条好棱'
+    const goal=two?'一条在顶面，一条在底面，前后错开':'一条在顶面，一条在底面，都靠前或者都靠后'
     for(const m of arrange(c)){
-      const swap=m.includes(' ')
-      add(swap?'借'+(m===frontSwap?'前':'后')+'列上下换棱':'转顶层，'+(n===2?'把两坏分远':'把两好对齐'),
-        why+(swap?'中层打开、顶层半圈、中层关回。左右也会互换。':'只转顶层不改变好坏。'),m)
+      const swap=m.includes(' '),side=m===frontSwap?'前':'后'
+      add(swap?'把'+side+'面上下两条棱互换':'只转顶层，移动'+(two?'坏棱':'好棱'),
+        '盯住'+target+'，要让它们'+goal+'。'+(swap?'这次借中层把'+side+'面两条棱上下交换，左右也会互换，但好坏不变。':'顶层只改变位置，不会把棱翻过来。'),m)
     }
-    const frontBad=eoState(c).bad.includes('UF')
-    add(n===2?'两坏分远了，转成四坏':'两好同列了，翻好四坏',
-      why+(n===2?'先让坏棱变多，换成容易收尾的形态。':'看最后一次转中层时，四枚坏棱是不是全在里面。'),
-      (n===2?frontBad:!frontBad)?"M U M'":"M' U M",['翻中层四枚','转顶换人','中层退回'])
+    const front=eoState(c).bad.includes('UF')===two
+    add(two?'两条坏棱一前一后了':'两条好棱在同一列了',
+      (two?'两条坏棱现在一上一下，前后错开。做完这一组会有四条坏棱，这是有意的。下一步只要盯着剩下的两条好棱。':
+        '两条好棱都靠'+(front?'前':'后')+'。先把它们一起转到底下，再拨一下顶层，让四条坏棱都进中间一列。最后一转，四条一起翻好。')+
+        (two?'看顶面那个叉。':'看顶面那个勾。')+(front?'它靠前，中间一列就先往下卷。':'它靠后，中间一列就先往上卷。'),
+      front?"M U M'":"M' U M",['翻中间四条','让左右两条进来','中层转回来'])
   }
-  beats.push(group(c,six,'六条棱的方向都对了吗？','好棱可以还没归位。只要朝上或朝下的是橙色或红色，它的方向就对了。','核对顶面四个棱位、底面前后两个棱位，以及顶中心。七处都应是红或橙。',[],'六棱全好，中心轴正确',4))
+  beats.push(group(c,six,'六条棱的方向都对了吗？','顶面十字的四个端点、底面靠前和靠后的两格，都应该是'+up+'。','顶中心也要是这两色之一。侧面颜色还没对齐没关系，下一步才给棱找位置。',[],'六棱全好，顶中心也是'+up,4))
   return beats
 }
 type Front=typeof cornerColors[number]
@@ -153,25 +161,27 @@ export function lrRead(c:Cube){
   const color=cornerColors.find(f=>front.stickers[f]&&faceOf(front.stickers[f]!)==='F')!
   return {a:place('LU'),b:place('RU'),color}
 }
-function lrRoute(c:Cube){
+function lrRoute(c:Cube,s:Scheme){
+  const leftName=s.U+s.L,rightName=s.U+s.R
   const beats:Beat[]=[],{a,b,color}=lrRead(c)
   const focus=['LU','RU',...corners]
-  const steps=lrHelp(standard,a,b,color)!
+  const steps=lrHelp(s,a,b,color)!
   for(const step of steps){
     const lifting=step.title==='沿对角提起'
     const storing=step.title.startsWith('暂存')
-    const why=lifting?'倒三角的关键是交叉接应。前面的棱去后面，后面的棱去前面。':
-      storing?'借底，给两枚目标各留一个底层位置。中层打开，顶层半圈，关回中层，六棱方向不变。':
-      step.title==='对准空底位'?'先认橙白和橙黄。把顶上的目标对准空底位，别把藏好的另一条换出来。':
+    const why=lifting?'这就是常说的倒三角。底下的棱要斜着上来。下前去上后，下后去上前，正好夹进同色的两个角之间。':
+      storing?'这一步叫藏棱。把要找的棱先放到底下，接下来就能放心转顶层，它会留在原地。':
+      step.title==='对准空底位'?'先看看底下哪一格还能用。把要藏的棱转到它正上方，免得把已经藏好的另一条换出来。':
       step.title==='让同色角来接'?'两枚都藏到底下了。想想中层转半圈后，它们会各自到哪一排？':
-      '两条目标棱已经夹在各自的同色角中间。连同四角一起转，让白回左边、黄回右边。'
-    const g=group(c,focus,step.title,why,step.why,step.moves,'')
+      '两条目标棱已经夹在各自的同色角中间。连同四角一起转，让'+s.L+'回左边、'+s.R+'回右边。'
+    const title=storing?step.title.replace('暂存到','藏棱到'):step.title==='对准空底位'?'先转到要藏的位置上方':step.title
+    const g=group(c,focus,title,why,step.why,step.moves,'')
     const pos=lrRead(g.end)
-    g.aim='橙白在'+places[pos.a]+'，橙黄在'+places[pos.b]
+    g.aim=leftName+'在'+places[pos.a]+'，'+rightName+'在'+places[pos.b]
     if(storing)g.cues=['打开中层','转顶半圈','关回中层']
     beats.push(g);c=g.end
   }
-  beats.push(group(c,focus,'左右两面都接上了吗？','左面九格白，右面九格黄。两条顶棱的橙色都朝上。','看正面顶排的两个角是否都朝蓝，前后两座桥的短边是否对齐。最后只剩中层和中心。',[],'左右顶棱与四角归位',4))
+  beats.push(group(c,focus,'左右两面都接上了吗？','左面九格都是'+s.L+'色，右面九格都是'+s.R+'色。两条顶棱的'+s.U+'色都朝上。','从正面看，顶排两头也应该和下面的桥一样，都是'+s.F+'色。只剩中间一列了。',[],'左右顶棱与四角归位',4))
   return beats
 }
 export type End=typeof four[number]
@@ -180,31 +190,34 @@ export function epExample(order:End[],red:boolean){
   const groups=epHelp(standard,red?[...order].reverse():order)
   if(groups)return apply(solved,fromEnd([...(red?seq('M2'):[]),...groups.flatMap(g=>g.moves)]))
 }
-function epRoute(c:Cube){
+function epRoute(c:Cube,s:Scheme){
   const beats:Beat[]=[],focus=[...four,'U','D','F','B']
   if(!complete(c,'U')){
-    const b=group(c,focus,'先转回中心','现在顶中心是红色。转中层半圈，六棱的好坏不变，中心就能回家。','这一步会同时交换两组对角的棱。转完再看四棱，别沿用刚才的位置。',['M2'],'顶橙底红，前蓝后绿')
+    const b=group(c,focus,'先转回中心','顶面四个角是'+s.U+'色，中心却是'+s.D+'色。把中间一列转半圈，让中心和四个角同色。','这一步会同时交换两组对角的棱。转完再看四棱，别沿用刚才的位置。',['M2'],'顶中心是'+s.U+'色，前中心是'+s.F+'色')
     beats.push(b);c=b.end
   }
-  const groups=epHelp(standard,epOrder(c))
+  const groups=epHelp(s,epOrder(c))
   if(!groups)throw Error('请核对四棱与中心')
   for(const g of groups){
     const row=g.moves[0]==='U2',front=g.title.includes('前列')
     const b=group(c,focus,g.title,g.why,
       '顶排用 U2 调换前后两棱。'+(front?'前':'后')+'列借中层上下换棱。两组连起来，顶角和左右棱就会回到原位。',
-      g.moves,'核对下前红蓝、下后红绿，找还没归位的棱')
+      g.moves,'')
+    const order=epOrder(b.end)
+    b.aim=order[2]!=='DF'?'现在'+s.D+s.F+'棱到了上前，下一步就能送到下前。':
+      order[3]!=='DB'?'下前的'+s.D+s.F+'棱已经到家了。再找下后的'+s.D+s.B+'棱。':'下前是'+s.D+s.F+'，下后是'+s.D+s.B+'。再看顶面和左右两面。'
     b.cues=row?['顶排半圈','开中层','上下换棱','关中层']:['开中层','上下换棱','关中层','顶排半圈']
     beats.push(b);c=b.end
   }
-  beats.push(group(c,[],'六面都同色了吗？','把实物转一圈，别漏掉背面和底面。','左白右黄、上橙下红、前蓝后绿。每个面的九格都要和中心同色。',[],'六面全部复原',4))
+  beats.push(group(c,[],'六面都同色了吗？','把实物转一圈，别漏掉背面和底面。','每个面的九格都要和中心同色。',[],'六面全部复原',4))
   return beats
 }
-export function route(unit:Unit,c:Cube):Beat[]{
+export function route(unit:Unit,c:Cube,scheme:Scheme=standard):Beat[]{
   if(!left.every(id=>complete(c,id)))throw Error('先恢复左桥')
   if(unit==='rd')return base(c)
   if(unit==='orient'||unit==='permute')return cornerRoute(unit,c)
-  if(unit==='eo')return eoRoute(c)
-  if(unit==='lr')return lrRoute(c)
-  if(unit==='ep')return epRoute(c)
+  if(unit==='eo')return eoRoute(c,scheme)
+  if(unit==='lr')return lrRoute(c,scheme)
+  if(unit==='ep')return epRoute(c,scheme)
   return plan(unit,c)
 }

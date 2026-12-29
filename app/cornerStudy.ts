@@ -11,8 +11,8 @@ export const shapes={
   U:{tag:'都朝左',look:'右边两个角都朝上。看左面，顶排两头都是顶色，像一对车灯。这就是 U 类。'},
   T:{tag:'一前一后',look:'右边两个角也都朝上。可你从左面找不到那对车灯了。两张顶色贴一张朝着你，一张在背面。'},
   L:{tag:'斜对角',look:'朝上的两个角斜着相对，正中间隔着中心块。认出 L 就够了，等选好走法再摆方向。'},
-  J:{tag:'一面成对',look:'只找到一对？把这对转到左面。它可以是任意颜色。接下来用 J 把右边两个角交换，四个侧面就都有一对了。'},
-  Y:{tag:'没有一对',look:'四个侧面都看过了，找不到一对。会 Y 就直接交换对角。只记得 J 也能做，先用一次 J 变出一对。'},
+  J:{tag:'一面成对',look:'只找到一对？把这对转到左面。它可以是任意颜色。接下来用 J-perm 把右边两个角交换，四个侧面就都有一对了。'},
+  Y:{tag:'没有一对',look:'四个侧面都看过了，找不到一对。会 Y-perm 就直接交换对角。只记得 J-perm 也能做，先用一次 J-perm 变出一对。'},
   done:{tag:'四面成对',look:'四个角已经排好了。看看正面顶排两头和下面的桥是不是同色。没对齐的话，只转顶层把它们对齐就好。'}
 }
 export type Shape=keyof typeof shapes
@@ -61,7 +61,7 @@ export function studyPath(name:Shape,reuse:boolean):DemoStep[]{
   if(name==='done')return []
   const start=exampleFor(name),swap=name==='J'||name==='Y'
   if(reuse)return route(swap?'permute':'orient',start).filter(b=>b.moves.length).map(b=>({
-    title:b.moves.length===1?(swap?'把这一对转到左边':'摆好左前角'):swap?'做一遍 J':'做一遍小鱼 S',moves:b.moves,end:b.end
+    title:b.moves.length===1?(swap?'把这一对转到左边':'摆好左前角'):swap?'做一遍 J-perm':'做一遍小鱼 S',moves:b.moves,end:b.end
   }))
   const steps:DemoStep[]=[]
   let c=start
@@ -70,6 +70,6 @@ export function studyPath(name:Shape,reuse:boolean):DemoStep[]{
     steps.push({title:'朝上角移到右后',moves:['U2'],end:c})
   }
   const moves=routeOf(byShape(name))
-  steps.push({title:name+' 公式',moves,end:apply(c,moves)})
+  steps.push({title:swap?name+'-perm':name+' 公式',moves,end:apply(c,moves)})
   return steps
 }

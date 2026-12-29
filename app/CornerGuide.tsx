@@ -7,7 +7,7 @@ import {exampleFor,families,shapes,shapeOf,studyPath,type Shape} from './cornerS
 import {read,write} from './progress'
 import './cornerGuide.css'
 
-const title=(s:Shape)=>s==='done'?'跳过':s
+const title=(s:Shape)=>s==='done'?'跳过':s==='J'||s==='Y'?s+'-perm':s
 function Recipe({name,scheme}:{name:Shape,scheme:Scheme}){
   const [reuse,setReuse]=useState(false)
   const steps=useMemo(()=>studyPath(name,reuse),[name,reuse])
@@ -24,13 +24,13 @@ function Recipe({name,scheme}:{name:Shape,scheme:Scheme}){
   }
   return <div className="cg-recipe">
     {!single&&<div className="cg-tabs">
-      <button aria-pressed={!reuse} onClick={()=>setReuse(false)}>用 {name} 公式</button>
-      <button aria-pressed={reuse} onClick={()=>setReuse(true)}>{swap?'做两次邻换 J':'只用小鱼 S'}</button>
+      <button aria-pressed={!reuse} onClick={()=>setReuse(false)}>{swap?'用 Y-perm':'用 '+name+' 公式'}</button>
+      <button aria-pressed={reuse} onClick={()=>setReuse(true)}>{swap?'做两次 J-perm':'只用小鱼 S'}</button>
     </div>}
-    <p>{reuse?swap?'保持现在的拿法，做一遍 J。找到新出现的同色对，把它转到左面，再做一遍 J。':
+    <p>{reuse?swap?'保持现在的拿法，做一遍 J-perm。找到新出现的同色对，把它转到左面，再做一遍 J-perm。':
       fishRule:
       name==='AS'?'先把顶层转半圈，让唯一朝上的那一角从左前移到右后。然后照下面做反小鱼。':info.intro}</p>
-    <div className="cg-recipe-line"><b>{reuse?base:name}</b>
+    <div className="cg-recipe-line"><b>{title(reuse?base:name)}</b>
       <code>{info.beats.map(b=>b.moves.join(' ')).join(' · ')}</code>
     </div>
     <details className="cg-read">
@@ -100,14 +100,14 @@ export function CornerGuide({scheme,initial='U',section='intro',onStudy,collapse
         <small>{turned?'位置变了，类别不变。':'点一张图，看看怎么做。'}</small>
       </div>
       <p className="cg-note">{turned?'俯视顺时针转了 90°。把每张顶色贴跟着角一起看。转回标准图，再按图中方向起手。':<><b>{title(choice)} · {shapes[choice].tag}</b>　{shapes[choice].look}</>}</p>
-      {!turned&&<p>{swap?'O 表示四角已定向。J、Y 借用顶层换位公式的名字，看角怎样交换即可。':
+      {!turned&&<p>{swap?'O 表示四角已定向。J-perm 交换相邻的两个角，Y-perm 交换斜对角的两个角。':
         'H、Pi、U、T、L 是形态的惯用代号。按贴纸朝向辨认，不必在顶面拼出字母。“U 类”是形态，公式里的 U 才是转顶层。'}</p>}
       {!turned&&!swap&&<details className="cg-read">
         <summary>CMLL 和这四个字母怎么读 · {readCorners(exampleFor(choice)).signature}</summary>
         <p>C 指角块（Corners），LL 是最后一层（Last Layer）。M 指中层，这一步允许它暂时打乱。</p><p>从左前开始，依次看右前、右后、左后。上 U、前 F、右 R、后 B、左 L。比如 LUUL 读作左、上、上、左，描述的是贴纸朝向。</p>
       </details>}
       {choice!=='done'&&!turned&&<button className="cg-action" aria-expanded={show}
-        onClick={()=>{if(!show)onStudy?.();setShow(!show)}}>{show?'收起走法':choice==='J'?'看邻换 J 怎么做':choice==='S'?'看小鱼 S 怎么做':'比较两种走法'}</button>}
+        onClick={()=>{if(!show)onStudy?.();setShow(!show)}}>{show?'收起走法':choice==='J'?'看 J-perm 怎么做':choice==='S'?'看小鱼 S 怎么做':'比较两种走法'}</button>}
       {show&&<Recipe name={choice} scheme={scheme}/>}
       <button className="cg-end" onClick={toggle}>收起图解，自己判断</button>
     </div>}

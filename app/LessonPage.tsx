@@ -1,3 +1,5 @@
+import {EdgeGuide} from './EdgeGuide'
+import {isEdge} from './edgeStudy'
 import {shapeLabel,shapeOf} from './cornerStudy'
 import {CornerGuide} from './CornerGuide'
 import {ViewBar,ResetView} from './CubeControls'
@@ -22,6 +24,7 @@ type Props=Settings&{unit:Unit;group:Unit[];navigate:(href:string)=>void;fresh:(
 export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraining}:Props) {
   const path=pathOf(u),challenge=u.topic==='challenge',card=u.topic==='cards'
   const drill=u.topic==='drill'?parseDrill(u.id):undefined
+  const edge=drill?.kind??u.topic
   const [identity]=useState(()=>drill?positionKey(u):'')
   const [repeat]=useState(()=>!!drill&&studyItems().some(i=>i.key===identity))
   const [{value:saved,invalid}]=useState(()=>loadProgress(u))
@@ -250,6 +253,8 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
           scheme={scheme} section={card?'cards':drill?'drill':'lesson'}
           initial={card?shapeOf(start):u.id==='diagonal-swap'?'Y':u.id==='pairs'?'J':'U'}
           collapsed={card||u.topic==='cmll'&&u.id!=='read'}
+          onStudy={()=>{if(drill&&!submitted&&!state.assisted){grade(path,drill.kind,'helped',identity);patch({assisted:true})}}}/>}
+        {isEdge(edge)&&(!u.blind||drill)&&<EdgeGuide scheme={scheme} stage={edge} section={drill?'drill':'lesson'}
           onStudy={()=>{if(drill&&!submitted&&!state.assisted){grade(path,drill.kind,'helped',identity);patch({assisted:true})}}}/>}
         <p>{u.intro}</p>
         {drill&&(repeat||submitted||shown||state.seen||state.assisted||hasCard||hasHelp)&&

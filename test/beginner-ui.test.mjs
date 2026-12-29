@@ -155,3 +155,18 @@ test('实物换位按一对所在的面给出转法，也能处理零对和四�
     click('.corner-repick')
   }
 })
+
+test('六棱基础课图解默认对准本课，实物选图在前，例图可以切换',async t=>{
+  const {$,go,click}=await mountLesson(t,'#learn/eo')
+  for(const [stage,title] of [['eo','四坏'],['lr','都在底面'],['ep','中心颠倒']]){
+    go('#learn/'+stage)
+    assert.ok($('.rescue').compareDocumentPosition($('.ed-guide'))&4)
+    assert.equal($('.ed-guide [aria-pressed=true]').textContent,title+'本课')
+    assert.ok($('.beat-why .ed-change'))
+    click('.ed-guide .ed-options button')
+    assert.ok($('.ed-plan code'))
+    click('.rescue summary')
+    assert.ok($('.ed-match'))
+    assert.ok(!$('.ed-match select'))
+  }
+})

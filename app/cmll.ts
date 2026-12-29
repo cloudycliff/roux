@@ -36,7 +36,7 @@ export function suggestCard(signature:string):{id:string;adjust:string}|null {
 // Reuse the same S in every round. The reference is the upper front-left
 // position, not a particular physical corner. U does not change the count.
 export const fishRule='每次做小鱼之前，先数有几个角的顶色朝上。一个都没有，就转动顶层，让左前角的顶色朝左。只有一个，就把朝上的那个角转到左前方。有两个，就让左前角的顶色朝着你。'
-export const pairRule='只找到一对，就把它转到左面，做一遍 J。一对也找不到，就先做一遍 J 变出一对，再按刚才的方法做。四面都成对就可以停了。'
+export const pairRule='只找到一对，就把它转到左面，做一遍 J-perm。一对也找不到，就先做一遍 J-perm 变出一对，再按刚才的方法做。四面都成对就可以停了。'
 export function fishStart(signature:string){
   if(!suggestCard(signature))return null
   const count=signature.split('U').length-1
@@ -84,10 +84,10 @@ export function cmll(s:Scheme):Unit[] {
     if(!bothDone(c))return fail('双桥还没回来。检查左右两边下两排，尤其是后角和底棱。')
     const {signature,pairs}=readCorners(c)
     if(signature!=='UUUU')return fail(`还有${U}色贴纸在侧面。先数一数，有几个角的${U}色朝上？再对照图解找下一步。`)
-    if(goal==='orient')return pass(`四个角都翻好了，两座桥也都在。再看每面顶排的两头，${pairs.length===4?'四面都成对了，只要检查有没有和桥对齐。':pairs.length?'只有'+directions[pairs[0]]+'面成对，接下来把这对放在左边。':'一对也没有，可以先做一遍 J 变出一对。'}`)
+    if(goal==='orient')return pass(`四个角都翻好了，两座桥也都在。再看每面顶排的两头，${pairs.length===4?'四面都成对了，只要检查有没有和桥对齐。':pairs.length?'只有'+directions[pairs[0]]+'面成对，接下来把这对放在左边。':'一对也没有，可以先做一遍 J-perm 变出一对。'}`)
     if(pairs.length!==4)return fail(pairs.length
-      ?`只有${directions[pairs[0]]}面有一对。${pairs[0]==='L'?'它已经在左边了，直接做邻换 J。':'把它转到左边，再做邻换 J。'}`
-      :'四面都没有一对。可以用 Y 做对角换，也可以先做一遍 J，等出现一对再把它转到左边，做第二遍 J。')
+      ?`只有${directions[pairs[0]]}面有一对。${pairs[0]==='L'?'它已经在左边了，直接做 J-perm。':'把它转到左边，再做 J-perm。'}`
+      :'四面都没有一对。可以用 Y-perm 做对角换，也可以先做一遍 J-perm，等出现一对再把它转到左边，做第二遍 J-perm。')
     if(goal==='pair')return pass('四面都成对了。看看每一对的颜色，和下面的桥对齐了吗？')
     if(!corners.every(id=>complete(c,id)))return fail('四面都成对了。现在只要转动顶层，让两边的角和下面的桥对齐。')
     return pass('四个角都回到自己的位置了。接下来看看剩下的六条棱。')
@@ -145,15 +145,15 @@ export function cmll(s:Scheme):Unit[] {
     beat('先用半转',"R U2 R' U'",'先转半圈再逆转四分之一圈。左桥不动，右前下角暂到左前上。'),
     beat('短转收回',"R U' R'",'顶层再逆转，右前下角回桥。对照 S：半转在前，不在末尾。'),
   ],'唯一朝上角放到右后仍不够，确认左前贴朝前。S 与 AS 不能只靠转顶层互换。')
-  const j=card('j','J 邻换 · UUUU / 一对在左',`把成对的那一面放在左手边，什么颜色都可以。做完这遍 J，右边两个角会交换位置。再绕着看一圈，每面都应该有一对。`,[
+  const j=card('j','J-perm · UUUU / 一对在左',`把成对的那一面放在左手边，什么颜色都可以。做完这遍 J-perm，右边两个角会交换位置。再绕着看一圈，每面都应该有一对。`,[
     beat('先动右面',"R U R' F'",'抬起右面，把顶层往左拨一下，再放回右面。接着把前面逆时针转一下。刚才那一对暂时分开了，继续做就好。'),
     beat('让角换位',"R U R' U'",'右面抬起，顶层往左拨。右面放下，顶层再往右拨。右前方现在露出来的是底角，先别急着检查顶色。'),
     beat('收回两桥',"R' F R2 U' R'",'把前面转回来以后，右面要转半圈。做完最后两手，再看四个侧面，顶排两头是不是都成对了？'),
   ],'只有一对时认的是位置，不是颜色；先放左，做完再按需转顶层。')
-  const y=card('y','Y 对角换 · UUUU / 零对',`四个角的${U}色都在上面，但绕了一圈也找不到一对。保持现在的拿法就能做 Y，把斜对角的两个角交换。`,[
+  const y=card('y','Y-perm · UUUU / 零对',`四个角的${U}色都在上面，但绕了一圈也找不到一对。保持现在的拿法就能做 Y-perm，把斜对角的两个角交换。`,[
     beat('先换出 T 形',"F R U' R' U' R U R' F'",'前面一开一合，双桥已经回来，但顶色变成 FUUB。这里还差一张 T 卡。'),
     ...tEnd,
-  ],'前、右都没有同色对还不够，左、后也要检查。若找到一对，用 J。')
+  ],'前、右都没有同色对还不够，左、后也要检查。若找到一对，用 J-perm。')
 
   const base={
     ...common,topic:'cmll' as const,check,assess:(c:Cube)=>assess(c,'finish'),
@@ -196,12 +196,12 @@ export function cmll(s:Scheme):Unit[] {
       ...base,id:'pairs',title:'同一张定向卡，不同的下一步',setup:[...routeOf(j),...inverse(u)],
       intro:`再看一次 LUUL。先让四角${U}朝上，在第一张卡末尾停下。看完前、右，还要转动镜头看左、后。`,
       question:{
-        prompt:'第一张卡结束后，前、右两面都没有同色角贴对。可以直接选 Y 吗？',
+        prompt:'第一张卡结束后，前、右两面都没有同色角贴对。可以直接选 Y-perm 吗？',
         options:['可以','不行，还要看另两面'],answers:[1],
-        explain:`后面藏着一对${L}贴。只一侧有同色对，放到左边做 J。四角朝上不等于角已经排对。`,
+        explain:`后面藏着一对${L}贴。只一侧有同色对，放到左边做 J-perm。四角朝上不等于角已经排对。`,
       },
       beats:[...u.beats,beat('把唯一一对放左',"U'",`后面两角都是${L}。顶层逆转带它们到左侧，双桥不动。`),...j.beats,align],
-      hints:['先重用 LUUL 那张卡，再绕四侧看每侧最外两角。','一侧有对用 J，零侧用 Y，四侧直接检查对齐。','做完 J 再看前面的角贴是否和桥相接。'],
+      hints:['先重用 LUUL 那张卡，再绕四侧看每侧最外两角。','一侧有对用 J-perm，零侧用 Y-perm，四侧直接检查对齐。','做完 J-perm 再看前面的角贴是否和桥相接。'],
       related:[link(u.id,u.title),link(j.id,j.title),link(y.id,y.title)],
     },
     {
@@ -212,7 +212,7 @@ export function cmll(s:Scheme):Unit[] {
         explain:'没有任何一侧成对，做对角换。换完四侧都成对了，但还要对准桥。',
       },
       beats:[...y.beats,beat('把后色送回后面','U2',`两张${B}现在朝前，顶层半转让前后、左右同时接上桥。`)],
-      hints:['只需跳过定向。前、右、后、左都看过才能决定换法。','零对用 Y。中途再现 T 形是正常的。'],
+      hints:['只需跳过定向。前、右、后、左都看过才能决定换法。','零对用 Y-perm。中途再现 T 形是正常的。'],
       related:[link(y.id,y.title),link(j.id,j.title)],
     },
     {
@@ -230,13 +230,13 @@ export function cmll(s:Scheme):Unit[] {
       ...blind,id:'practice-a',title:'独立练习 · 甲',setup:['M',...routeOf(j),'U2',...inverse(sun),"U'"],
       beats:[beat('核对镜像','U','顶层顺转后，左前朝上、右前朝前，读到 UFRB。'),...sun.beats,
         beat('看前面的一对','U',`两张${L}贴在前。只转顶层，放到左边。`),...j.beats,align],
-      hints:['先找唯一朝上的角，注意镜像。','预转 U 得到 UFRB，做 S 后重新找同色对。','前面一对放左，用 J，再把侧色对齐。'],
+      hints:['先找唯一朝上的角，注意镜像。','预转 U 得到 UFRB，做 S 后重新找同色对。','前面一对放左，用 J-perm，再把侧色对齐。'],
     },
     {
       ...blind,id:'practice-b',title:'独立练习 · 乙',setup:["M'","U'",...routeOf(y),...inverse(l),'U2'],
       beats:[beat('认准两个对角','U2','两枚朝上的角仍在原来的对角线上，右前的顶色贴现在朝前。'),...l.beats,...y.beats,
         beat('对齐两桥','U',`前面两张${L}接回左侧，六棱和中心暂不处理。`)],
-      hints:['两枚朝上时，先看是否相邻。','半转顶层得到 UFUL。宽转后检查双桥。','四侧都没有同色对，用 Y，再对齐顶层。'],
+      hints:['两枚朝上时，先看是否相邻。','半转顶层得到 UFUL。宽转后检查双桥。','四侧都没有同色对，用 Y-perm，再对齐顶层。'],
     },
     h,pi,u,t,l,sun,anti,j,y,
   ]

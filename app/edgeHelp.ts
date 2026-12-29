@@ -95,11 +95,11 @@ export function lrHelp(s:Scheme,left:Place,right:Place,front:typeof cornerColors
     targets[i]=bottom
     offset=(offset+2)%4
     steps.push(beat(`暂存到${places[bottom]}`,isFront?frontSwap:backSwap,
-      `${places[above]}和${places[bottom]}交换，${names[i]}收到底下。左右也互换，顶角转了半圈。另一枚${names[j]}现在在${places[targets[j]]}。`))
+      `把${places[above]}和${places[bottom]}的棱互换，${names[i]}就藏好了。左右两条棱也会互换。再找找${names[j]}，它现在在${places[targets[j]]}。`))
   }
   const leftFront=targets[0]==='DF'
   adjust(leftFront?1:3,'让同色角来接',
-    `把${leftFront?s.L:s.R}色两角转到后面，去接下前那枚；前面两角接下后那枚。`)
+    `把两个${leftFront?s.L:s.R}色的角转到后面，等下前那条棱上来。前面两个角正好接住下后那条棱。`)
   steps.push(beat('沿对角提起','M2',`下前的${leftFront?names[0]:names[1]}到上后，下后的${leftFront?names[1]:names[0]}到上前。两边各自连成同色带。`))
   adjust(0,'接回双桥','顶角和左右顶棱一起归位。')
   return steps

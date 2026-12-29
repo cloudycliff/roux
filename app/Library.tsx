@@ -37,7 +37,7 @@ export function Cards({scheme,change,units}:Settings&{units:Unit[]}) {
       <a className="text-link" href="#full">进阶 · 对比 42 种完整 CMLL，练习一眼辨认 →</a>
       {['定向 · 先让顶色朝上','排列 · 同色对有几组？'].map((label,i)=><section key={label}>
         <h2>{label}</h2>
-        {i===1&&<p>一组：先把同色对转到左边，再用 J。零组可用 Y，也可以先做 J，找到一对后放左再做 J。四组：只需转顶层对齐桥色。</p>}
+        {i===1&&<p>只有一对，把它放在左面，做 J-perm。一对都没有，可以做 Y-perm，也可以先做一遍 J-perm 变出一对，把这一对转到左面再做一遍。四面都成对了，只转顶层对齐桥就好。</p>}
         <div className="card-shelf">
           {units.filter(u=>Number(!u.id.startsWith('o-'))===i).map(u=>
             <a className="formula-link" key={u.id} href={'#'+pathOf(u)}>

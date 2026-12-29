@@ -365,7 +365,7 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
             <BookOpen/>
             {stage.id!=='setup'&&<a href={`#${stage.id}`}>补课 · {stage.name}</a>}
             {stage.id==='fb'&&<a href="#pair/intro">角棱配对</a>}
-            {stage.id==='cmll'&&<a href="#cards">U 类与 J 卡</a>}
+            {stage.id==='cmll'&&<a href="#cards">U 类与 J-perm</a>}
             {lse&&stage.id!=='eo'&&<button className="link" onClick={()=>go('eo',fork)}>回到 EO 岔路</button>}
             <a href="#basics">转动记号</a>
             <a href="#examples">更多完整实例</a>

@@ -74,11 +74,11 @@ test('识别题前先展示通用例图，能换组、转顶层、比较手法�
     click('.cg-action')
     assert.ok(!$('.cg-recipe .cg-tabs'))
     assert.equal(document.querySelectorAll('.cg-recipe li').length,1)
-    assert.equal($('.cg-recipe-line b').textContent,name)
+    assert.equal($('.cg-recipe-line b').textContent,name==='J'?'J-perm':name)
   }
   click('.cg-figures button:nth-child(2)')
   click('.cg-action')
-  assert.match($('.cg-recipe-line').textContent,/Y/)
+  assert.match($('.cg-recipe-line').textContent,/Y-perm/)
   click('.cg-recipe .cg-tabs button:last-child')
   assert.equal(document.querySelectorAll('.cg-recipe li').length,3)
   assert.match($('.cg-recipe li:nth-child(2)').textContent,/已经在左面/)

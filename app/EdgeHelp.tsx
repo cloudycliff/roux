@@ -1,108 +1,103 @@
-import { useState } from 'react'
-import type { Beat } from './course.ts'
-import type { Scheme } from './cube.ts'
-import { cornerColors, edgeName, eoHelp, epHelp, four, lrHelp, places, type Place } from './edgeHelp.ts'
-import './edgeHelp.css'
+import {useState} from 'react'
+import type {Cube,Scheme} from './cube'
+import {cornerColors,edgeName,four,places,type Place} from './edgeHelp'
+import {eoExample,lrExample,type End} from './prototype/flow'
+import {layouts,finishes,type EdgeStage} from './edgeStudy'
+import {EdgeMap,Paint} from './EdgeDiagram'
+import {EdgePlan,Look,MoveKey} from './EdgeGuide'
 
-const six=Object.keys(places) as Place[]
-type Stage='eo'|'lr'|'ep'
+type PickProps={s:Scheme,select:(c:Cube)=>void}
 
-function Pick<T extends string>({label,options,text,value,choose}:{
-  label:string;options:readonly T[];text:(option:T)=>string;value:T|'';choose:(option:T|'')=>void
-}){
-  return <label>{label}
-    <select value={value} onChange={e=>choose(e.target.value as T|'')}>
-      <option value="">请选择</option>
-      {options.map(p=><option key={p} value={p}>{text(p)}</option>)}
-    </select>
-  </label>
-}
-
-function Answer({steps,error,check}:{steps?:Beat[];error:string;check:string}){
-  return <div className="eh-answer" role="status">
-    {!steps?<p>{error}</p>:<>
-      {steps.length?<>
-        <strong>照顺序做一遍</strong> · 每组做完再检查
-        <p>U：顶层前排往左。M：正面中列往下。带 ' 反过来，带 2 转半圈。</p>
-        <ol>{steps.map(({title,moves,why},i)=><li key={i}>
-          <code>{moves.join(' ')}</code> {title}
-          <p>{why}</p>
-        </li>)}</ol>
-      </>:<strong>按你的选择，这一步可以跳过。</strong>}
-      <p><strong>实物自查：</strong>{check}</p>
-    </>}
-  </div>
-}
-
-function Direction({s}:{s:Scheme}){
-  const [bad,setBad]=useState<Place[]>([])
-  const [axis,setAxis]=useState<'ud'|'fb'|''>('')
+function Direction({s,select}:PickProps){
+  const [axis,setAxis]=useState<boolean>()
+  const [count,setCount]=useState<number>()
   return <>
-    <p>先确认双桥完整，四个顶角的{s.U}色都朝上、每侧两角同色。只看朝上或朝下的棱贴，{s.U}和{s.D}都算好，其他颜色算坏。</p>
-    <fieldset>
-      <legend>勾出所有坏棱，六枚都好就不勾</legend>
-      <div className="eh-bad">{six.map(p=><label key={p}>
-        <input type="checkbox" checked={bad.includes(p)} onChange={e=>setBad(e.target.checked?[...bad,p]:bad.filter(q=>q!==p))}/>
-        {places[p]}
-      </label>)}</div>
-    </fieldset>
-    <Pick label={`共 ${bad.length} 枚坏棱。现在的顶中心是？`} options={['ud','fb'] as const}
-      text={p=>p==='ud'?`${s.U}或${s.D}`:`${s.F}或${s.B}`} value={axis} choose={setAxis}/>
-    {axis&&<Answer steps={eoHelp(bad,axis==='ud')}
-      error="坏棱数应该是偶数。再查下前、下后朝下的贴纸，再核对双桥和顶角。"
-      check={`六枚都好，顶中心是${s.U}或${s.D}。顶角可以整体错开，接下来重新找左右顶棱。`}/>}
-  </>
-}
-
-function Sides({s}:{s:Scheme}){
-  const [left,setLeft]=useState<Place|''>('')
-  const [right,setRight]=useState<Place|''>('')
-  const [front,setFront]=useState<typeof cornerColors[number]|''>('')
-  return <>
-    <p>先确认双桥完整，六棱都好，顶中心是{s.U}或{s.D}。四个顶角的{s.U}色都朝上、每侧两角同色。不满足就回上一步。</p>
-    <p>先别转顶。按两张贴纸找棱，底下也要找。再看正面顶排最左和最右两格，不看中心。</p>
-    <div className="eh-picks">
-      <Pick label={`左目标 · ${s.U}${s.L}棱在哪？`} options={six} text={p=>places[p]} value={left} choose={setLeft}/>
-      <Pick label={`右目标 · ${s.U}${s.R}棱在哪？`} options={six} text={p=>places[p]} value={right} choose={setRight}/>
-    </div>
-    <Pick label="正面顶排两角朝前的颜色" options={cornerColors} text={p=>s[p]} value={front} choose={setFront}/>
-    {left&&right&&front&&<Answer steps={lrHelp(s,left,right,front)}
-      error="两枚不同的棱不能在同一格。请按两种颜色重新找。"
-      check={`${s.U}${s.L}在上左、${s.U}${s.R}在上右，四角侧色接上桥，六棱仍全好。中心差半圈留到下一步。`}/>}
-  </>
-}
-
-function Finish({s}:{s:Scheme}){
-  const [center,setCenter]=useState<'U'|'D'|'other'|''>('')
-  const [order,setOrder]=useState<(typeof four[number]|'')[]>(['','','',''])
-  return <>
-    <p>先确认双桥、顶角和左右顶棱都归位，六棱全好。缺一项就先退回去补。</p>
-    <Pick label="现在的顶中心是？" options={['U','D','other'] as const}
-      text={p=>p==='other'?`${s.F}或${s.B}`:s[p]} value={center}
-      choose={p=>{setCenter(p);setOrder(['','','',''])}}/>
-    {center==='other'&&<p role="status">先回六棱方向调整中心轴，做完再查左右顶棱。</p>}
-    {center==='D'&&<p role="status">先做 <code>M2</code>，左右之间的中层转半圈。四枚棱也会移动！做完重新选择顶中心。</p>}
-    {center==='U'&&<>
-      <p>前中心也应是{s.F}。现在重新读四棱，每格选那枚棱的两种颜色。别漏看背面和底面。</p>
-      <div className="eh-picks">{four.map((p,i)=>
-        <Pick key={p} label={places[p]} options={four} text={id=>edgeName(s,id)} value={order[i]}
-          choose={id=>setOrder(order.map((v,j)=>i===j?id:v))}/>
-      )}</div>
-      {order.every(v=>v!=='')&&<Answer steps={epHelp(s,order)}
-        error={new Set(order).size!==4?'同一枚棱选了两次。请逐枚核对两张贴纸。':'这个顺序无法单独排好。复查中心、左右顶棱和顶角是否对齐，再重读背面与底面。'}
-        check="检查六个面，每面九格都同色才算完成。"/>}
+    <b>顶中心是哪一组里的颜色？</b>
+    <div className="ed-options">{[true,false].map(a=><button key={String(a)} aria-pressed={a===axis}
+      data-axis={a?'ud':'fb'} onClick={()=>setAxis(a)}><Paint s={s} faces={a?'UD':'FB'}/>{a?s.U+'或'+s.D:s.F+'或'+s.B}</button>)}</div>
+    {axis!==undefined&&<>
+      <b>只数顶面，有几条坏棱？</b>
+      <div className="ed-options">{[0,1,2,3,4].map(n=><button key={n} data-top={n} aria-pressed={count===n} onClick={()=>setCount(n)}>{n} 条</button>)}</div>
+      {count!==undefined&&<>
+        <p>再看底面。{count%2?'底下应该只有一条坏棱，注意它靠前还是靠后。':'底下两条应该都好，或者都坏。'}把两面放在一起，点和手里一样的图。</p>
+        <div className="ed-gallery">{layouts(count).map(bad=><button key={bad.join()} data-bad={bad.join(',')||'none'}
+          onClick={()=>select(eoExample(bad,axis)!)}>
+          <EdgeMap s={s} bad={bad}/>
+          <span>{bad.length?'共 '+bad.length+' 条坏棱':'六条都好'}</span>
+        </button>)}</div>
+        <p>找不到一样的图？坏棱总数应该是偶数。先确认没数中心，再看看底下朝地面的两格。</p>
+      </>}
     </>}
   </>
 }
 
-export function EdgeHelp({scheme:s,stage}:{scheme:Scheme;stage:Stage}){
-  const [reset,setReset]=useState(0)
-  const Form={eo:Direction,lr:Sides,ep:Finish}[stage]
-  return <div className="edge-help">
-    <div className="eh-head">
-      <strong>按双桥拿稳：{s.D}底 · {s.L}左 · {s.F}前</strong>
-      <button type="button" onClick={()=>setReset(reset+1)}>重新观察</button>
+function Sides({s,select}:PickProps){
+  const [points,set]=useState<Place[]>([])
+  const [front,choose]=useState<typeof cornerColors[number]>()
+  const [a,b]=points
+  const pick=(p:Place)=>{
+    if(p===a)set([])
+    else if(p===b)set([a])
+    else set(a?[a,p]:[p])
+    choose(undefined)
+  }
+  return <>
+    <b>{!a?'先点'+s.U+s.L+'棱的位置':!b?'再点'+s.U+s.R+'棱的位置':'核对两条棱，再看正面两个角'}</b>
+    <EdgeMap s={s} targets={points} front={front} pick={pick}/>
+    <div className="ed-targets"><Paint s={s} faces="UL"/>{a?places[a]:'待选'}　<Paint s={s} faces="UR"/>{b?places[b]:'待选'}</div>
+    <p>点已选的格子可以退回去。图中“下前”就在“上前”的正下方。</p>
+    {b&&<>
+      <b>正面最上排，两头朝你的贴纸是什么颜色？</b>
+      <div className="ed-options">{cornerColors.map(f=><button key={f} data-front={f} aria-label={s[f]+'色的一对'}
+        aria-pressed={front===f} onClick={()=>choose(f)}><Paint s={s} faces={f}/><span>·</span><Paint s={s} faces={f}/></button>)}</div>
+      <p>中间那格不用管。如果两头颜色不同，先回到顶角换位。</p>
+      <button className="ed-main" disabled={!front} onClick={()=>front&&select(lrExample(a,b,front)!)}>看两条棱怎样归位</button>
+    </>}
+  </>
+}
+
+function Finish({s,select}:PickProps){
+  const [center,choose]=useState<'U'|'D'|'other'>()
+  const [upper,set]=useState<End>()
+  return <>
+    <b>现在的顶中心是什么颜色？</b>
+    <div className="ed-options">{(['U','D','other'] as const).map(f=><button key={f} data-center={f}
+      aria-pressed={center===f} onClick={()=>{choose(f);set(undefined)}}>
+      <Paint s={s} faces={f==='other'?'FB':f}/>{f==='other'?s.F+'或'+s.B:s[f]+'色'}</button>)}</div>
+    {center==='other'?<p role="status">先回到六棱方向，把顶中心转回{s.U}色或{s.D}色，再检查左右两面。</p>:center&&<>
+      {center==='D'&&<p className="ed-note">先别转。按现在的位置选图，第一步会带你做 M2，图里的四条棱也会跟着移动。</p>}
+      <b>正面最上排中间那条棱，有哪两种颜色？</b>
+      <div className="ed-options">{four.map(id=><button key={id} data-upper={id}
+        aria-label={edgeName(s,id)} aria-pressed={upper===id} onClick={()=>set(id)}><Paint s={s} faces={id}/></button>)}</div>
+      {upper&&<>
+        <p>再看正面最下排中间那条棱。找下前颜色相同的图，顺便核对后面两条。四条都对得上再点图。</p>
+        <div className="ed-gallery ed-end">{finishes(upper,center==='D').map(({order,cube})=>
+          <button key={order[2]} data-lower={order[2]} onClick={()=>select(cube)}>
+            <EdgeMap s={s} order={order} center={center}/>
+            <span>下前 · {edgeName(s,order[2])}</span>
+          </button>)}</div>
+        <p>背面对不上？先检查左右两面是不是各自九格同色，再确认顶中心和正面的两条棱。</p>
+      </>}
+    </>}
+  </>
+}
+
+type Props={scheme:Scheme,stage:EdgeStage,onPick?:(c:Cube)=>void}
+function Match({scheme:s,stage,onPick}:Props){
+  const [cube,set]=useState<Cube>()
+  const [reset,restart]=useState(0)
+  const Picker={eo:Direction,lr:Sides,ep:Finish}[stage]
+  return <section className="edge-help ed-match" aria-label="按实物选图">
+    <div className="ed-body">
+      <div className="ed-line"><strong>{cube?'按你选的图来做':'对照手里的魔方选图'}</strong>
+        <button className="ed-back" onClick={()=>{set(undefined);restart(reset+1)}}>{cube?'重新选图':'重新观察'}</button></div>
+      {cube?<><EdgePlan cube={cube} scheme={s} stage={stage}/><MoveKey/></>:<>
+        <Look scheme={s} stage={stage}/>
+        <Picker key={reset} s={s} select={onPick??set}/>
+      </>}
     </div>
-    <Form key={`${s.D}${s.L}-${reset}`} s={s}/>
-  </div>
+  </section>
+}
+export function EdgeHelp(props:Props){
+  return <Match key={props.stage+props.scheme.D+props.scheme.L} {...props}/>
 }

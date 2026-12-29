@@ -10,6 +10,7 @@ import { lessonNames, lessonUrl, type LessonId } from './learning'
 import type { Settings } from './Library'
 import { read, record, write, levels, type Level } from './progress'
 import { describeMove } from './setup'
+import { isEdge } from './edgeStudy'
 import { EdgeHelp } from './EdgeHelp.tsx'
 import { BridgeLookupView } from './BridgeLookupView'
 
@@ -27,17 +28,17 @@ function CornerHelp({scheme,unit}:{scheme:Scheme;unit:'orient'|'permute'}){
     {!formula.moves.length?<p>{orient?'四个角的'+scheme.U+'色都朝上了，可以看侧面了。':'四面都成对了。只转顶层，让两边的角和下面的桥对齐。'}</p>:<>
       {prep&&<b>先转 {first.moves[0]}，{describeMove(first.moves[0])}。</b>}
       <p>{start?(start.count?'有 '+start.count+' 个角的'+scheme.U+'色朝上。':'四张'+scheme.U+'色贴纸都在侧面。')+'看左前上角的'+scheme.U+'色贴纸，它应该朝'+directions[start.target]+'。现在做一遍小鱼 S。':
-        pairs.length?'看左面，最上排两头应该是同一种颜色。做一遍 J，把右边两个角换过来。':'保持现在的拿法，先做一遍 J。做完只要能找到一对，就做对了。'}</p>
+        pairs.length?'看左面，最上排两头应该是同一种颜色。做一遍 J-perm，把右边两个角换过来。':'保持现在的拿法，先做一遍 J-perm。做完只要能找到一对，就做对了。'}</p>
       <code>{formula.moves.join(' ')}</code>
       <p>{orient?'再数一遍，四个角的'+scheme.U+'色都朝上就可以停了。还有没翻好的角，就重新选图。':
-        pairs.length?'再看一圈，四面应该都有一对了。最后把顶层转到和桥对齐。':'把新出现的一对转到左手边，再做一遍 J，四面就都有一对了。'}</p>
-      <a href={orient?'#cards/o-s':'#cards/j'}>慢放{orient?'小鱼 S':'邻换 J'} 的手法 →</a>
+        pairs.length?'再看一圈，四面应该都有一对了。最后把顶层转到和桥对齐。':'把新出现的一对转到左手边，再做一遍 J-perm，四面就都有一对了。'}</p>
+      <a href={orient?'#cards/o-s':'#cards/j'}>慢放{orient?'小鱼 S':'J-perm'} 的手法 →</a>
     </>}
   </div>
 }
 
 function Help({scheme,id}:{scheme:Scheme;id:SolveStep}){
-  if(id==='eo'||id==='lr'||id==='ep')return <EdgeHelp scheme={scheme} stage={id}/>
+  if(isEdge(id))return <EdgeHelp scheme={scheme} stage={id}/>
   if(id==='orient'||id==='permute')return <CornerHelp scheme={scheme} unit={id} key={id}/>
   const side=id.startsWith('r')?scheme.R:scheme.L
   const depth=id.endsWith('b')?scheme.B:scheme.F
@@ -54,8 +55,8 @@ export function Rescue({scheme,id,pause}:{scheme:Scheme;id:LessonId;pause:()=>vo
   const [loaded,setLoaded]=useState(false)
   const stage=solveSteps.find(s=>s===id)
   return <details className="rescue">
-    <summary onClick={()=>{pause();setLoaded(true)}}>我的实物不一样</summary>
-    <p>不用先复原。保持{scheme.D}底、{scheme.L}左、{scheme.F}前，按你手里的位置判断，不要照抄示例。</p>
+    <summary onClick={()=>{pause();setLoaded(true)}}>我的实物不一样{isEdge(id)&&'，按图选择'}</summary>
+    {!isEdge(id)&&<p>不用先复原。保持{scheme.D}底、{scheme.L}左、{scheme.F}前，按你手里的位置判断，不要照抄示例。</p>}
     {stage&&loaded?<Help scheme={scheme} id={stage}/>:!stage&&<a href="#learn/solo">从自己的乱方开始 →</a>}
   </details>
 }

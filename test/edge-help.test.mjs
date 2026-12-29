@@ -7,7 +7,9 @@ import { createServer } from 'vite'
 import { apply, complete, find, schemes, solved, standard, turn } from '../app/cube.ts'
 import { seq } from '../app/course.ts'
 import { eoHelp, epHelp, lrHelp } from '../app/edgeHelp.ts'
-import { eoDone, eoState, lrDone } from '../app/lse.ts'
+import {milestone,samples,layouts,finishes,recognize} from '../app/edgeStudy.ts'
+import {eoExample,eoReady,epOrder,route} from '../app/prototype/flow.ts'
+import { eoDone, eoState, lrDone, epDone } from '../app/lse.ts'
 
 // Generate real sticker states independently of the helper's route choices.
 function examples(observe,actions){
@@ -103,7 +105,7 @@ test('24 种持方各 20 个固定种子打乱，逐段重读实物并连解',()
   }
 })
 
-test('组件：换持方清空、误选拦截、中心归正后重读四棱',async t=>{
+test('组件：按图选六棱，换持方清空，重复点选可撤销，四棱只需选前面两条',async t=>{
   const dom=new JSDOM('<div id="root"></div>')
   const {window}=dom
   Object.assign(globalThis,{window,document:window.document,IS_REACT_ACT_ENVIRONMENT:true})
@@ -113,37 +115,101 @@ test('组件：换持方清空、误选拦截、中心归正后重读四棱',asy
   t.after(async()=>{act(()=>root.unmount());await vite.close();window.close()})
   const {EdgeHelp}=await vite.ssrLoadModule('/EdgeHelp.tsx')
   const show=(stage,scheme=standard)=>act(()=>root.render(createElement(EdgeHelp,{stage,scheme})))
-  const pick=(i,value)=>act(()=>{
-    const el=document.querySelectorAll('select')[i]
-    el.value=value
-    el.dispatchEvent(new window.Event('change',{bubbles:true}))
-  })
+  const el=sel=>document.querySelector(sel)
+  const click=sel=>act(()=>el(sel).click())
   const text=()=>document.body.textContent
   show('eo')
-  pick(0,'fb')
-  assert.equal(document.querySelectorAll('li').length,3)
-  act(()=>document.querySelector('input').click())
-  assert.match(text(),/偶数/)
+  assert.ok(!el('select,input'))
+  click('[data-axis=fb]')
+  click('[data-top="0"]')
+  assert.equal(document.querySelectorAll('[data-bad]').length,2)
+  click('[data-bad=none]')
+  assert.match(text(),/顶中心/)
+  assert.equal(el('code').textContent,'M')
+  click('.ed-steps button:last-child')
+  assert.ok(el('.ed-change'))
   const s=schemes.find(s=>s.D!==standard.D)
   show('eo',s)
-  assert.equal(document.querySelector(':checked[type=checkbox],.eh-answer'),null)
+  assert.ok(!el('.ed-plan,[data-top]'))
   show('lr',s)
   assert.ok(text().includes(s.U+s.L))
-  pick(0,'DF');pick(1,'DF');pick(2,'F')
-  assert.match(text(),/不能在同一格/)
-  pick(1,'DB')
+  click('[data-place=DF]');click('[data-place=DF]')
+  assert.ok(!el('[aria-pressed=true]'))
+  click('[data-place=DF]');click('[data-place=DB]')
+  assert.ok(el('.ed-main').disabled)
+  click('[data-front=F]');click('.ed-main')
+  assert.match(text(),/两条都藏好了/)
+  click('.ed-steps button:last-child')
   assert.match(text(),/沿对角提起/)
   show('ep')
-  pick(0,'other')
-  assert.match(text(),/调整中心轴/)
-  pick(0,'D')
-  assert.match(text(),/M2/)
-  assert.equal(document.querySelectorAll('select').length,1)
-  pick(0,'U')
-  four.forEach((id,i)=>pick(i+1,id))
+  click('[data-center=other]')
+  assert.match(text(),/六棱方向/)
+  assert.ok(!el('[data-upper]'))
+  click('[data-center=D]')
+  click('[data-upper=UF]')
+  assert.equal(document.querySelectorAll('[data-lower]').length,3)
+  click('[data-lower=DF]')
+  assert.equal(el('code').textContent,'M2')
+  click('.ed-back')
+  click('[data-center=U]')
+  click('[data-upper=UF]')
+  click('[data-lower=DF]')
   assert.match(text(),/可以跳过/)
-  pick(1,'UB')
-  assert.match(text(),/选了两次/)
-  pick(0,'D');pick(0,'U')
-  assert.equal(document.querySelectorAll('select')[1].value,'')
+})
+
+test('顶底图覆盖 64 种方向状态，前面两棱和中心唯一确定所有 24 种收尾',()=>{
+  const all=[0,1,2,3,4].flatMap(n=>layouts(n))
+  assert.equal(new Set(all.map(a=>a.join())).size,32)
+  for(const bad of all)for(const axis of [true,false]){
+    const c=eoExample(bad,axis)
+    assert.equal(eoState(c).axis,axis)
+    assert.deepEqual(eoState(c).bad.sort(),[...bad].sort())
+    const path=route('eo',c)
+    assert.ok(eoDone(path.at(-1).end))
+    for(const [i,step] of path.entries()){
+      const goal=milestone('eo',path,i)
+      if(!goal)continue
+      if(eoReady(step.cube)){
+        assert.equal(eoState(goal.cube).middle.length,4)
+        assert.deepEqual(turn(goal.cube,step.moves.at(-1)),step.end)
+      }else{
+        assert.ok(eoReady(goal.cube))
+        assert.ok(path.slice(i).some(b=>b.end===goal.cube))
+      }
+    }
+  }
+  for(const flipped of [false,true])for(const top of four){
+    const choices=finishes(top,flipped)
+    assert.equal(new Set(choices.map(q=>q.order[2])).size,3)
+    for(const {cube,order} of choices){
+      assert.equal(eoState(cube).top,flipped?'D':'U')
+      assert.equal(order[0],top)
+      assert.deepEqual(epOrder(cube),order)
+      const path=route('ep',cube)
+      assert.ok(epDone(path.at(-1).end))
+      for(const [i,step] of path.entries()){
+        const goal=milestone('ep',path,i)
+        if(!goal)continue
+        const order=epOrder(goal.cube)
+        if(order[2]!=='DF')assert.equal(order[0],'DF')
+        else assert.equal(order[1],'DB')
+      }
+    }
+  }
+})
+
+test('三阶段十二个例题的每组图解都来自实际动作，目标在所有持方下不变',()=>{
+  for(const [stage,done] of [['eo',eoDone],['lr',lrDone],['ep',epDone]]){
+    for(const {cube} of samples(stage))for(const scheme of schemes){
+      assert.ok(recognize(stage,cube,scheme))
+      let c=cube
+      for(const step of route(stage,c,scheme)){
+        assert.deepEqual(c,step.cube)
+        c=apply(c,step.moves)
+        assert.deepEqual(c,step.end)
+        assert.doesNotMatch(step.why+step.aim+step.body,/undefined/)
+      }
+      assert.ok(done(c))
+    }
+  }
 })

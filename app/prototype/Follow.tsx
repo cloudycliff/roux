@@ -10,7 +10,10 @@ import {describeMove} from '../setup'
 import {CornerMatch} from '../CornerMatch'
 import {bridgesByStep,observation} from '../bridgeLookup'
 import {example} from './bridgePlan'
-import {EoRead,LrRead,EpRead} from './Observe'
+import {EdgeGuide,GoalDiagram} from '../EdgeGuide'
+import {EdgeChange} from '../EdgeDiagram'
+import {EdgeHelp} from '../EdgeHelp.tsx'
+import {isEdge} from '../edgeStudy'
 import {route,stages,units,type Flow,type Unit} from './flow'
 
 const plain={focus:false,labels:false,xray:false,trail:false}
@@ -35,23 +38,7 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
   const proceed=(c:Cube)=>go({unit,beats:route(unit,c)},false)
   let model=scene.cube,focus=b?.focus??[],pick:((id:string,f:Face)=>void)|undefined
   let title=b?.title,why=b?.why,body=b?.body,controls:ReactNode
-  let reader:ReactNode
-  if(!b&&unit==='ep'){
-    reader=<EpRead proceed={proceed}/>
-    title='剩下四棱，先别急着转'
-    why='确认两侧九格已同色、顶角归位。只读中层四条棱，顶面前后各一条，底面前后各一条。'
-    body='按原来的前后来读。先记顶中心，再点上前、上后、下前的两色。下后会自动补出。'
-  }else if(!b&&unit==='lr'){
-    reader=<LrRead proceed={proceed}/>
-    title='找橙白、橙黄两条顶棱'
-    why='它们分别要回到左、右两个同色角中间。看颜色找棱，别跟着中心改变拿法。'
-    body='先点橙白棱，再点橙黄棱。最后读正面顶排两端角块朝前的颜色。图示只跟踪这两棱和四角。'
-  }else if(!b&&unit==='eo'){
-    reader=<EoRead proceed={proceed}/>
-    title='六棱方向，先数坏棱'
-    why='看顶面四条棱和底面前后两条棱。朝上或朝下的格子是红或橙，就是好棱。其余是坏棱。'
-    body='不看棱的侧面。翻看底面时记住原来的前后方向。下前紧挨蓝色那一端。'
-  }else if(!b&&(unit==='rd'||unit==='rf'||unit==='rb')){
+  if(!b&&(unit==='rd'||unit==='rf'||unit==='rb')){
     const ids=bridgesByStep[unit],corner=picks.length===1&&ids.length===2
     const ready=picks.length===ids.length
     const chosen=picks.length?example(unit,picks):undefined
@@ -96,8 +83,9 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
     <div className="vline vprogress"><button onClick={back}><ArrowLeft/>上一步</button><strong>{units[unit]} {beats&&' · '+(cursor+1)+' / '+beats.length}</strong><button onClick={reset}>重新开始</button></div>
     {(unit==='orient'||unit==='permute')&&<CornerGuide scheme={standard} section={'live-'+unit}
       initial={b?shapeOf(b.cube):unit==='permute'?'J':'U'} collapsed={choosing||!!cursor||!!beats&&!full}/>}
-    {choosing?<CornerMatch unit={unit} scheme={standard} onPick={proceed}/>:<div className="vwork">
-      <section className="vvisual">{reader??<>
+    {isEdge(unit)&&<EdgeGuide key={unit} stage={unit} scheme={standard} section="live"/>}
+    {!b&&isEdge(unit)?<EdgeHelp stage={unit} scheme={standard} onPick={proceed}/>:choosing?<CornerMatch unit={unit} scheme={standard} onPick={proceed}/>:<div className="vwork">
+      <section className="vvisual">
         <div className="vline"><span>{unit==='orient'||unit==='permute'?'顶角 · 只看橙色与同色对':full?'实物推算':'局部示意'} · 红底白左</span><ResetView reset={()=>setCamera(home)}/></div>
         <div className={'vmodel'+(pick&&!picks.length?' selecting':'')}>
           <CubeView small cube={model} camera={camera} onCamera={setCamera} scheme={standard} progress={scene.progress} move={scene.move}
@@ -110,8 +98,11 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
         {!!moves.length&&<Transport p={p} moves={moves} showMoves>
           {action?<>{b?.cues?.[Math.floor(p.time)]} {describeMove(action)}</>:'已播完 · 请核对实物'}
         </Transport>}
-      </>}</section>
-      <section className="vquestion"><small>{full?'同一颗魔方 · 跟练':'看图跟练'}　/　{units[unit]}</small><h1>{title}</h1><p className="vwhy">{why}</p><p>{body}</p></section>
+      </section>
+      <section className="vquestion"><small>{full?'同一颗魔方 · 跟练':'看图跟练'}　/　{units[unit]}</small><h1>{title}</h1><p className="vwhy">{why}</p><p>{body}</p>
+        {isEdge(unit)&&beats&&<GoalDiagram stage={unit} scheme={standard} steps={beats} index={cursor}/>}
+        {isEdge(unit)&&b&&b.moves.length>0&&<EdgeChange stage={unit} s={standard} before={b.cube} after={b.end}/>}
+      </section>
       <section className="voptions">{controls}{msg&&<p role="alert" className="verror">{msg}</p>}</section>
     </div>}
   </main>
