@@ -1,6 +1,7 @@
+import {ViewBar,ResetView,Transport} from './CubeControls'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Box, Check, Pause, Play, RotateCcw, StepBack, StepForward } from 'lucide-react'
-import { CubeView, home, type Camera } from './CubeView'
+import { ArrowLeft, ArrowRight, Box, Check, Play } from 'lucide-react'
+import { CubeView, type Camera } from './CubeView'
 import { Header } from './controls'
 import { PhysicalSetup } from './PhysicalSetup'
 import { apply, at, solved, timeline, type Face, type Scheme } from './cube'
@@ -117,40 +118,24 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
           <div className="stage">
             <div className="stage-top row">
               <span>{scheme.D}底 · {scheme.L}左 · {scheme.F}前</span>
-              <button className="reset" onClick={()=>setCamera(home)}><RotateCcw/>回正面</button>
+              <ResetView reset={()=>setCamera(target.angle)}/>
             </div>
             <div className="models">
               <CubeView {...scene} scheme={scheme} camera={camera} onCamera={setCamera}
                 onPick={picker?setPiece:undefined} targets={targets}
                 aids={{focus:!allColors&&!(complete&&id==='ep'),trail:!map&&!follow,labels:false,xray:false}}/>
             </div>
-            <div className="row view-row">
+            <ViewBar camera={camera} setCamera={setCamera}>
               <span>拖动换视角</span>
-              <div className="views">
-                <button onClick={()=>setCamera(target.angle)}>推荐角度</button>
-                <button onClick={()=>setCamera([-34,-55])}>看底面</button>
-                {!!targets.length&&!picker&&!(complete&&id==='ep')&&<button onClick={()=>setAllColors(!allColors)}>{allColors?'只看目标':'显示整方'}</button>}
-              </div>
-            </div>
+              {!!targets.length&&!picker&&!(complete&&id==='ep')&&<button className="link" onClick={()=>setAllColors(!allColors)}>{allColors?'突出目标':'显示原色'}</button>}
+            </ViewBar>
           </div>
           {picker?<PiecePicker scheme={scheme} piece={piece} pick={p=>{setPiece(p);setCamera(lesson.angle)}}/>:
             moves.length>0?<div className="first-player" data-step={step}>
-              <div className="row">
-                <button aria-label="上一手" disabled={p.time<=0} onClick={()=>p.step(-1)}><StepBack/>退一手</button>
-                <button className="primary" onClick={play}>
-                  {p.playing?<><Pause/>暂停</>:<><Play/>{complete?'重播':map||follow?'播放下一段':'播放'}</>}
-                </button>
-                <button aria-label="下一手" disabled={complete} onClick={()=>p.step(1)}>下一手<StepForward/></button>
-              </div>
-              <p>{step} / {p.end} 手　{map?segment.title:move?
-                <>{Number.isInteger(p.time)?'接着做':'正在转'} <b>{move}</b> · {describeMove(move)}</>:'示例完成，核对右侧或下方的检查点。'}</p>
-              {follow&&<p className="follow-status">{segment.title} · {p.time===segment.to?segment.why:'这段结束时会自动停下。'}</p>}
-              <div className="row">
-                <button onClick={()=>{p.seek(0);setCamera(lesson.angle)}}><RotateCcw/>回到起点</button>
-                <label>速度 <select aria-label="演示速度" value={p.speed} onChange={e=>p.setSpeed(Number(e.target.value))}>
-                  {[.25,.5,.75,1].map(v=><option key={v} value={v}>{v}×</option>)}
-                </select></label>
-              </div>
+              <Transport p={p} moves={moves} showMoves playSegment={map||follow?play:undefined}>
+                {map?segment.title:move?<>{Number.isInteger(p.time)?'接着做':'正在转'} <b>{move}</b> · {describeMove(move)}</>:'示例完成，核对右侧或下方的检查点。'}
+                {follow&&<p className="follow-status">{segment.title} · {p.time===segment.to?segment.why:'这段结束时会自动停下。'}</p>}
+              </Transport>
             </div>:<p className="still">对照中心的颜色，转动整颗实物找到相同的拿法。</p>}
         </div>
         <section className="panel first-notes">

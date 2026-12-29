@@ -46,7 +46,7 @@ test('停点接管：对齐到整步，撤销重做和换路，保留示范，�
   assert.equal($('.checkpoint .history span').textContent,'U2')
   click('.checkpoint [title="撤销"]');tick(15)
   moves(["U'"],click,tick,'.checkpoint ')
-  assert.equal($('.checkpoint [title="重做"]'),null)
+  assert.equal($('.checkpoint [title="重做"]').disabled,true)
   click('[aria-label="关闭接管"]')
   go('#home');go('#eo/compare')
   click('.take-over')

@@ -1,6 +1,7 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Box, Hand, RotateCcw, X } from 'lucide-react'
+import { Box, Hand, X } from 'lucide-react'
 import { apply, complete, solved, type Move, type Scheme } from './cube'
 import { home, CubeView } from './CubeView'
 import { Manual } from './controls'
@@ -66,10 +67,11 @@ function Trial({scheme,setup,storageKey,evaluate,prefix=[],compare,close}:Props&
         <div className="viewer">
           <div className="stage">
             <div className="stage-top row"><b>{drag?'拖贴纸转层':'拖动看背面'}</b>
-              <button className="reset" onClick={()=>setCam(home)}><RotateCcw/>复位视角</button></div>
+              <ResetView reset={()=>setCam(home)}/></div>
             <div className="models"><CubeView cube={trial.cube} camera={cam} onCamera={setCam} scheme={scheme}
               progress={trial.fraction} move={pending} targets={[]} aids={{focus:false,trail:false,xray:false,labels:false}}
               onTurn={drag&&!pending?m=>{setCheck(false);trial.turn(m)}:undefined}/></div>
+            <ViewBar camera={cam} setCamera={setCam}/>
           </div>
           <Manual extended history={moves} busy={!!pending} drag={drag} toggleDrag={()=>setDrag(!drag)}
             turn={m=>{setCheck(false);trial.turn(m)}} undo={()=>{setCheck(false);trial.undo()}}

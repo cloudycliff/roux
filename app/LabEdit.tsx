@@ -1,5 +1,6 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useMemo, useState } from 'react'
-import { Check, Hand, RotateCcw } from 'lucide-react'
+import { Check, Hand } from 'lucide-react'
 import { solved, timeline, type Cube, type Move, type Scheme } from './cube'
 import { CubeView, type Camera } from './CubeView'
 import { Manual } from './controls'
@@ -64,7 +65,7 @@ export function TurnEditor({id,scheme,field,program,start,step,camera,onCamera,c
       <div className="stage">
         <div className="row stage-top">
           <b>手动编辑 · {fieldNames[field]}</b>
-          <button className="reset" onClick={()=>onCamera([-34,27])}><RotateCcw/>复位视角</button>
+          <ResetView reset={()=>onCamera([-34,27])}/>
         </div>
         <div className="models">
           <CubeView camera={camera} onCamera={onCamera} scheme={scheme} cube={trial.cube}
@@ -72,6 +73,7 @@ export function TurnEditor({id,scheme,field,program,start,step,camera,onCamera,c
             aids={{focus:true,labels:true,xray:false,trail:true}}
             onTurn={drag&&!pending&&!full?turn:undefined}/>
         </div>
+        <ViewBar camera={camera} setCamera={onCamera}/>
         <div className="lab-caption">{drag?'拖贴纸转层，拖空白处换视角':'拖动只换视角，点下方按键转层'} · {history.length} 手</div>
       </div>
       <Manual extended busy={!!pending} history={history} drag={drag} toggleDrag={()=>setDrag(!drag)}

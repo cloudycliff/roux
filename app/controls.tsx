@@ -1,8 +1,8 @@
-import { useContext, useEffect, useRef, useState } from 'react'
+import { useContext, useRef, useState } from 'react'
 import { CourseNav, CurrentPath } from './CourseNav'
-import { ArrowLeft, Check, ChevronDown, CircleHelp, Pause, Play, Redo2, Repeat, Rewind, RotateCcw, StepBack, StepForward, Undo2, X } from 'lucide-react'
-import { colors, directions, faces, layerNames, schemes, standard, type Scheme, type Color, type Move } from './cube.ts'
-import type { Player } from './player.ts'
+import { Check, ChevronDown, CircleHelp, X } from 'lucide-react'
+import { colors, directions, faces, schemes, standard, type Scheme, type Color } from './cube.ts'
+export {Transport,Manual} from './CubeControls'
 
 export function Dot({color}:{color:Color}) {
   return <span aria-hidden className="dot" style={{backgroundColor:colors[color]}}/>
@@ -66,64 +66,4 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
     </dialog>
     <CourseNav/>
   </>
-}
-
-export function Transport({p,moves}:{p:Player,moves:Move[]}) {
-  const percent=100*p.time/p.end
-  return <div className="transport">
-    <div className="scrub">
-      <div className="track"><div style={{width:`${percent}%`}}/>
-        {moves.slice(1).map((_,i)=><i key={i} style={{left:`${100*(i+1)/p.end}%`}}/>)}
-      </div>
-      <input aria-label="转动时间轴" type="range" min="0" max={p.end} step=".001" value={p.time}
-        onPointerDown={p.pause} onChange={e=>p.seek(Number(e.target.value))}/>
-    </div>
-    <div className="row playback">
-      <button className="icon" title="上一手" aria-label="上一手" disabled={p.time===0} onClick={()=>p.step(-1)}><StepBack/></button>
-      <button className="play" aria-label={p.playing?'暂停':'播放'} onClick={()=>p.playing?p.pause():p.play()}>
-        {p.playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}
-      </button>
-      <button className="icon" title="下一手" aria-label="下一手" disabled={p.time===p.end} onClick={()=>p.step(1)}><StepForward/></button>
-      <span className="count">{Math.max(1,Math.ceil(p.time))} / {p.end} 手</span>
-      <button className="icon" title="从当前位置倒放" aria-label="倒放" aria-pressed={p.reverse} onClick={()=>p.reverse?p.pause():p.play(true)}><Rewind/></button>
-      <button className="icon" title="循环播放" aria-label="循环播放" aria-pressed={p.loop} onClick={()=>p.setLoop(!p.loop)}><Repeat/></button>
-      <label className="speed"><select aria-label="播放速度" value={p.speed} onChange={e=>p.setSpeed(Number(e.target.value))}>
-        {[.1,.25,.5,.75,1].map(v=><option key={v} value={v}>{v}×</option>)}
-      </select><ChevronDown/></label>
-    </div>
-  </div>
-}
-
-type ManualProps={
-  history:Move[], busy:boolean, turn:(m:Move)=>void, undo:()=>void, redo?:()=>void, reset:()=>void,
-  back:()=>void, drag:boolean,toggleDrag:()=>void,extended?:boolean,backLabel?:string
-}
-export function Manual({history,busy,turn,undo,redo,reset,back,drag,toggleDrag,extended,backLabel='回演示'}:ManualProps) {
-  const [suffix,setSuffix]=useState<''|"'"|'2'>('')
-  useEffect(()=>{
-    const handle=(e:KeyboardEvent)=>{
-      if(e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]:not(.checkpoint)')||
-        (e.target instanceof HTMLElement&&e.target.matches('select,input,textarea')))return
-      const layer=layerNames.find(l=>l===e.key.toUpperCase())
-      if(layer&&!busy)turn(`${layer}${e.shiftKey?"'":suffix}`)
-    }
-    window.addEventListener('keydown',handle)
-    return ()=>window.removeEventListener('keydown',handle)
-  },[busy,turn,suffix])
-  return <div className="manual">
-    <div className="row">
-      <div className="segment">{(['',"'","2"] as const).map((s,i)=>
-        <button key={s} aria-pressed={s===suffix} onClick={()=>setSuffix(s)}>{['顺转','逆转','半转'][i]}</button>)}</div>
-      <button className="subtle" onClick={toggleDrag}>{drag?'改为转视角':'改为拖贴纸'}</button>
-    </div>
-    <div className="keys">{(extended?[...layerNames,'r','z'] as const:layerNames).map(l=>
-      <button disabled={busy} key={l} onClick={()=>turn(`${l}${suffix}`)}>{l}{suffix}</button>)}</div>
-    <div className="row history">
-      <span title={history.join(' ')}>{history.length>8?'… ':''}{history.slice(-8).join(' ')||'还没有转动'}</span>
-      <button disabled={busy||!history.length} onClick={undo} title="撤销"><Undo2/>撤销</button>
-      <button onClick={reset}><RotateCcw/>重试</button>
-      <button onClick={back}><ArrowLeft/>{backLabel}</button>
-      {redo&&<button disabled={busy} onClick={redo} title="重做"><Redo2/>重做</button>}
-    </div>
-  </div>
 }

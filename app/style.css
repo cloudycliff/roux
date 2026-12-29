@@ -257,3 +257,61 @@ dialog p {font-size:14px;margin:10px 0}
   .dialog-body {padding:18px}
   .face-list div {flex:1 1 28%;justify-content:center}
 }
+
+/* One control surface for guided playback, examples and free practice. */
+.cube-views.view-row {
+  width:100%;min-width:0;display:grid;justify-items:center;gap:4px;padding:4px 10px 9px;
+  container-type:inline-size
+}
+.cube-views .views {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,410px);
+  background:#ffffffd9;border:1px solid #d6e6e1;border-radius:12px;padding:3px;gap:2px;margin:0
+}
+.cube-views .views.more-views {grid-template-columns:repeat(4,minmax(0,1fr))}
+.cube-views.view-row .views button {
+  padding:0;min-height:36px;white-space:nowrap;font-size:13px;color:#365e58;gap:1px;border-radius:8px
+}
+.cube-views .views button svg {width:13px}
+.cube-views .views button[aria-expanded=true] svg {transform:rotate(180deg)}
+.cube-views.view-row .views button:is([aria-pressed=true],[aria-expanded=true]) {background:#dcf3ec;color:#006454;box-shadow:none;font-weight:700}
+.cube-views .view-info {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#496965}
+.cube-views .view-info button {min-height:30px;padding:2px 6px;font-size:13px;color:var(--green)}
+.cube-views .view-info:empty {display:none}
+button.cube-reset.reset {flex-shrink:0;min-height:36px;border-radius:10px;padding:0 10px;font-size:13px;color:#345954;gap:6px}
+.cube-transport.transport {width:100%;min-width:0;padding:6px clamp(10px,2vw,22px) 13px;container-type:inline-size;background:white}
+.cube-transport .cube-position {display:flex;align-items:center;gap:8px}
+.cube-position .scrub {flex:1;min-width:0}
+.cube-position .count {font-size:13px;margin:0}
+.cube-transport.transport .playback {display:flex;flex-wrap:nowrap;gap:4px;justify-content:space-between;margin:3px auto;max-width:450px}
+.cube-transport .playback button {min-width:0;flex:1 1 38px;max-width:46px;min-height:40px;height:40px;padding:0;color:#365e58}
+.cube-transport .playback button[aria-pressed=true] {color:var(--green);background:var(--pale)}
+.cube-transport .playback button.play {color:white;background:var(--green);flex:1.5 0 auto;white-space:nowrap;width:auto;max-width:none;gap:6px;font-size:14px;padding:0 14px;border-radius:12px}
+.cube-transport .playback button.play:hover {background:#006456}
+.cube-transport .playback svg {width:18px;height:18px}
+.cube-transport .speed select {font-size:13px;height:38px;padding:0 24px 0 8px}
+.cube-transport .speed svg {width:14px;right:5px}
+.cube-moves {display:flex;position:relative;gap:4px;overflow-x:auto;scrollbar-width:thin;max-width:100%;width:max-content;margin:6px auto 0;padding:2px}
+.cube-transport .cube-moves button {min-width:35px;min-height:35px;padding:0 6px;flex-shrink:0;background:#f1f6f4;color:#385954;font:600 15px Consolas,monospace}
+.cube-transport .cube-moves button[aria-current=step] {background:#daf2e9;color:#006551;box-shadow:inset 0 0 0 1px #4ea792}
+.cube-transport .cube-cue {margin:6px auto 0;text-align:center;color:#46655f;font-size:13px;line-height:1.5}
+.cube-manual.manual {container-type:inline-size}
+.cube-manual.manual .keys {display:flex;gap:4px;flex-wrap:wrap}
+.cube-manual.manual .keys button {min-width:0;flex:1 0 35px;padding:0;font:600 16px Consolas,monospace;color:#20564d}
+.cube-manual.manual .history button {padding-inline:6px;white-space:nowrap;gap:3px;font-size:13px}
+.cube-manual.manual .segment button,.cube-manual.manual .subtle {min-height:36px;padding:4px 9px;font-size:13px}
+.cube-manual.manual .segment button[aria-pressed=true] {background:white;color:var(--green)}
+@container (max-width:380px) {
+  .cube-views.view-row .views button {font-size:12px}
+  .cube-transport.transport .playback {gap:1px}
+  .cube-transport .playback button.play {font-size:13px;padding-inline:10px;gap:4px}
+  .cube-transport .speed select {padding:0 17px 0 5px;font-size:12px}
+  .cube-transport .speed svg {right:2px}
+  .cube-manual.manual .keys button {flex-basis:14%}
+  .cube-manual.manual .history span {flex-basis:100%}
+}
+@container (max-width:285px) {
+  .cube-views.view-row .views {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cube-transport .playback svg {width:15px}
+  .cube-transport .playback button.play {padding-inline:6px}
+  .cube-manual.manual .history button {flex:auto}
+}

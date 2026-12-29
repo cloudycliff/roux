@@ -2,11 +2,9 @@
 .soloCard{margin:auto;max-width:680px;background:white;border:1px solid var(--line);border-radius:22px;padding:clamp(16px,4vw,36px);display:grid;gap:14px}
 .soloCard a{color:var(--accent);font-weight:600}
 .soloCard label{font-size:14px;line-height:1.7}
-.soloSteps,.soloKeys{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;font-size:13px;text-align:center}
+.soloSteps{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;font-size:13px;text-align:center}
 .soloSteps span{padding:7px 0;background:#eff5f4;border-radius:7px}
 .soloSteps span[aria-current]{background:var(--accent);color:#fff}
-.soloKeys{grid-template-columns:repeat(7,1fr);margin-block:8px}
-.soloKeys button{background:#eff6f5;padding:2px}
 .soloPlay{min-width:0}
 .soloPlay .cube{height:clamp(190px,32vh,330px);background:#eff5f4;border-radius:14px}
 .vapp .reviewReturn{display:flex;position:sticky;z-index:4;top:0;width:100%;border-radius:0}
@@ -31,9 +29,7 @@
 .fentry{width:min(1120px,94%);margin:14px auto}
 .fentry summary{padding:14px;color:#006f61;cursor:pointer;font-weight:600}
 .fentry p{padding:10px 0}
-.follow .vplayer>div:nth-child(2) button{padding-inline:10px}
-.follow .vquestion,.follow .vplayer,.follow .vvisual{min-width:0}
-.follow .vangles{flex-wrap:wrap;justify-content:center}
+.follow .vquestion,.follow .vvisual{min-width:0}
 .follow .vvisual .cube [data-picked] path:last-child{stroke-width:3px}
 .vapp{min-height:100dvh;background:#f3f6f4;color:#153539;padding-bottom:94px;--accent:#006f61;--line:#dae6e2;font-family:"Microsoft YaHei",system-ui,sans-serif}
 .vapp button,.vfile{min-height:40px;line-height:1.45;color:var(--accent);padding:6px 12px;cursor:pointer;font-size:14px;font-weight:600}
@@ -41,7 +37,7 @@
 .vapp button.vmain{background:var(--accent);color:white;border-radius:12px;min-height:48px;font-size:15px;padding:10px 20px}
 .vapp button.vmain:hover{background:#005449}
 .vapp button.voutline,.vfile{border:1px solid #bfd8d0;border-radius:11px;background:white;display:flex;align-items:center;justify-content:center;gap:8px}
-.vapp .vline,.vline b,.vhead a,.vhold,.vhold span,.vprogress div,.vprogress span,.vangles,.vgoal,.vplayer>div,.vswitch,.vpalette{display:flex;align-items:center;gap:8px}
+.vapp .vline,.vline b,.vhead a,.vhold,.vhold span,.vprogress div,.vprogress span,.vgoal,.vswitch,.vpalette{display:flex;align-items:center;gap:8px}
 .vapp .vline{justify-content:space-between}
 .vapp small{font-size:13px;font-weight:400;color:#59716e;line-height:1.65}
 .vapp p{font-size:16px;line-height:1.8;color:#405d5c}
@@ -67,12 +63,7 @@
 .vvisual>.vline{width:100%;font-size:13px;color:#456563}
 .vvisual .cube{height:100%}
 .vmodel{width:100%;height:clamp(278px,40vh,416px);margin:auto}
-.vangles{background:#ffffffc9;border:1px solid #d5e3df;padding:3px;border-radius:12px;gap:1px}
-.vangles button{padding:3px 10px;min-height:34px;font-size:13px}
 .vvisual small button{display:inline-flex;font-size:13px}
-.vplayer{width:min(100%,374px);display:grid;gap:6px;text-align:center}
-.vplayer>div{justify-content:center}
-.vplayer button[aria-current=true]{background:#fff}
 .vquestion{grid-area:question;padding:32px 36px 0}
 .vquestion small,.vgoal small{color:var(--accent);font-weight:600;letter-spacing:.04em}
 .voptions{grid-area:options;display:flex;flex-direction:column;gap:9px;padding:22px 36px}
@@ -90,7 +81,6 @@
 .vapp .vwhy{color:#086454;font-weight:600;line-height:1.55;margin:0 0 8px}
 .vvisual>.vline button{padding-inline:6px}
 .vvisual>.vline{flex-wrap:wrap;gap:2px}
-.vplayer>div:nth-child(2){display:flex;flex-wrap:wrap}
 @media(max-width:480px){.vgoal{padding:6px;gap:6px}.vgoal .cube{width:68px;height:66px}.vgoal strong{font-size:13px}}
 .vtip,.vapp .verror{padding:12px 14px;background:#fff6e1;border-radius:12px}
 .vapp .verror{font-size:14px;color:#923f10}
@@ -147,7 +137,7 @@
 .vflip .cube{width:136px;height:123px;cursor:default}
 .vflip button{padding:0}
 .vapp:has(.vveil){overflow:hidden}
-.vapp .vvisual:has(.vplayer) .vmodel{max-height:330px}
+.vapp .vvisual:has(.cube-transport) .vmodel{max-height:330px}
 @media(min-width:851px) and (max-height:910px){
  .vapp{height:calc(100dvh - 61px);min-height:0;padding-bottom:15px}
  .vprogress{padding:10px 0}
@@ -185,7 +175,6 @@
  .vlesson .vmodel{height:210px}
  .vlesson .voptions{order:2;padding:12px;gap:7px}
  .vlesson .vgoal{order:1;margin:8px 12px 0}
- .vangles button{min-height:36px;padding:3px 8px;font-size:12px}
  .vvisual small{font-size:12px}
  .vlesson .voptions .vlayer{padding:6px;gap:4px}
  .vlesson .vlayer svg{height:42px;width:46px}
@@ -198,12 +187,10 @@
  .vapp{height:calc(100dvh - 58px);min-height:0;padding-bottom:18px;scroll-padding-bottom:18px}
  .vveil{height:100dvh}
  .vlesson .vmodel{height:clamp(168px,23vh,225px)}
- .vvisual:has(.vplayer){gap:2px;padding-block:0 8px}
- .vvisual:has(.vplayer) .vmodel{height:clamp(152px,21vh,220px)}
- .vplayer{gap:2px}
- .vplayer>div:nth-child(2) button{min-height:29px}
+ .vvisual:has(.cube-transport){gap:2px;padding-block:0 8px}
+ .vvisual:has(.cube-transport) .vmodel{height:clamp(152px,21vh,220px)}
 }
-@media(max-width:375px){.vhold i{display:none}.vprogress div{gap:4px}.vprogress button{font-size:11px}.vangles button{padding:3px 6px}.vhead img{display:none}.vlesson .voptions{padding:8px}}
+@media(max-width:375px){.vhold i{display:none}.vprogress div{gap:4px}.vprogress button{font-size:11px}.vhead img{display:none}.vlesson .voptions{padding:8px}}
 .vapp.trial{height:100vh;height:100dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .vcontinue{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-size:15px;color:var(--accent)}
 .vapp button,.vframe,.vfile{touch-action:manipulation}
@@ -236,4 +223,13 @@
  .vlesson.modeA .vmodel{margin:0 auto;max-height:330px}
  .vlesson.modeA .voptions:has(.vlayer){display:grid;grid-template-columns:1fr 1fr}
  .vlesson.modeA .voptions:has(.vlayer)>:is(.vlayer,.vhelp,.vtip){grid-column:1/-1}
+}
+.vvisual .cube-views,.soloPlay .cube-views {padding:3px 0}
+.vvisual .cube-transport {border-radius:15px;padding:4px 12px 10px;max-width:520px}
+.soloPlay .cube-manual {padding:6px 0}
+.soloPlay .cube-manual .history span {color:#405b59}
+.vapp .cube-views .view-info small {font-size:13px}
+@media(max-width:720px){
+  .vvisual .cube-transport {padding:2px 8px 8px}
+  .vvisual .cube-views .view-info:has(>small:only-child) {display:none}
 }

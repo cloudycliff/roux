@@ -1,3 +1,4 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Box, Check, Eye, Focus, Hand, Lightbulb, Play, RotateCcw, Scan } from 'lucide-react'
 import { at, timeline } from './cube'
@@ -14,7 +15,6 @@ import { usePlayer } from './player'
 import { usePractice } from './practice'
 import { grade, nextDrill, parseDrill, positionKey, skillNames, studyItems } from './study'
 
-const cameras:[string,Camera][]=[['左前',home],['右前',[36,24]],['俯视',[0,82]],['底面',[-30,-50]],['背面',[147,25]]]
 type Props=Settings&{unit:Unit;group:Unit[];navigate:(href:string)=>void;fresh:()=>void;fromTraining?:boolean}
 
 export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraining}:Props) {
@@ -208,7 +208,7 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
               <button onClick={()=>switchMode('manual')} aria-pressed={manual}><Hand/>自己试</button>
               <button onClick={()=>openSetup(true)} disabled={busy} aria-pressed={real} aria-label="拿实物跟练"><Box/>摆实物</button>
             </div>
-            <button className="reset" aria-label="复位视角" onClick={()=>setCamera(u.camera??home)}><RotateCcw/><span>复位视角</span></button>
+            <ResetView reset={()=>setCamera(u.camera??home)}/>
           </div>
           <div className="models">
             <CubeView scheme={scheme} cube={visible} camera={camera} onCamera={setCamera} callouts={false}
@@ -217,18 +217,18 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
               progress={manual?trial.fraction:demo?scene.progress:0}
               onTurn={manual&&drag&&!busy&&!predicting?m=>{setChecked(false);trial.turn(m)}:undefined}/>
           </div>
-          <div className="view-row row">
-            <span>{real?'屏幕保留题面':manual&&drag?'拖贴纸转层':'拖动只换视角'}</span>
-            <div className="views">{cameras.map(([label,cam])=><button key={label} onClick={()=>setCamera(cam)}
-              aria-pressed={camera[0]===cam[0]&&camera[1]===cam[1]}>{label}</button>)}</div>
-          </div>
+          <ViewBar camera={camera} setCamera={setCamera}>
+            <span>{real?'屏幕保留题面':manual&&drag?'拖贴纸转层':'拖动换视角'}</span>
+          </ViewBar>
         </div>
         {predicting?<div className="still">先根据题面选出顶角大类，再尝试复原。</div>:
           manual?<Manual extended busy={busy} history={history} drag={drag} toggleDrag={()=>setDrag(!drag)}
           turn={m=>{setChecked(false);trial.turn(m)}} undo={()=>{setChecked(false);patch({undone:true});trial.undo()}}
           redo={trial.canRedo?()=>{setChecked(false);trial.redo()}:undefined}
           reset={reset} back={()=>switchMode('observe')} backLabel="回观察"/>:
-          demo?<><div className="move-caption"><b>{scene.move}</b>{describeMove(scene.move!)}</div><Transport p={player} moves={moves}/></>:
+          demo?<Transport p={player} moves={moves} showMoves>
+            {player.time===player.end?'示范完成':<><b>{scene.move}</b> · {describeMove(scene.move!)}</>}
+          </Transport>:
           <div className="still">{real?'用手里的魔方操作，最后自行核对。':asking?
             <button className="link" onClick={reveal}><Play/>先看一遍完整示范</button>:'先在题面找出目标块。'}</div>}
         {!!u.targets.length&&<div className="tools">

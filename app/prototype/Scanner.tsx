@@ -1,3 +1,4 @@
+import {ViewBar,ResetView} from '../CubeControls'
 import {useEffect,useRef,useState} from 'react'
 import {Camera,ImagePlus,ScanLine,X,RefreshCw,Check} from 'lucide-react'
 import {apply,colors,standard,solved,faces,type Color,type Cube,type Face} from '../cube'
@@ -205,6 +206,7 @@ export function Scanner({close,accept,local}:Props){
         }}>第 {j+1} 张 · {['上','左','右'][Math.floor(i/9)]}面 {from} → {to}</button>)}</div>
       </div>}
       <CubeView cube={result.cube} progress={0} camera={cam} onCamera={setCam} scheme={standard} targets={[]} aids={{focus:false,trail:false,labels:false,xray:false}}/>
+      <ViewBar camera={cam} setCamera={setCam}><ResetView reset={()=>setCam([-34,27])}/></ViewBar>
       <button className="vmain" onClick={()=>accept(result.cube,cam)}><Check/>用这颗魔方学习</button>
       <button onClick={()=>setResult(undefined)}>返回修正</button>
     </div>:<div className="vscanGrid">

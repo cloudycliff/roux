@@ -1,3 +1,4 @@
+import {ResetView} from './CubeControls'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Box, Check, Eye, Hand, Play, RotateCcw } from 'lucide-react'
 import { CubeView, home, type Camera } from './CubeView'
@@ -72,7 +73,7 @@ function Checkpoint({route,stage,step,scheme,branch,p,confirming,resume,back}:Ch
         <div className="stage-top row">
           <button className="link" onClick={()=>back(false)}><ArrowLeft/>退出摆题</button>
           <b>摆实物 · {Math.floor(p.time)} / {p.end} 手</b>
-          <button className="reset" aria-label="复位视角" onClick={()=>setCamera(home)}><RotateCcw/><span>复位视角</span></button>
+          <ResetView reset={()=>setCamera(home)}/>
         </div>
         <SolveGrip scheme={scheme} setup={p.time<stages[1].begin+1}/>
         <div className="models">
@@ -269,7 +270,7 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
                 <button onClick={()=>attempt(step)} data-action="trial"><Hand/>自己试</button>
                 <button aria-label="拿实物跟练" aria-pressed={physical} onClick={()=>!physical&&switchMode(true)}><Box/>实物跟练</button>
               </div>
-              <button className="reset" aria-label="复位视角" onClick={()=>setCamera(defaultView)}><RotateCcw/><span>复位视角</span></button>
+              <ResetView reset={()=>setCamera(defaultView)}/>
             </div>
             <SolveGrip scheme={scheme} setup={setup}/>
             <div className="models">

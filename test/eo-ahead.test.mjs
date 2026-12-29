@@ -58,7 +58,7 @@ test('衔接：从进阶入口点选、错误反馈、双路动画、接管、�
   click('.home-help [href="#advanced"]')
   click('.advanced-chapters a[href="#advanced/eo"]')
   assert.equal($('.ahead .transport,.ahead-route'),null)
-  click('.ahead .views button:nth-child(3)')
+  click('.ahead .views button:nth-child(4)')
   pick($('.ahead [data-piece="RU"]'))
   click('.ahead .panel .primary')
   const inputs=document.querySelectorAll('.ahead-inputs select')

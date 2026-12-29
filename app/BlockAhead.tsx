@@ -1,5 +1,6 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { ArrowRight, Box, EyeOff, RotateCcw } from 'lucide-react'
+import { ArrowRight, Box, EyeOff } from 'lucide-react'
 import {
   assessRoute, blockTasks, changed, chapters, coverage, goals, nextLook, parseRoute, positionLabel,
   reported, restoreBlock, shortcut, type BlockTask, type Session,
@@ -217,12 +218,7 @@ function Board({task,state:p,patch,scheme,frames,moves,start,focus,hide,show,int
         <CubeView {...frame} scheme={scheme} camera={camera} onCamera={setCamera} targets={targets}
           onPick={pick} selected={selected} aids={{focus:!!targets.length,labels:true,trail:true,xray:false}}/>
       </div>
-      <div className="ba-camera">
-        <button onClick={()=>setCamera(home)}><RotateCcw/>正面</button>
-        <button onClick={()=>setCamera([140,25])}>背面</button>
-        <button onClick={()=>setCamera([38,-54])}>底面</button>
-        <button onClick={()=>setCamera([0,77])}>顶面</button>
-      </div>
+      <ViewBar camera={camera} setCamera={setCamera}><ResetView reset={()=>setCamera(home)}/></ViewBar>
     </div>
     <div className="ba-board-foot ba-stack">
       <div className="ba-choices">

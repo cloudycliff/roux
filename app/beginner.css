@@ -6,13 +6,9 @@
 .beginner .first-notes {padding:22px}
 .beginner .stage-top {font-size:14px;color:#345f58}
 .beginner .models {height:clamp(260px,40svh,415px)}
-.first-player,.pick-piece {padding:14px 18px}
+.pick-piece {padding:14px 18px}
 .pick-piece {display:grid;justify-items:center;gap:10px}
-.first-player .primary {width:auto;min-height:42px;padding-inline:22px}
-.first-player button {min-height:36px}
-.first-player p {padding:12px 0 4px;text-align:center;font-size:14px}
-.first-player .row:last-child,.first-player .row:last-child button {color:var(--muted);font-size:13px}
-.first-player select {min-height:36px;padding:0 6px}
+
 .beginner .beat-list {display:grid;gap:6px}
 .beat-list button {
   border:1px solid var(--line);justify-content:space-between;min-height:42px;
@@ -56,9 +52,7 @@
   .beginner .lesson-heading {margin:14px 0}
   .beginner .models {height:clamp(196px,30svh,310px)}
   .beginner .first-notes {padding:16px}
-  .first-player {padding:10px 15px}
-  .first-player .primary {padding-inline:13px}
-  .beginner .views button {padding-inline:6px}
+
   .beginner .stage-top {padding:10px 14px 0}
-  .beginner .view-row {padding:0 10px 10px;flex-wrap:wrap}
+
 }

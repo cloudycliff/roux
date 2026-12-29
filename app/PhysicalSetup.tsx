@@ -1,3 +1,4 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Box, Check, ChevronDown, Eye, Pause, Play, RotateCcw, StepBack, StepForward, Undo2 } from 'lucide-react'
 import { CubeView, home, type Camera } from './CubeView'
@@ -86,9 +87,7 @@ export function PhysicalSetup({lesson,scheme,player:p,onBack,onReady}:Props) {
         <div className="stage-top row">
           <button className="link" aria-label="返回课程" onClick={onBack}><ArrowLeft/>返回课程</button>
           <strong>{lesson.name} · 实物摆题</strong>
-          <button className="reset" aria-label="复位视角" onClick={()=>{setCamera(home);setInspecting(false)}}>
-            <RotateCcw/><span>复位视角</span>
-          </button>
+          <ResetView reset={()=>{setCamera(home);setInspecting(false)}}/>
         </div>
         <div className="hold">
           <span>起始拿法</span>
@@ -102,6 +101,7 @@ export function PhysicalSetup({lesson,scheme,player:p,onBack,onReady}:Props) {
             targets={focus?checks.map(c=>c.id):[]}
             aids={{focus,labels:focus,xray:false,trail:!done}}/>
         </div>
+        <ViewBar camera={camera} setCamera={setCamera}/>
         <div className="setup-caption" aria-live="polite">
           {done?<><Check/>已停在题目起点，请核对实物</>:<>
             <span>{action} {i+1}/{p.end}</span>

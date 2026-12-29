@@ -1,5 +1,6 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Box, FlaskConical, Focus, MousePointerClick, RotateCcw, Scan, Tags } from 'lucide-react'
+import { Box, FlaskConical, Focus, MousePointerClick, Scan, Tags } from 'lucide-react'
 import type { Settings } from './Library'
 import { Header, Transport } from './controls'
 import { CubeView, home, type Camera } from './CubeView'
@@ -16,7 +17,6 @@ import {
 } from './labModel'
 import './lab.css'
 
-const cameras:[string,Camera][]=[['左前',home],['右前',[35,25]],['俯视',[0,82]],['底面',[-30,-60]],['背面',[148,25]]]
 const views:[View,string][]=[['both','同步对比'],['A','只看 A'],['B','只看 B']]
 const toggle=(list:string[],k:string)=>list.includes(k)?list.filter(v=>v!==k):[...list,k]
 
@@ -144,7 +144,7 @@ function Workbench({scheme,change,id,switchTo,card,source}:Settings&{id:Experime
             {asking?<b>{step?`路线 ${lanes[0]} · 第 ${step} 手后`:'共同起点'} · 点选题</b>:
               <div className="segment">{views.map(([k,text])=>
                 <button key={k} aria-pressed={view===k} onClick={()=>chooseView(k)}>{text}</button>)}</div>}
-            <button className="reset" aria-label="复位视角" onClick={()=>setCamera(home)}><RotateCcw/><span>复位视角</span></button>
+            <ResetView reset={()=>setCamera(home)}/>
           </div>
           <div className={'models'+(dual?' compare':'')}>
             {scenes.map(({key,cube,move,progress,step:i})=>{
@@ -163,11 +163,9 @@ function Workbench({scheme,change,id,switchTo,card,source}:Settings&{id:Experime
               </div>
             })}
           </div>
-          <div className="view-row row">
+          <ViewBar camera={camera} setCamera={setCamera}>
             <span>{asking?'轻点选择 · 拖动观察':dual?'双镜头联动':'拖动换视角'}</span>
-            <div className="views">{cameras.map(([name,cam])=>
-              <button key={name} aria-pressed={cam[0]===camera[0]&&cam[1]===camera[1]} onClick={()=>setCamera(cam)}>{name}</button>)}</div>
-          </div>
+          </ViewBar>
         </div>
         {!asking&&<>
           {p.end?<Transport p={p} moves={clock}/>:<div className="lab-caption">路线为空，先写手顺或手动转层。</div>}

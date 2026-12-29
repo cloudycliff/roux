@@ -1,3 +1,4 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, Eye, RotateCcw } from 'lucide-react'
 import { apply, solved, timeline } from './cube'
@@ -54,7 +55,6 @@ export function Examples({scheme,change,id}:Settings&{id?:string}) {
   </>
 }
 
-const views:[string,Camera][]=[['左前',home],['右前',[36,26]],['俯视',[0,80]],['底面',[-32,-55]],['背面',[145,22]]]
 
 function Playback({example,scheme,change}:Settings&{example:Example}) {
   const {stages,moves}=example
@@ -108,18 +108,14 @@ function Playback({example,scheme,change}:Settings&{example:Example}) {
                 <b><Dot color={scheme.L}/>{scheme.L}左</b>
                 <b><Dot color={scheme.F}/>{scheme.F}前</b>
               </div>
-              <button className="reset" aria-label="复位视角" onClick={()=>setCamera(home)}><RotateCcw/><span>复位视角</span></button>
+              <ResetView reset={()=>setCamera(home)}/>
             </div>
             <div className="models">
               <CubeView cube={done?frames[p.end]:frames[i]} scheme={scheme} camera={camera} onCamera={setCamera}
                 move={done?undefined:moves[i]} progress={done?0:p.time-i} callouts={false} targets={stage.targets}
                 aids={{trail:true,focus:false,labels,xray:false,eo:labels&&stage.id==='eo'&&Number.isInteger(p.time)}}/>
             </div>
-            <div className="view-row row">
-              <span>拖动只换视角</span>
-              <div className="views">{views.map(([name,cam])=><button key={name}
-                aria-pressed={cam[0]===camera[0]&&cam[1]===camera[1]} onClick={()=>setCamera(cam)}>{name}</button>)}</div>
-            </div>
+            <ViewBar camera={camera} setCamera={setCamera}><span>拖动换视角</span></ViewBar>
             <div className="solve-caption" aria-live="polite">
               {done?<><Check/>示例已复原 · 翻看六面</>:<>
                 <span>{stage.name} · {p.reverse?'退回':Number.isInteger(p.time)?'下一手':'跟转'}</span>

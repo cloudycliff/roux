@@ -130,7 +130,7 @@ test('陌生实物：同位置不同朝向分开处理，分组跟转、跳过�
   assert.match($('.rescue').textContent,/直接继续/)
   choose(1,'D')
   assert.ok($('.bridge-trace .cube'))
-  click('.bridge-trace .row button:nth-child(2)');tick(700)
+  click('.bridge-trace [aria-label="播放"]');tick(700)
   assert.match($('.bridge-trace').textContent,/完成，请核对/)
   go('#learn/lf')
   click('.rescue summary')

@@ -1,5 +1,6 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Box, RotateCcw } from 'lucide-react'
+import { Box } from 'lucide-react'
 import type { Settings } from './Library'
 import { CubeView, home, type Camera } from './CubeView'
 import { Header, Transport } from './controls'
@@ -212,7 +213,7 @@ function Lesson({q,scheme:s,change,select}:Settings&{q:EdgeCase;select:(q:EdgeCa
               <div className="ef-toolbar">
                 <div className="ef-tabs">{['无','左右目标','底色两棱'].map((label,i)=>
                   <button key={label} aria-pressed={mark===label} onClick={()=>setMark(label)}>{i?label:'不标记'}</button>)}</div>
-                <button className="reset" aria-label="复位视角" onClick={()=>setCamera(home)}><RotateCcw/></button>
+                <ResetView reset={()=>setCamera(home)}/>
               </div>
               <div className="models">
                 <CubeView camera={camera} onCamera={setCamera} scheme={s} cube={cube}
@@ -221,8 +222,8 @@ function Lesson({q,scheme:s,change,select}:Settings&{q:EdgeCase;select:(q:EdgeCa
               </div>
               <div className="ef-toolbar">
                 <b>{active?`接管 · ${step?'第 '+step+' 手后':'起点'}`:shown?`${names[route.kind]} · ${preview.move??(last?'已复原':step?route.moves[step-1]+' 后':'起点')}`:`找左 ${s.U+s.L}、右 ${s.U+s.R}`}</b>
-                <button className="reset" onClick={()=>setCamera([145,-50])}>看底和背</button>
               </div>
+              <ViewBar camera={camera} setCamera={setCamera}/>
             </div>
             {shown&&!active&&<>
               <Transport p={p} moves={route.moves}/>

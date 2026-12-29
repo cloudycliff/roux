@@ -1,5 +1,6 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, Bookmark, Focus, Play, RotateCcw, ScanEye } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bookmark, Focus, Play, ScanEye } from 'lucide-react'
 import { apply, at, solved, timeline, type Cube, type Move, type Scheme } from './cube'
 import { describeMove, inverseMove } from './setup'
 import { fullCases, identifyCmll } from './fullCmll'
@@ -176,20 +177,15 @@ function Detail({scheme,change,item,items,favorites,toggle}:Settings&Collection&
                 {['主手顺','备选手顺'].map((title,i)=><button key={title} aria-pressed={alt===!!i}
                   onClick={()=>{p.seek(0);setAlt(!!i)}}>{title}</button>)}
               </div>
-              <button className="reset" aria-label="复位视角" onClick={()=>setCam(home)}><RotateCcw/><span>复位视角</span></button>
+              <ResetView reset={()=>setCam(home)}/>
             </div>
             <div className="models">
               <CubeView cube={scene.cube} move={scene.move} progress={scene.progress} scheme={scheme}
                 camera={cam} onCamera={setCam} targets={corners} aids={{focus,trail:true,xray:false,labels:false}}/>
             </div>
-            <div className="view-row row">
+            <ViewBar camera={cam} setCamera={setCam}>
               <button className="link" aria-pressed={focus} onClick={()=>setFocus(!focus)}><Focus/>{focus?'显示全色':'聚焦顶角'}</button>
-              <div className="views">
-                <button onClick={()=>setCam(home)}>左前</button>
-                <button onClick={()=>setCam([35,30])}>右前</button>
-                <button onClick={()=>setCam([0,85])}>俯视</button>
-              </div>
-            </div>
+            </ViewBar>
           </div>
           <div className="move-caption"><b>{scene.move}</b>{describeMove(scene.move!)}</div>
           <Transport p={p} moves={moves}/>

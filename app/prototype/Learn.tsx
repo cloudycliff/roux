@@ -1,8 +1,9 @@
+import {ViewBar,ResetView,Transport} from '../CubeControls'
 // Public trial of the physical lesson. Layout comparison via ?variant=A|B|C.
 import {useEffect,useMemo,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ArrowLeft,ArrowRight,Camera as Lens,Check,ChevronLeft,ChevronRight,Hand,Pause,Play,RotateCcw,ScanLine,StepForward,Undo2} from 'lucide-react'
-import {CubeView,type Camera} from '../CubeView'
+import {ArrowLeft,ArrowRight,Camera as Lens,Check,ChevronLeft,ChevronRight,Hand,ScanLine} from 'lucide-react'
+import {CubeView,home,type Camera} from '../CubeView'
 import {apply,at,colors,complete,direction,faceOf,find,solved,standard,timeline,type Cube,type Face,type Move} from '../cube'
 import {fromEnd} from '../beginner'
 import {observation,optionsFor} from '../bridgeLookup'
@@ -18,7 +19,6 @@ import '../style.css'
 import './prototype.css'
 
 const aids={focus:true,labels:false,xray:false,trail:true}
-const home:Camera=[-38,30]
 function build(key:string,task:'ld'|'lf'='ld'){
   return apply(solved,fromEnd(optionsFor(task).get(key)!.flat()))
 }
@@ -26,8 +26,6 @@ const initial=build('UF:U')
 const standardEdge=build('UF:F')
 const cross=build('DF:D/LUF:U','lf')
 const aligned=build('DF:F/LUF:U','lf')
-const buttons=['顶面','正面','右面','后面','左面','底面']
-const pose:Camera[]=[[0,82],[0,0],[90,0],[180,0],[-90,0],[0,-82]]
 const layers=[
  ['顶层','沿最上面一圈找','顶层转动，把它带到靠自己的中间。'],
  ['腰部','四个竖直的棱位','转动它所在的一侧，先把它抬到顶层。'],
@@ -157,7 +155,7 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
   const viewer=<div className="vvisual">
     <div className="vline"><span>{picking?'在图上点白贴':pair?'对照练习':full?'实物推算 · 待核对':'局部示意 · 浅色仅供参考'}</span>
       <div className="vline"><button onClick={()=>setCamera(recommended())}>看起点</button>
-      <button onClick={()=>setCamera(home)}><RotateCcw/>回正</button></div></div>
+      <ResetView reset={()=>setCamera(home)}/></div></div>
     <div className={'vmodel'+(picking&&!selected?' selecting':'')}>
       <CubeView {...scene} cube={mainCube} small camera={camera} onCamera={setCamera} scheme={standard}
         selected={picking&&!selected?undefined:target.filter(t=>t.length>1)}
@@ -168,15 +166,13 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
           pick(slot,f)
         }:undefined}/>
     </div>
-    <div className="vangles">{buttons.map((b,i)=><button key={b} onClick={()=>setCamera(pose[i])}>{b}</button>)}</div>
-    <small>{picking?'点错可重选，按上方按钮切换视角':'拖动魔方换视角，不会转动实物'}{full&&<button onClick={()=>setShow(!show)}>{show?'突出目标':'显示原色'}</button>}</small>
-    {!!moves.length&&<div className="vplayer">
-      <div className="vline"><button aria-label="退一手" disabled={!p.time} onClick={()=>p.step(-1)}><Undo2/></button>
-        <button className="vmain" onClick={()=>p.playing?p.pause():p.play()}>{p.playing?<Pause/>:<Play/>}{p.playing?'暂停':done?'重播':'播放示范'}</button>
-        <button aria-label="下一手" disabled={done} onClick={()=>p.step(1)}><StepForward/></button></div>
-      <div>{moves.map((m,i)=><button key={i} onClick={()=>p.one(i)} aria-current={Math.floor(p.time)===i}>{m}</button>)}</div>
-      <small>{action?<>{cues&&<strong>{cues[Math.floor(p.time)]} · </strong>}{describeMove(action)}</>:'已播完 · 请核对实物'}</small>
-    </div>}
+    <ViewBar camera={camera} setCamera={setCamera}>
+      <small>{picking?'点错可重选，拖动换视角':'拖动换视角'}</small>
+      {full&&<button onClick={()=>setShow(!show)}>{show?'突出目标':'显示原色'}</button>}
+    </ViewBar>
+    {!!moves.length&&<Transport p={p} moves={moves} showMoves>
+      {action?<>{cues&&<strong>{cues[Math.floor(p.time)]} · </strong>}{describeMove(action)}</>:'已播完 · 请核对实物'}
+    </Transport>}
   </div>
   const prompt=<div className="vquestion"><small>{bridge==='lb'?'03　左后白绿棱角对':bridge?'02　左前白蓝棱角对':pair?'专项　提棱试配':'01　白红底棱'}　/　{progress[navStep]}{beat&&' · '+(cursor+1)+' / '+beats!.length}</small>
     <h1>{title}</h1><p className="vwhy">{why}</p><p>{body}</p></div>

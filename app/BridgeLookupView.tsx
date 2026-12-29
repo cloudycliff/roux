@@ -1,3 +1,4 @@
+import {ViewBar,ResetView,Transport} from './CubeControls'
 import { useMemo, useState } from 'react'
 import { apply, at, directions, find, solved, timeline, type Face, type Move, type Scheme } from './cube.ts'
 import { bridgesByStep, observation, optionsFor, type BridgeStep } from './bridgeLookup.ts'
@@ -12,9 +13,10 @@ const place=(slot:string)=>Array.from('LRFBUD').filter(f=>slot.includes(f))
 function Trace({scheme,targets,groups}:{scheme:Scheme;targets:string[];groups:Move[][]}){
   const moves=useMemo(()=>groups.flat(),[groups])
   const frames=useMemo(()=>timeline(apply(solved,fromEnd(moves)),moves),[moves])
-  const [camera,setCamera]=useState<Camera>(()=>{
+  const initial=useMemo<Camera>(()=>{
     const [x,y,z]=find(frames[0],targets[0]).p
-    return [Math.atan2(x,z)*180/Math.PI,y*42]})
+    return [Math.atan2(x,z)*180/Math.PI,y*42]},[frames,targets])
+  const [camera,setCamera]=useState<Camera>(initial)
   const p=usePlayer(moves,600)
   const step=Math.floor(p.time)
   const next=moves[step]
@@ -23,12 +25,10 @@ function Trace({scheme,targets,groups}:{scheme:Scheme;targets:string[];groups:Mo
     <p>先核对亮起的块。只知道这些块的位置，其余灰块不代表你的实物。拖动换角度；方向描述始终按{scheme.F}色在前的拿法。</p>
     <CubeView {...at(frames,moves,p.time)} scheme={scheme} camera={camera} onCamera={setCamera}
       targets={targets} aids={{focus:true,labels:false,xray:false,trail:true}}/>
-    <div className="row">
-      <button disabled={p.time===0} onClick={()=>p.step(-1)}>退一手</button>
-      <button onClick={()=>p.playing?p.pause():p.play()}>{p.playing?'暂停':next?'慢放':'重播'}</button>
-      <button disabled={!next} onClick={()=>p.step(1)}>下一手</button>
-    </div>
-    <p>{step} / {moves.length} 手 · {next?`${next}　${describeMove(next)}`:'完成，请核对实物和前面做好的块。'}</p>
+    <ViewBar camera={camera} setCamera={setCamera}><ResetView reset={()=>setCamera(initial)}/></ViewBar>
+    <Transport p={p} moves={moves} showMoves>
+      {next?`${next}　${describeMove(next)}`:'完成，请核对实物和前面做好的块。'}
+    </Transport>
     {groups.map(group=>{
       const start=end
       end+=group.length

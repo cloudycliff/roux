@@ -1,6 +1,7 @@
+import {ViewBar,ResetView,Transport} from '../CubeControls'
 import {useEffect,useMemo,useState,type ReactNode} from 'react'
-import {ArrowLeft,Check,Pause,Play,RotateCcw,StepForward,Undo2} from 'lucide-react'
-import {CubeView,type Camera} from '../CubeView'
+import {ArrowLeft,Check} from 'lucide-react'
+import {CubeView,home,type Camera} from '../CubeView'
 import {at,find,solved,standard,timeline,type Cube,type Face} from '../cube'
 import {usePlayer} from '../player'
 import {describeMove} from '../setup'
@@ -10,7 +11,6 @@ import {example} from './bridgePlan'
 import {CornerRead,EoRead,LrRead,EpRead} from './Observe'
 import {route,stages,units,type Flow,type Unit} from './flow'
 
-const views:Record<string,Camera>={前上:[38,32],后上:[142,32],前底:[38,-34],后底:[142,-34],顶面:[0,88],底面:[0,-88]}
 const plain={focus:false,labels:false,xray:false,trail:false}
 type Props={
   flow:Flow,full:boolean,go:(flow:Flow,known:boolean)=>void,back:()=>void,reset:()=>void,
@@ -98,20 +98,18 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
     <div className="vline vprogress"><button onClick={back}><ArrowLeft/>上一步</button><strong>{units[unit]} {beats&&' · '+(cursor+1)+' / '+beats.length}</strong><button onClick={reset}>重新开始</button></div>
     <div className="vwork">
       <section className="vvisual">{reader??<>
-        <div className="vline"><span>{unit==='orient'||unit==='permute'?'顶角 · 只看橙色与同色对':full?'实物推算':'局部示意'} · 红底白左</span><button onClick={()=>setCamera([-38,30])}><RotateCcw/>回正</button></div>
+        <div className="vline"><span>{unit==='orient'||unit==='permute'?'顶角 · 只看橙色与同色对':full?'实物推算':'局部示意'} · 红底白左</span><ResetView reset={()=>setCamera(home)}/></div>
         <div className={'vmodel'+(pick&&!picks.length?' selecting':'')}>
           <CubeView small cube={model} camera={camera} onCamera={setCamera} scheme={standard} progress={scene.progress} move={scene.move}
             targets={focus} selected={b||picks.length?focus:[]} onPick={pick} aids={{...plain,eo:unit==='eo',focus:!full||!show,trail:!!action&&focus.length<4}}/>
         </div>
-        <div className="vangles">{Object.entries(views).map(([label,c])=><button key={label} onClick={()=>setCamera(c)}>{label}</button>)}</div>
-        <small>{unit==='eo'?'✓ 好棱　× 坏棱 · 切到底面再看两条':'拖动换视角，不用转动实物'}{full&&<button onClick={()=>setShow(!show)}>{show?'突出目标':'显示原色'}</button>}</small>
-        {!!moves.length&&<div className="vplayer">
-          <div className="vline"><button aria-label="退一手" disabled={!p.time} onClick={()=>p.step(-1)}><Undo2/></button>
-          <button className="vmain" onClick={()=>p.playing?p.pause():p.play()}>{p.playing?<Pause/>:<Play/>}{p.playing?'暂停':action?'播放示范':'重播'}</button>
-          <button aria-label="下一手" disabled={!action} onClick={()=>p.step(1)}><StepForward/></button></div>
-          <div>{moves.map((m,i)=><button key={i} onClick={()=>p.one(i)} aria-current={Math.floor(p.time)===i}>{m}</button>)}</div>
-          <small>{action?<>{b?.cues?.[Math.floor(p.time)]} {describeMove(action)}</>:'整组播完，请核对实物'}</small>
-        </div>}
+        <ViewBar camera={camera} setCamera={setCamera}>
+          <small>{unit==='eo'?'✓ 好棱　× 坏棱 · 切到底面再看两条':'拖动换视角'}</small>
+          {full&&<button onClick={()=>setShow(!show)}>{show?'突出目标':'显示原色'}</button>}
+        </ViewBar>
+        {!!moves.length&&<Transport p={p} moves={moves} showMoves>
+          {action?<>{b?.cues?.[Math.floor(p.time)]} {describeMove(action)}</>:'已播完 · 请核对实物'}
+        </Transport>}
       </>}</section>
       <section className="vquestion"><small>{full?'同一颗魔方 · 跟练':'看图跟练'}　/　{units[unit]}</small><h1>{title}</h1><p className="vwhy">{why}</p><p>{body}</p></section>
       <section className="voptions">{controls}{msg&&<p role="alert" className="verror">{msg}</p>}</section>

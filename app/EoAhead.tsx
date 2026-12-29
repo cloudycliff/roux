@@ -1,5 +1,6 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Box, RotateCcw } from 'lucide-react'
+import { ArrowRight, Box } from 'lucide-react'
 import { CubeView, home, type Camera } from './CubeView'
 import { Header, Transport } from './controls'
 import type { Settings } from './Library'
@@ -13,7 +14,6 @@ import { checkPrediction, choices, lessonsAhead, place, positions, type Ahead, t
 import { read, write } from './progress'
 
 const key='advanced.eo.1'
-const cameras:[string,Camera][]=[['正面',[0,15]],['俯视',[0,80]],['底面',[0,-70]],['背面',[165,24]],['侧面',[84,-15]]]
 const results=['首答正确','提示后完成','纠正后完成','对照学习'] as const
 type Result=typeof results[number]
 type Self='实物自评正确'|'实物需重练'
@@ -105,7 +105,7 @@ function Round({scheme:s,change,index,choose}:Settings&{index:number;choose:(i:n
         <div className="stage">
           <div className="stage-top row">
             <b>{!result?found?'停在题面 · 先预测':'轻点贴纸 · 找目标':lane===undefined?'同步比较':'接着走 · '+selected.direction+' 之后'}</b>
-            <button className="reset" onClick={()=>setCamera(home)}><RotateCcw/>复位视角</button>
+            <ResetView reset={()=>setCamera(home)}/>
           </div>
           <div className="models">
             {(!result||lane!==undefined?[selected]:q.lanes).map(l=>{
@@ -120,9 +120,7 @@ function Round({scheme:s,change,index,choose}:Settings&{index:number;choose:(i:n
               </div>
             })}
           </div>
-          <div className="view-row row"><span>拖动换视角</span><div className="views">
-            {cameras.map(([name,cam])=><button key={name} onClick={()=>setCamera(cam)}>{name}</button>)}
-          </div></div>
+          <ViewBar camera={camera} setCamera={setCamera}/>
         </div>
         {result?<Transport p={playing} moves={lane===undefined?q.lanes[0].moves:selected.finish}/>:
           <div className="still"><button className="link" onClick={()=>{setup.seek(0);setPhysical(true);window.scrollTo({top:0})}}>

@@ -1,12 +1,13 @@
+import {ViewBar,ResetView,Manual} from '../CubeControls'
 import {useMemo,useState,type ReactNode} from 'react'
-import {apply,solved,standard,type Move} from '../cube'
+import {apply,solved,standard} from '../cube'
 import {CubeView,home,type Camera} from '../CubeView'
 import {usePractice} from '../practice'
 import {challenge} from '../catalog'
 import {levels,read,record,write} from '../progress'
 import {goals,reached,levelOf,withHelp,fresh,type Round} from './soloModel'
 import {units,type Unit} from './flow'
-import {describeMove} from '../setup'
+
 
 type Topic='left'|Unit
 const key='physical.independent'
@@ -72,17 +73,14 @@ function Attempt({initial,revise,hidden,done,leave}:{initial:Round,revise:(u:Top
     <div className="soloSteps">{goals.map(({name},i)=><span key={name} aria-current={i===step?'step':undefined}>{i<step?'✓ ':''}{name}</span>)}</div>
     <h1>{step+1} / 6　{goal.name}</h1><p className="vwhy">{goal.check}</p>
     {physical?<p>红底、白左、蓝前。自己完成这一段，符合目标再确认。中层转过后，仍按起初的方向拿。</p>:
-      <div className="soloPlay"><CubeView small cube={t.cube} camera={camera} onCamera={cam} onTurn={drag&&!pending?t.turn:undefined}
+      <div className="soloPlay">
+        <div className="vline"><small>{drag?'拖贴纸转层，拖空白处换视角':'拖动换视角'}</small><ResetView reset={()=>cam(home)}/></div>
+        <CubeView small cube={t.cube} camera={camera} onCamera={cam} onTurn={drag&&!pending?t.turn:undefined}
         progress={t.fraction} move={pending} scheme={standard} targets={[]} aids={{trail:false,focus:false,labels:false,xray:false}}/>
-        <div className="fchoices">
-          <button aria-pressed={drag} onClick={()=>toggle(!drag)}>{drag?'贴纸转层 · 空白转视角':'拖动看角度 · 点此启用转层'}</button>
-          <button onClick={()=>cam(home)}>回正</button>
-          <button disabled={!!pending||!t.attempt?.history.length} onClick={t.undo}>撤销</button>
-          <button disabled={!!pending||!t.canRedo} onClick={t.redo}>重做</button>
-        </div>
-        <div className="soloKeys">{['',"'",'2'].flatMap(s=>Array.from('URLFBMD',f=>(f+s) as Move).map(m=>
-          <button key={m} disabled={!!pending} title={describeMove(m)} onClick={()=>t.turn(m)}>{m}</button>))}</div>
-        <small>最近几手　{t.attempt?.history.slice(-10).join(' ')||'尚未转动'}</small>
+        <ViewBar camera={camera} setCamera={cam}/>
+        <Manual extended busy={!!pending} history={t.attempt?.history??[]} drag={drag} toggleDrag={()=>toggle(!drag)}
+          turn={t.turn} undo={t.undo} redo={t.canRedo?t.redo:undefined}
+          reset={()=>{t.begin(cube);update({...r,step:0})}}/>
       </div>}
     <button className="vmain" disabled={!!pending} onClick={advance}>{physical?step===5?'已逐面检查，记录实物自评':'已达到目标，继续':'检查当前局面'}</button>
     {message&&<p className="verror" role="alert">{message}</p>}

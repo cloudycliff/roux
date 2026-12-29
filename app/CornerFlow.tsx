@@ -1,5 +1,6 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { Box, Hand, Play, RotateCcw } from 'lucide-react'
+import { Box, Hand, Play } from 'lucide-react'
 import type { Settings } from './Library'
 import { Header, Manual, Transport } from './controls'
 import { CubeView, home } from './CubeView'
@@ -191,7 +192,7 @@ function Practice(props:Lesson&{pause:RefObject<()=>void>}) {
               <button aria-pressed={!web} onClick={demo}>跟转</button>
               <button aria-pressed={web} disabled={locked} onClick={()=>{p.pause();change({mode:'web'})}}><Hand/>网页自己转</button>
             </div>
-            <button className="reset" aria-label="复位视角" onClick={()=>setCamera(home)}><RotateCcw/></button>
+            <ResetView reset={()=>setCamera(home)}/>
           </div>
           <div className="models">
             <CubeView scheme={s} camera={camera} onCamera={setCamera}
@@ -200,15 +201,11 @@ function Practice(props:Lesson&{pause:RefObject<()=>void>}) {
               aids={{focus,labels:mixed,xray:false,trail:!web,eo:mixed&&atEnd}}
               onTurn={web&&drag&&!pending?m=>{setCheck(false);trial.turn(m)}:undefined}/>
           </div>
-          <div className="view-row row">
+          <ViewBar camera={camera} setCamera={setCamera}>
             <button className="link" onClick={()=>{p.pause();if(setup.time===setup.end)setup.seek(0);change({mode:'setup'})}}>
               <Box/>{setup.time>0&&setup.time<setup.end?'续摆实物':'实物摆题'}</button>
             {mixed&&<button className="link" aria-pressed={focus} onClick={()=>setFocus(!focus)}>{focus?'显示全色':'聚焦目标'}</button>}
-            <div className="views">
-              <button onClick={()=>setCamera([0,85])}>看顶</button>
-              <button onClick={()=>setCamera([0,-85])}>看底</button>
-            </div>
-          </div>
+          </ViewBar>
         </div>
         {web?<>
           <Manual extended history={history} busy={!!pending} drag={drag} toggleDrag={()=>setDrag(!drag)}

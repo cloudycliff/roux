@@ -1,3 +1,4 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ArrowLeft, BookOpen, Box, Check, ChevronRight, Eye, Focus, Hand, Lightbulb, MousePointer2, Orbit, Play, RotateCcw, Route, Scan, SplitSquareHorizontal, Tags } from 'lucide-react'
 import { at, direction, paired, timeline, type Move, type Scheme } from './cube.ts'
@@ -264,7 +265,7 @@ function Workspace({scheme,change,all,index,go,review}:{
                 <button aria-pressed={mode} onClick={()=>takeOver()}><Hand/>自己试</button>
               </div>
               {!mode&&showMotion&&<output className="angle">{scene.move} · {Math.round(progress*degrees)}° / {degrees}°</output>}
-              <button className="reset" aria-label="复位视角" onClick={()=>setCamera(defaultCamera(alternative))}><RotateCcw/><span>复位视角</span></button>
+              <ResetView reset={()=>setCamera(defaultCamera(alternative))}/>
             </div>
             <div className={'models'+(compare&&!mode?' compare':'')}>
               {compare&&!mode?comparisons?.map(({item,frames,moves,from,to})=>{
@@ -278,20 +279,18 @@ function Workspace({scheme,change,all,index,go,review}:{
                   onTurn={drag&&!busy?turn:undefined}/>:
                 <CubeView {...viewProps} cube={scene.cube} move={asking?undefined:scene.move} progress={scene.progress}/>}
             </div>
-            <div className="view-row row">
+            <ViewBar camera={camera} setCamera={setCamera}>
               {showMotion&&!mode&&!compare&&aids.labels&&player.time>0?
                 <span className="tracking"><Dot color={L}/>{track==='LDF'?'角':'棱'}上{L}贴：{from===to?`仍朝${to}`:`${from} → ${to}`}</span>:
                 <span><Orbit/>{liveHint}</span>}
-              <div className="views">{([['上方',home],['底面',[-32,-42]],['背面',[-143,25]],['左侧',[-89,0]]] as [string,Camera][]).map(([label,c])=>
-                <button key={label} onClick={()=>setCamera(c)} aria-pressed={camera[0]===c[0]&&camera[1]===c[1]}>{label}</button>)}</div>
-            </div>
+            </ViewBar>
           </div>
           {mode?<Manual history={trial.attempt?.history??[]} busy={busy}
             turn={turn} undo={undo}
             redo={trial.canRedo?()=>{setChecked(false);trial.redo()}:undefined}
             reset={()=>begin({step:origin.step,alternative:origin.alternative,rule})} back={demo}
             drag={drag} toggleDrag={()=>setDrag(!drag)}/>:
-            showMotion?<Transport p={player} moves={moves}/>:
+            showMotion?<Transport p={player} moves={moves} showMoves/>:
             <div className="still"><Eye/>{asking?'先观察目标块，选择后再看验证。':'已配好，零步也成立。'}</div>}
           <div className="tools">
             {aidsList.map(([k,label,Icon])=><button key={k} aria-pressed={aids[k]&&!(asking&&k==='trail')}

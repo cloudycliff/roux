@@ -1,6 +1,7 @@
+import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, Check, RotateCcw } from 'lucide-react'
-import { CubeView, home, type Camera } from './CubeView'
+import { ArrowLeft, Check } from 'lucide-react'
+import { CubeView, type Camera } from './CubeView'
 import { Dot, Manual } from './controls'
 import { bridges } from './bridges.ts'
 import { cmll } from './cmll.ts'
@@ -31,7 +32,6 @@ export function readTrials(stage:Stage,branch:Branch):Trials {
   return {version:solveVersion,histories,last:last!=null&&Number.isInteger(last)&&histories[last]?last:null}
 }
 
-const views:[string,Camera][]=[['左前',home],['右前',[36,26]],['俯视',[0,80]],['底面',[-32,-50]],['背面',[145,22]]]
 
 export function SolveGrip({scheme:{D,L,F,B,U},setup}:{scheme:Scheme,setup:boolean}) {
   return <div className="solve-hold">
@@ -42,11 +42,7 @@ export function SolveGrip({scheme:{D,L,F,B,U},setup}:{scheme:Scheme,setup:boolea
 }
 
 export function SolveViews({camera,setCamera,drag=false}:{camera:Camera,setCamera:(v:Camera)=>void,drag?:boolean}) {
-  return <div className="view-row row">
-    <span>{drag?'拖贴纸转层':'拖动只换视角'}</span>
-    <div className="views">{views.map(([label,cam])=>
-      <button key={label} onClick={()=>setCamera(cam)} aria-pressed={cam[0]===camera[0]&&cam[1]===camera[1]}>{label}</button>)}</div>
-  </div>
+  return <ViewBar camera={camera} setCamera={setCamera}><span>{drag?'拖贴纸转层':'拖动换视角'}</span></ViewBar>
 }
 
 function stageGoal(stage:Stage,scheme:Scheme) {
@@ -103,7 +99,7 @@ export function SolveTrial({stage,scheme,branch,origin,history:saved,demoStep,co
         <div className="stage-top row">
           <button className="link" onClick={back}><ArrowLeft/>回演示</button>
           <b>自己试 · {stage.name}</b>
-          <button className="reset" aria-label="复位视角" onClick={()=>setCamera(initialCamera)}><RotateCcw/><span>复位视角</span></button>
+          <ResetView reset={()=>setCamera(initialCamera)}/>
         </div>
         <SolveGrip scheme={scheme} setup={setup}/>
         <div className="models">
