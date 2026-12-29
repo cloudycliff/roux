@@ -1,3 +1,4 @@
+import {CornerGuide} from './CornerGuide'
 import { useState } from 'react'
 import { BookOpen, ChevronRight } from 'lucide-react'
 import { signatureHelp, suggestCard } from './cmll'
@@ -16,10 +17,12 @@ export function Cards({scheme,change,units}:Settings&{units:Unit[]}) {
   return <>
     <Header title="入门公式卡" scheme={scheme} change={change} pause={()=>{}}/>
     <main className="wrap library">
+      <h1>从顶角形态找到公式</h1>
+      <CornerGuide scheme={scheme} section="library"/>
       <section className="lookup">
         <div>
           <span className="eyebrow"><BookOpen/>CMLL · 7 + 2</span>
-          <h1>先读四角，再查手顺</h1>
+          <h2>已会读朝向？用字母速查</h2>
           <p>顶色是{scheme.U}。{signatureHelp}</p>
         </div>
         <div>
@@ -34,7 +37,7 @@ export function Cards({scheme,change,units}:Settings&{units:Unit[]}) {
       <a className="text-link" href="#full">进阶 · 对比 42 种完整 CMLL，练习一眼辨认 →</a>
       {['定向 · 先让顶色朝上','排列 · 同色对有几组？'].map((label,i)=><section key={label}>
         <h2>{label}</h2>
-        {i===1&&<p>一组：先把同色对转到左边，再用 J。零组：用 Y。四组：只需转顶层对齐桥色。</p>}
+        {i===1&&<p>一组：先把同色对转到左边，再用 J。零组可用 Y，也可以先做 J，找到一对后放左再做 J。四组：只需转顶层对齐桥色。</p>}
         <div className="card-shelf">
           {units.filter(u=>Number(!u.id.startsWith('o-'))===i).map(u=>
             <a className="formula-link" key={u.id} href={'#'+pathOf(u)}>

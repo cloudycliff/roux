@@ -1,3 +1,4 @@
+import {CornerGuide} from './CornerGuide'
 import {ViewBar,ResetView,Transport} from './CubeControls'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Box, Check, Play } from 'lucide-react'
@@ -139,6 +140,8 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
             </div>:<p className="still">对照中心的颜色，转动整颗实物找到相同的拿法。</p>}
         </div>
         <section className="panel first-notes">
+          {(id==='orient'||id==='permute')&&<CornerGuide scheme={scheme} section={id}
+            initial={id==='orient'?'S':'J'}/>}
           <p>{lesson.why}</p>
           {hasSetup&&<button className="secondary" onClick={()=>switchSetup(true)}><Box/>从复原态摆成这个示例</button>}
           {hasSetup&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}

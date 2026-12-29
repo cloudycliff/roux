@@ -81,8 +81,9 @@
 .fc .fc-question .fc-diagram {margin:20px auto;width:clamp(198px,31svh,300px)}
 .fc .fc-question p,.fc .fc-pick p {font-size:14px}
 .fc .fc-pick h2 {margin:0 0 7px}
-.fc .fc-pick .fc-groups {display:grid;grid-template-columns:repeat(8,1fr);margin:14px 0 24px}
-.fc .fc-groups button {min-width:0;padding:8px 2px;background:#f5f8f7}
+.fc .fc-pick .fc-groups {display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 24px}
+.fc .fc-groups button {min-width:0;padding:8px 2px;background:#f5f8f7;flex-direction:column;gap:2px}
+.fc .fc-groups button small {font-size:12px;color:inherit}
 .fc .fc-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
 .fc .fc-options button {flex-direction:column;padding:13px 6px;font-size:13px}
 .fc .fc-options .fc-diagram {width:min(90%,112px)}

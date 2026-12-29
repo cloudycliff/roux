@@ -10,6 +10,11 @@ const signatures={
   'o-h':'FFBB','o-pi':'LFBL','o-u':'LUUL','o-t':'FUUB','o-l':'UFUL','o-s':'UFRB','o-as':'FRUL',
 }
 type Orientation=keyof typeof signatures
+const names={'o-h':'H','o-pi':'Pi','o-u':'U','o-t':'T','o-l':'L','o-s':'S','o-as':'AS'} as const
+export function orientationName(signature:string){
+  const match=suggestCard(signature)
+  return match?names[match.id as Orientation]:null
+}
 const cardBySignature=new Map(Object.entries(signatures).map(([id,text])=>[text,id]))
 const afterU:Record<string,string>={F:'L',L:'B',B:'R',R:'F'}
 const rotateSignature=(text:string)=>(text.slice(1)+text[0]).replace(/[FRBL]/g,f=>afterU[f])
@@ -162,11 +167,11 @@ export function cmll(s:Scheme):Unit[] {
   return [
     {
       ...base,id:'read',title:'先认四角，再读朝向',setup:u.setup,
-      intro:`双桥已好。只找带${U}的三色角，别把顶棱也数进去。${signatureHelp}`,
+      intro:`双桥已好。只看顶层四个三色角上的${U}贴。把相邻两张朝上的摆到右边。接下来要看的是左边两角的侧贴。`,
       question:{
         prompt:`两枚${U}朝上的角已在右边。左边两张${U}贴朝哪？`,
-        options:['都朝左，选 U 类','一前一后，选 T','两枚在对角，选 L'],answers:[0],
-        explain:'左前和左后都朝左，读作 LUUL。定向后仍要看两侧及前后，这题恰好四侧都接好了。',
+        options:['都朝左','一前一后','两枚在对角'],answers:[0],
+        explain:'两张都朝左，所以是 U 类。一前一后才是 T 类。按左前、右前、右后、左后读作 LUUL。定向后仍要看两侧及前后，这题恰好四侧都接好了。',
       },
       beats:u.beats,hints:[
         `只数朝上的${U}角贴，可能有零、一、二、四张。数到三张请重查。`,

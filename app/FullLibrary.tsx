@@ -1,3 +1,4 @@
+import {CornerGuide} from './CornerGuide'
 import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, Bookmark, Focus, Play, ScanEye } from 'lucide-react'
@@ -51,6 +52,7 @@ function Catalog({scheme,items,favorites,toggle}:Collection&{scheme:Scheme}) {
       </div>
       <a className="primary" href="#full/quiz"><ScanEye/>随机识别训练</a>
     </div>
+    <CornerGuide scheme={scheme} section="full" collapsed/>
     <div className="fc-filters" role="group" aria-label="筛选公式">
       <button aria-pressed={!group} onClick={()=>setGroup(undefined)}>全部</button>
       {groups.map(g=><button key={g} aria-pressed={g===group} onClick={()=>setGroup(g)}>{g}</button>)}

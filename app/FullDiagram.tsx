@@ -19,11 +19,11 @@ function stickers(cube:Cube) {
   })
 }
 
-export const Diagram=memo(function Diagram({cube,scheme,mark,letters=false}:{
-  cube:Cube;scheme:Scheme;mark?:string[];letters?:boolean
+export const Diagram=memo(function Diagram({cube,scheme,mark,letters=false,topOnly=false}:{
+  cube:Cube;scheme:Scheme;mark?:string[];letters?:boolean;topOnly?:boolean
 }) {
   const tiles=stickers(cube)
-  const alt=tiles.map(t=>`${t.label}贴${scheme[t.role]}`).join('，')
+  const alt=tiles.filter(t=>!topOnly||t.role==='U').map(t=>`${t.label}贴${scheme[t.role]}`).join('，')
   return <svg viewBox="0 0 160 160" className="fc-diagram" role="img" aria-label={`俯视，前面在下。${alt}`}>
     <rect x="21" y="21" width="118" height="118" rx="10" fill="#233c43"/>
     {[[80,42],[42,80],[80,80],[118,80],[80,118]].map(([x,y])=>
@@ -32,11 +32,11 @@ export const Diagram=memo(function Diagram({cube,scheme,mark,letters=false}:{
       const h=t.side==='F'||t.side==='B',v=t.side==='L'||t.side==='R'
       const x=80+t.x*(v?70:38),y=80+t.z*(h?70:38)
       const w=v?15:34,b=h?15:34
-      const color=scheme[t.role],selected=mark?.includes(t.key)
+      const color=scheme[t.role],selected=mark?.includes(t.key)||topOnly&&t.role==='U'
       return <g key={t.key} opacity={mark&&!selected ? .28 : 1}>
         <rect x={x-w/2} y={y-b/2} width={w} height={b} rx={h||v?3:5}
-          fill={colors[color]} stroke={selected?'#122c33':h||v?'#52666b':'none'} strokeWidth={selected?3:1.5}/>
-        {letters&&<text x={x} y={y} textAnchor="middle" dy=".34em" fontSize={h||v?10:14} fontWeight="700"
+          fill={topOnly&&!selected?'#d7e2e1':colors[color]} stroke={selected?'#122c33':h||v?'#52666b':'none'} strokeWidth={selected?3:1.5}/>
+        {letters&&(!topOnly||selected)&&<text x={x} y={y} textAnchor="middle" dy=".34em" fontSize={h||v?10:14} fontWeight="700"
           fill={color==='蓝'?'white':'#122c33'}>{color}</text>}
       </g>
     })}

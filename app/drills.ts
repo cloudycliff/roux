@@ -234,9 +234,18 @@ function cmllTask(s:Scheme,pick:PickOne,filter:number):Task {
   return {
     title:'顶角识别与复原',intro:`以${s.U}为顶色，先认顶角朝向，再复原四角并接上双桥。六棱位置不限。`,
     camera:[-32,35],setup,beats,check:base.check,assess:base.assess,
-    question:{prompt:'只看题面四个顶角的顶色贴纸，属于哪一类？',options:[...classes],answers:[answer],
-      explain:`按左前、右前、右后、左后读到 ${sig}，属于 ${classes[answer]} 类。`+
-        (suggestion?`${suggestion.adjust?'先转 '+suggestion.adjust+'，':''}定向后再检查四侧有没有同色角贴对。`:'可跳过定向，但还要判断换位。')},
+    question:{prompt:'转动视角看四角，哪种描述符合题面？',options:[...classes],answers:[answer],
+      explain:`有 ${sig.split('U').length-1} 个角的${s.U}色朝上。`+({
+        H:'前后或左右都有成对的顶色贴，共两组车灯，所以选 H。',
+        Pi:'只有一侧有一对顶色贴，所以选 Pi。',
+        S:'把唯一朝上的角放左前，右前角的顶色朝自己，所以选 S。',
+        AS:'把唯一朝上的角放左前，右前角的顶色朝右，所以选 AS。',
+        U:'把相邻两角摆在右边，左边两张顶色贴同朝左，所以选 U。',
+        T:'把相邻两角摆在右边，左边两张顶色贴一前一后，所以选 T。',
+        L:'两角在对角线上，所以选 L。',
+        O:'四个都朝上，属于 O 类，跳过定向。'
+      } as Record<string,string>)[classes[answer]]+
+        (suggestion?`用专用公式时，${suggestion.adjust?'先转 '+suggestion.adjust+'，':''}做 ${classes[answer]}。也可以按“零左、一上、二前”复用小鱼。`:'再检查四侧的同色对。')},
     hints:[`先只数朝上的${s.U}色角贴。零张看双贴，一张辨镜像，两张看相邻还是对角，四张跳过定向。`,
       `左前上起，依次读到 ${sig}。字母是贴纸方向，不是手顺。`,
       `这是 ${classes[answer]} 类。${suggestion?.adjust?'先转 '+suggestion.adjust+'。':''}定向后${same.length===4?'四侧都成对，只需检查对齐。':same.length?'把唯一同色对放左，做邻换。':'零侧成对，做对角换。'}`],

@@ -1,4 +1,4 @@
-import {cmll,readCorners,suggestCard,fishStart,fishRule,pairRule} from '../cmll.ts'
+import {cmll,readCorners,suggestCard,fishStart,fishRule,pairRule,orientationName} from '../cmll.ts'
 import {four,epHelp,cornerColors,lrHelp,eoHelp,places,type Place} from '../edgeHelp.ts'
 import {backSwap,frontSwap,eoState} from '../lse.ts'
 import {corners,six,fromEnd,left} from '../beginner.ts'
@@ -69,6 +69,11 @@ function cornerRoute(unit:'orient'|'permute',c:Cube){
       read=pairs.length?'只有'+directions[pairs[0]]+'面顶排两端同色，忽略夹在中间的棱。':'四侧都找不到同色对。先做一次 J，造出一对。'
       ready=pairs.length?'把这对摆到左面，什么颜色都行。':'保持拿法，不用预转顶层。'
       go=adjust?pairRule:pairs.length?'这对已经在左面，直接做 J。':ready
+    }
+    if(round===1){
+      const shape=orient?orientationName(signature)+' 类，这里复用小鱼 S':
+        pairs.length?'一对，用 J 邻换':'零对，这里用两次 J 代替 Y'
+      read=shape+'。'+read
     }
     if(adjust)add('只转顶层，准备做'+name,read,ready,seq(adjust),ready)
     const formula=add(name+' · 第 '+round+' 轮',(adjust?'':read)+go,chunks,routeOf(u),'')

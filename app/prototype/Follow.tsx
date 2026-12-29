@@ -1,3 +1,5 @@
+import {CornerGuide} from '../CornerGuide'
+import {shapeOf} from '../cornerStudy'
 import {ViewBar,ResetView,Transport} from '../CubeControls'
 import {useEffect,useMemo,useState,type ReactNode} from 'react'
 import {ArrowLeft,Check} from 'lucide-react'
@@ -96,6 +98,8 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
   }
   return <main className="vlesson follow">
     <div className="vline vprogress"><button onClick={back}><ArrowLeft/>上一步</button><strong>{units[unit]} {beats&&' · '+(cursor+1)+' / '+beats.length}</strong><button onClick={reset}>重新开始</button></div>
+    {(unit==='orient'||unit==='permute')&&<CornerGuide scheme={standard} section={'live-'+unit}
+      initial={b?shapeOf(b.cube):unit==='permute'?'J':'U'} collapsed={!!cursor||!!beats&&!full}/>}
     <div className="vwork">
       <section className="vvisual">{reader??<>
         <div className="vline"><span>{unit==='orient'||unit==='permute'?'顶角 · 只看橙色与同色对':full?'实物推算':'局部示意'} · 红底白左</span><ResetView reset={()=>setCamera(home)}/></div>

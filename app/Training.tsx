@@ -56,7 +56,7 @@ export function Training({scheme,change,navigate}:Settings&{navigate:(url:string
           <select aria-label={`${skillNames[k]}出题条件`} value={filter[k]??''}
             onChange={e=>setFilter({...filter,[k]:e.target.value})}>
             <option value="">混合出题</option>
-            {drillFilters[k].map((text,j)=><option value={j} key={text}>{text}</option>)}
+            {drillFilters[k].map((text,j)=><option value={j} key={text}>{k==='cmll'&&['零角朝上','一角朝上','两角相邻','两角斜对或四角朝上'][j]+' · '}{text}</option>)}
           </select>
           <div className="row"><a href={'#'+k}><BookOpen/>补课</a>
             <button className="primary" onClick={()=>navigate('#drill/'+nextDrill(k,scheme,filter[k]?Number(filter[k]):undefined))}>

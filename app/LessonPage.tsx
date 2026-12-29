@@ -1,3 +1,5 @@
+import {shapeLabel,shapeOf} from './cornerStudy'
+import {CornerGuide} from './CornerGuide'
 import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Box, Check, Eye, Focus, Hand, Lightbulb, Play, RotateCcw, Scan } from 'lucide-react'
@@ -221,7 +223,7 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
             <span>{real?'屏幕保留题面':manual&&drag?'拖贴纸转层':'拖动换视角'}</span>
           </ViewBar>
         </div>
-        {predicting?<div className="still">先根据题面选出顶角大类，再尝试复原。</div>:
+        {predicting?<div className="still">先数顶色朝上的角，再看侧贴。</div>:
           manual?<Manual extended busy={busy} history={history} drag={drag} toggleDrag={()=>setDrag(!drag)}
           turn={m=>{setChecked(false);trial.turn(m)}} undo={()=>{setChecked(false);patch({undone:true});trial.undo()}}
           redo={trial.canRedo?()=>{setChecked(false);trial.redo()}:undefined}
@@ -243,7 +245,13 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
       </div>
       <section className="panel">
         <div className="eyebrow">{real?'实物自评':manual?'虚拟练习':card?'公式拆解':u.blind?'无辅助练习':'原理课'}</div>
-        <h1>{u.title}</h1><p>{u.intro}</p>
+        <h1>{u.title}</h1>
+        {(card||u.topic==='cmll'&&!u.blind||drill?.kind==='cmll')&&<CornerGuide
+          scheme={scheme} section={card?'cards':drill?'drill':'lesson'}
+          initial={card?shapeOf(start):u.id==='diagonal-swap'?'Y':u.id==='pairs'?'J':'U'}
+          collapsed={card||u.topic==='cmll'&&u.id!=='read'}
+          onStudy={()=>{if(drill&&!submitted&&!state.assisted){grade(path,drill.kind,'helped',identity);patch({assisted:true})}}}/>}
+        <p>{u.intro}</p>
         {drill&&(repeat||submitted||shown||state.seen||state.assisted||hasCard||hasHelp)&&
           <div className="drill-actions">
             <button className="link" onClick={()=>{reset();switchMode('manual')}}><RotateCcw/>清空尝试，从题面复练</button>
@@ -256,10 +264,10 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
         {question&&(!manual||drill&&(!history.length||predicting))&&<div className="answers">
           <b>{question.prompt}</b>
           {asking?question.options.map((option,i)=><button key={i} onClick={()=>predict(i)}>
-            <span>{'ABCDEFGH'[i]}</span>{option}
+            <span>{drill?.kind==='cmll'?option:'ABCDEFGH'[i]}</span>{drill?.kind==='cmll'?shapeLabel(option):option}
           </button>):<div className={'feedback '+(question.answers.includes(answer)?'ok':'')}>
             <b>{answer<0?'对照思路':question.answers.includes(answer)?'判断正确':`你选了「${question.options[answer]}」`}</b>
-            <p>{drill&&!shown&&question.answers.includes(answer)?'试着把四角还原。做完记得检查侧面。':question.explain}</p>
+            <p>{question.explain}</p>
             <button onClick={()=>{player.seek(0);patch({answer:-1,shown:false,seen:true})}}>再判断一次</button>
           </div>}
         </div>}

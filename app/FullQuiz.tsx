@@ -1,3 +1,5 @@
+import {CornerGuide} from './CornerGuide'
+import {shapeLabel} from './cornerStudy'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, Shuffle } from 'lucide-react'
 import { apply, solved, type Move, type Scheme } from './cube'
@@ -56,6 +58,7 @@ export function FullQuiz({scheme,items,target}:{scheme:Scheme;items:Card[];targe
       <a href="#full"><ArrowLeft/>完整公式库</a>
       <span>本轮首答正确 {score.right} / {score.total}</span>
     </div>
+    {!result&&<CornerGuide scheme={scheme} section="fullQuiz"/>}
     <div className="fc-quiz-grid">
       <section className="fc-question">
         <span className="eyebrow"><Shuffle/>CMLL · {target?'单项复习':'随机识别'}</span>
@@ -65,11 +68,11 @@ export function FullQuiz({scheme,items,target}:{scheme:Scheme;items:Card[];targe
       </section>
       <section className="fc-pick">
         {!result?<>
-          <h2>先选大类</h2>
+          <h2>先选角的朝向</h2>
           <p>可以随时换组。想象转动顶层，找到与题面相符的标准图。</p>
           <div className="fc-groups" role="group" aria-label="选择大类">
             {(Object.keys(signatures) as Group[]).map(g=>
-              <button key={g} aria-pressed={group===g} onClick={()=>setGroup(g)}>{g}</button>)}
+              <button key={g} aria-pressed={group===g} onClick={()=>setGroup(g)}>{g}<small>{shapeLabel(g)}</small></button>)}
           </div>
           {previous&&<div className="feedback" role="status">
             <b>不是 {previous.title}</b>
@@ -77,7 +80,7 @@ export function FullQuiz({scheme,items,target}:{scheme:Scheme;items:Card[];targe
               `换一组试试。重新数朝上的${scheme.U}贴，再看侧面朝向。`}已记首答，重选不改成绩。</p>
             <button onClick={()=>setResult('reveal')}>查看答案与起手</button>
           </div>}
-          <h2>再选小类</h2>
+          <h2>再比侧贴的颜色关系</h2>
           <p>点图即提交，只记第一次。具体颜色可能不同，要比的是颜色关系。</p>
           {group&&<div className="fc-options">
             {items.filter(c=>c.group===group).map(c=>

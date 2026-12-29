@@ -1,3 +1,4 @@
+import {CornerGuide} from './CornerGuide'
 import {ViewBar,ResetView} from './CubeControls'
 import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ArrowRight, Box, EyeOff } from 'lucide-react'
@@ -5,7 +6,7 @@ import {
   assessRoute, blockTasks, changed, chapters, coverage, goals, nextLook, parseRoute, positionLabel,
   reported, restoreBlock, shortcut, type BlockTask, type Session,
 } from './blockAheadModel.ts'
-import { signatures } from './cmllAlgorithms.ts'
+import {shapeLabel} from './cornerStudy'
 import { Dot, Header, Transport } from './controls'
 import { CubeView, type Camera } from './CubeView'
 import type { Cube, Move, Scheme } from './cube.ts'
@@ -67,7 +68,7 @@ function Plan({task,state:p,patch,scheme}:Props) {
   </>
 }
 
-function Prediction({task,state:p,patch}:Props) {
+function Prediction({task,state:p,patch,scheme}:Props) {
   const {index,answers,revealed}=p
   const q=task.questions[index]
   const next=task.questions[index+1]
@@ -76,6 +77,7 @@ function Prediction({task,state:p,patch}:Props) {
   const pick=(v:string)=>patch({answers:answers.map((a,i)=>i===index?v:a)})
   const group=task.questions.filter(other=>other.to===q.to)
   return <>
+    {!revealed&&q.options.includes('Pi')&&<CornerGuide scheme={scheme} section="prediction"/>}
     <h2>{revealed?'看这一段发生了什么':q.prompt}</h2>
     <div className="ba-readout">从{q.from?`第 ${q.from} 手后`:'题面'}出发。
       {revealed||(!q.chooseMoves&&task.chapter!==3)?
@@ -100,11 +102,7 @@ function Prediction({task,state:p,patch}:Props) {
     </div>:<>
       {q.locate&&<p>选择落点，或直接点魔方上将要占据的格子。方向按固定拿法，拖动只换镜头。</p>}
       <div className={'ba-choices'+(q.locate?' ba-slots':'')}>{q.options.map(v=>
-        <button key={v} aria-pressed={chosen===v} onClick={()=>pick(v)}>{display(v,q.locate)}</button>)}</div>
-      {q.options.includes('Pi')&&<details><summary>大类怎么看？</summary>
-        <p>从左前上起，依次读右前上、右后上、左后上。每个字母是顶色贴的朝向，允许转顶层对齐。</p>
-        <code>{Object.entries(signatures).map(([k,v])=>`${k}：${v}`).join(' · ')}</code>
-      </details>}
+        <button key={v} aria-pressed={chosen===v} onClick={()=>pick(v)}>{display(v,q.locate)}{q.options.includes('Pi')&&' · '+shapeLabel(v)}</button>)}</div>
       <button className="primary" disabled={!chosen} onClick={()=>patch(sameTurn?{index:index+1}:{revealed:true})}>
         {sameTurn?q.chooseMoves?'记下选择，再预判顶角':'记下选择，继续预判':'核对这一段'}<ArrowRight/>
       </button>
