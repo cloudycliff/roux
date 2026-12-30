@@ -1,3 +1,5 @@
+import {GoalCheck} from '../GoalCheck'
+import {independentGoals} from '../checkpoints'
 import {Help} from '../Rescue'
 import {lessonNames} from '../learning'
 import type {SolveStep} from '../beginner'
@@ -75,6 +77,7 @@ function Attempt({initial,revise,hidden,done,leave}:{initial:Round,revise:(u:Top
     <div className="vline"><button onClick={leave}>{physical?'保存并退出':'退出本局'}</button><small>{physical?'实物自评':'网页验证'} · {levelOf(r)==='alone'?'未求助':'已用提示'}</small></div>
     <div className="soloSteps">{goals.map(({name},i)=><span key={name} aria-current={i===step?'step':undefined}>{i<step?'✓ ':''}{name}</span>)}</div>
     <h1>{step+1} / 6　{goal.name}</h1><p className="vwhy">{goal.check}</p>
+    {physical&&<GoalCheck id={independentGoals[step]} scheme={standard} solo/>}
     {physical?<p>红底、白左、蓝前。自己完成这一段，符合目标再确认。中层转过后，仍按起初的方向拿。</p>:
       <div className="soloPlay">
         <div className="vline"><small>{drag?'拖贴纸转层，拖空白处换视角':'拖动换视角'}</small><ResetView reset={()=>cam(home)}/></div>

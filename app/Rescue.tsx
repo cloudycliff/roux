@@ -1,3 +1,4 @@
+import {GoalCheck} from './GoalCheck'
 import {BridgeMatch} from './BridgeMatch'
 import { useMemo, useState } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
@@ -117,6 +118,7 @@ export function Solo({scheme,change}:Settings){
                 {i+1}. {task==='insert'?'配好左前并送入':lessonNames[task]}</button>)}</div>
           </details>
           <p>做完核对　{course.get(id).check}</p>
+          <GoalCheck key={id} scheme={scheme} id={id} solo/>
           <SoloHelp key={id+scheme.D+scheme.L} scheme={scheme} id={id} markHelp={markHelp}/>
           <p>实物由你核对，网站看不到手里的状态。{helped||cards||outsideHelp?'本局用过辅助，将记录为提示后完成。':'查卡、查看处理办法或补课会记为用过辅助。'}</p>
           {!helped&&!cards&&<label className="strict-rule"><input type="checkbox" checked={outsideHelp}

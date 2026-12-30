@@ -1,3 +1,4 @@
+import {GoalCheck} from '../GoalCheck'
 import {BridgeChange,Locate} from '../BridgeDiagram'
 import {ViewBar,ResetView,Transport} from '../CubeControls'
 // Public trial of the physical lesson. Layout comparison via ?variant=A|B|C.
@@ -178,6 +179,8 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
   const prompt=<div className="vquestion"><small>{bridge==='lb'?'03　左后白绿棱角对':bridge?'02　左前白蓝棱角对':pair?'专项　提棱试配':'01　白红底棱'}　/　{progress[navStep]}{beat&&' · '+(cursor+1)+' / '+beats!.length}</small>
     <h1>{title}</h1><p className="vwhy">{why}</p><p>{body}</p></div>
   const answers=<div className="voptions">
+    {beat?.phase===4&&bridge&&<GoalCheck scheme={standard} id={bridge==='lf'?'insert':'lb'}/>}
+    {step==='done'&&!bridge&&<GoalCheck scheme={standard} id="ld"/>}
     {step==='find'&&<>
       {layers.map(([label,desc],i)=><button key={i} className="vlayer" onClick={()=>go({...start,step:'pick',layer:i})}>
         <LayerIcon n={i}/><span><strong>{label}</strong><small>{desc}</small></span><ChevronRight/></button>)}

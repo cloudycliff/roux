@@ -1,3 +1,4 @@
+import {GoalCheck} from '../GoalCheck'
 import {Locate,BridgeChange} from '../BridgeDiagram'
 import {CornerGuide} from '../CornerGuide'
 import {shapeOf} from '../cornerStudy'
@@ -66,6 +67,7 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
       else if(next)go({unit:next,beats:full?route(next,b.end):undefined},full)
     }
     controls=<>
+      {b.phase===4&&<GoalCheck id={unit} scheme={standard}/>}
       {b.question&&<><p>先猜一猜，提棱后两块能配好吗？</p>
         <div className="fchoices">{['match','cross'].map((v,i)=><button key={v} aria-pressed={guess===v} onClick={()=>setGuess(v)}>{i?'会交叉':'能配好'}</button>)}</div>
         {guess&&<p className="vtip">{guess===b.question?'判断正确。':'再想想棱的哪一面会翻到上方。'}{b.question==='match'?'提棱后同色相邻，可以入槽。':'两色会交叉，下一组换边再提。'}</p>}</>}

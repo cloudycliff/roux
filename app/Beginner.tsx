@@ -1,3 +1,5 @@
+import {GoalCheck} from './GoalCheck'
+import {landmarks} from './checkpoints'
 import {FollowSection} from './StepIllustration'
 import {BridgeGuide,BridgeChange} from './BridgeDiagram'
 import {bridgeStage} from './bridgeStudy'
@@ -74,6 +76,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
   const segment=sections[active]
   const nextBeat=sections.find(b=>p.time<b.to)??sections[0]
   const following=follow?solveSteps[active]:undefined
+  const check=map?landmarks[active]:following??solveSteps.find(s=>s===id)
   const target=map?course.overview[active]:following?course.get(following):lesson
   const targets=picker?[piece]:target.targets
   const move=moves[step]
@@ -181,6 +184,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
             <p>如果多做了一手，照相反方向转回去。半圈再转半圈。退一手只改变屏幕，不会替你转实物。</p>
             {step>0&&<p>若要撤回示例的第 {step} 手 {moves[step-1]}，实物做 {inverseMove(moves[step-1])}：{describeMove(inverseMove(moves[step-1]))}。</p>}
           </details>}
+          {check&&<GoalCheck scheme={scheme} id={check}/>}
           <div className="self-check">
             <b>停下来，自己核对</b><p>{lesson.check}</p>
             <button aria-pressed={done} onClick={()=>{write('done.'+id,!done);setDone(!done)}}>
