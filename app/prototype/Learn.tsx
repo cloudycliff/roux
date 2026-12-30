@@ -1,3 +1,4 @@
+import {BridgeChange,Locate} from '../BridgeDiagram'
 import {ViewBar,ResetView,Transport} from '../CubeControls'
 // Public trial of the physical lesson. Layout comparison via ?variant=A|B|C.
 import {useEffect,useMemo,useState} from 'react'
@@ -255,6 +256,14 @@ function Lesson({state,go,back,reset,scan,variant,paused,camera,setCamera,show,s
     <div className="vline vprogress"><button onClick={back} disabled={step==='find'}><ArrowLeft/>上一步</button>
       <div>{progress.map((s,i)=><span key={s} className={i===navStep?'active':i<navStep?'past':''}><b>{i<navStep?<Check/>:i+1}</b> {s}</span>)}</div>
       <button onClick={reset}>重新开始</button></div>
+    {picking&&<details className="bd-guide" open={!choice}><summary>按图选位置和朝向，也可以在下方点 3D 魔方</summary>
+      <Locate key={edge??'edge'} stage={bridge??'ld'} scheme={standard} first={edge} initial={layer}
+        onChoose={v=>{setChoice(v);warn('')}}/>
+    </details>}
+    {bridge&&beat&&beat.moves.length>0&&!beat.question&&<details className="bd-guide">
+      <summary>看这组动作前后的三层图</summary>
+      <BridgeChange stage={bridge} scheme={standard} before={beat.cube} after={beat.end}/>
+    </details>}
     <div className="vwork">{variant==='B'?<>{prompt}{viewer}{answers}{goalCard}</>:variant==='C'?<>{prompt}{answers}{viewer}{goalCard}</>:<>{viewer}{prompt}{answers}{goalCard}</>}</div>
   </main>
 }

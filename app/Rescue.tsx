@@ -1,3 +1,4 @@
+import {BridgeMatch} from './BridgeMatch'
 import { useMemo, useState } from 'react'
 import { ArrowRight, Check } from 'lucide-react'
 import { beginnerCourse, solveSteps, type SolveStep } from './beginner.ts'
@@ -47,7 +48,8 @@ function Help({scheme,id}:{scheme:Scheme;id:SolveStep}){
       <p>沿顶层、腰部、底层各找四个棱位。只找同时有{side}和{scheme.D}的那一枚。如果它已在正确位置，但{side}朝下，仍要取出再送回。</p>:
       <p>先指着{side}{scheme.D}{depth}角，再找{side}{depth}棱。两块贴在一起但共同颜色没有对齐时，要先分开。位置没错、方向错了也一样。</p>}
     {(id==='lf'||id==='insert')&&<p>这里会把「配对」和「送进去」一起做完。如果左前两块已经归位，直接接到左后。</p>}
-    <BridgeLookupView scheme={scheme} stage={id==='insert'?'lf':id}/>
+    {id==='rd'||id==='rf'||id==='rb'?<BridgeLookupView scheme={scheme} stage={id}/>:
+      <BridgeMatch scheme={scheme} stage={id==='insert'?'lf':id}/>}
   </>
 }
 

@@ -1,3 +1,5 @@
+import {BridgeGuide,BridgeChange} from './BridgeDiagram'
+import {bridgeStage} from './bridgeStudy'
 import {EdgeGuide} from './EdgeGuide'
 import {EdgeChange} from './EdgeDiagram'
 import {isEdge} from './edgeStudy'
@@ -40,6 +42,8 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
   const course=useMemo(()=>beginnerCourse(scheme),[scheme])
   const lesson=useMemo(()=>course.get(id),[course,id])
   const {moves,setup,beats}=lesson
+  const block=bridgeStage(id)
+  const bridge=block==='ld'||block==='lf'||block==='lb'?block:undefined
   const key='learn.v1.'+id
   const hold=scheme.D+scheme.L
   const [saved]=useState(()=>read<Stop>(key))
@@ -145,11 +149,12 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
         <section className="panel first-notes">
           {(id==='orient'||id==='permute')&&<CornerGuide scheme={scheme} section={id}
             initial={id==='orient'?'S':'J'}/>}
-          {hasSetup&&isEdge(id)&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
+          {hasSetup&&(bridge||isEdge(id))&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
+          {bridge&&<BridgeGuide scheme={scheme} stage={bridge} insert={id==='insert'} lesson={frames[0]}/>}
           {isEdge(id)&&<EdgeGuide scheme={scheme} stage={id} section="learn" lesson={frames[0]} expanded/>}
           <p>{lesson.why}</p>
           {hasSetup&&<button className="secondary" onClick={()=>switchSetup(true)}><Box/>从复原态摆成这个示例</button>}
-          {hasSetup&&!isEdge(id)&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
+          {hasSetup&&!bridge&&!isEdge(id)&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
           {segment&&<>
             <div className="beat-list">
               {sections.map((b,i)=><button key={b.from} aria-current={i===active?'step':undefined}
@@ -160,6 +165,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
             <div className="beat-why">
               <b>{follow?'做完这段再检查':segment.title}</b>
               <p>{segment.why}</p>
+              {bridge&&<BridgeChange stage={bridge} scheme={scheme} before={frames[segment.from]} after={frames[segment.to]}/>}
               {isEdge(id)&&<EdgeChange stage={id} s={scheme} before={frames[segment.from]} after={frames[segment.to]}/>}
               {map&&<button className="link" onClick={()=>show(active)}>慢放这一段 <Play/></button>}
             </div>

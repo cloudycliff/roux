@@ -1,0 +1,29 @@
+.bd-guide,.bd-locate,.bd-change,.bd-match {font-size:14px;color:#224e46;line-height:1.65;min-width:0}
+.bd-guide,.bd-locate,.bd-change {border:1px solid #d1e3df;border-radius:14px;background:#f4faf7;padding:12px;margin:10px 0}
+.bd-guide p,.bd-locate p,.bd-match p {font-size:14px;line-height:1.6;margin:7px 0;color:#3e5753}
+.bd-tabs,.bd-poses,.bd-floors {display:flex;gap:6px;min-width:0;margin:8px 0;align-items:stretch}
+.bd-tabs {flex-wrap:wrap}
+.bd-tabs button,.bd-poses button,.bd-grid button,.bd-grid span {
+  display:flex;align-items:center;justify-content:center;flex:1;min-height:44px;min-width:0;
+  font-size:14px;padding:5px 6px;background:white;border:1px solid #c4dcd6;border-radius:9px;color:#155f53;font-weight:600
+}
+.bd-tabs button {flex:1 1 auto}
+.bd-tabs button[aria-pressed=true],.bd-grid button[aria-pressed=true],.bd-match .bd-primary {color:white;background:#006c5c}
+.bd-poses button {flex-direction:column;padding:4px;justify-content:flex-start}
+.bd-poses button .cube {width:100%;max-width:140px;aspect-ratio:1;height:auto;pointer-events:none;touch-action:auto}
+.bd-poses button small {font-size:12px;line-height:1.55}
+.bd-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px auto;max-width:305px}
+.bd-grid span,.bd-grid button:disabled {background:#e1ebe8;border-color:transparent;color:#647e79;font-weight:400}
+.bd-tabs button:disabled {opacity:.45}
+.bd-tabs button:enabled:hover,.bd-grid button:enabled:hover,.bd-poses button:hover {border-color:#006b5d;box-shadow:inset 0 0 0 1px #006b5d}
+.bd-floors {justify-content:center;gap:5px;text-align:center;margin:4px auto;max-width:420px}
+.bd-floors>div {flex:1;min-width:0;background:white;border-radius:8px;border:1px solid #d9e6e2}
+.bd-floors svg {display:block;width:100%;height:auto}
+.bd-floors small,.bd-change small {font-size:12px;line-height:1.45;color:#40635e}
+.bd-change b {font-size:13px;color:#0c6352}
+.bd-guide .bd-change {padding:0;border:none}
+.bd-guide code {display:inline-block;padding:3px 8px;border-radius:6px;background:white;font:bold 16px/1.5 Consolas,monospace;color:#09584c}
+.bd-match,.bd-locate {text-align:left}
+.bd-locate {width:100%;box-sizing:border-box}
+.vapp .bd-locate .bd-tabs button,.vapp .bd-locate .bd-grid button {padding:5px 2px}
+.vapp .bd-locate .bd-poses button {padding:3px}
