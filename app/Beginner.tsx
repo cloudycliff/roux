@@ -1,3 +1,4 @@
+import {HoldFigure,OverviewFigure,PieceFigure,TurnFigure,pieceCamera} from './FirstFigures'
 import {GoalCheck} from './GoalCheck'
 import {landmarks} from './checkpoints'
 import {FollowSection} from './StepIllustration'
@@ -54,6 +55,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
   const prev=pathway[position-1],next=pathway[position+1]
   const chapter=chapters.findIndex(c=>c.lessons.includes(id))
   const [piece,setPiece]=useState('LDF')
+  const [face,setFace]=useState<Face>('L')
   const [camera,setCamera]=useState<Camera>(lesson.angle)
   const [placing,setPlacing]=useState(!!setup.length&&saved?.placing===true)
   const [done,setDone]=useState(()=>finished(id))
@@ -134,7 +136,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
             </div>
             <div className="models">
               <CubeView {...scene} scheme={scheme} camera={camera} onCamera={setCamera}
-                onPick={picker?setPiece:undefined} targets={targets}
+                onPick={picker?(id,f)=>{setPiece(id);setFace(f)}:undefined} targets={targets}
                 aids={{focus:!allColors&&!(complete&&(id==='ep'||follow)),trail:!map&&!follow,labels:false,xray:false}}/>
             </div>
             <ViewBar camera={camera} setCamera={setCamera}>
@@ -142,7 +144,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
               {!!targets.length&&!picker&&!(complete&&id==='ep')&&<button className="link" onClick={()=>setAllColors(!allColors)}>{allColors?'突出目标':'显示原色'}</button>}
             </ViewBar>
           </div>
-          {picker?<PiecePicker scheme={scheme} piece={piece} pick={p=>{setPiece(p);setCamera(lesson.angle)}}/>:
+          {picker?<PiecePicker scheme={scheme} piece={piece} pick={p=>{setPiece(p);setFace('L');setCamera(lesson.angle)}}/>:
             moves.length>0?<div className="first-player" data-step={step}>
               <Transport p={p} moves={moves} showMoves playSegment={map||follow?play:undefined}>
                 {map?segment.title:move?<>{Number.isInteger(p.time)?'接着做':'正在转'} <b>{move}</b> · {describeMove(move)}</>:'示例完成，核对右侧或下方的检查点。'}
@@ -151,6 +153,11 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
             </div>:<p className="still">对照中心的颜色，转动整颗实物找到相同的拿法。</p>}
         </div>
         <section className="panel first-notes">
+          {picker&&<PieceFigure scheme={scheme} face={face} piece={piece} pick={id=>{setPiece(id);setCamera(pieceCamera(id))}}/>}
+          {id==='hold'&&<HoldFigure scheme={scheme}/>}
+          {id==='turn'&&<TurnFigure key={active} scheme={scheme} frames={frames} moves={moves} active={active} play={i=>show(i)}/>}
+          {map&&<OverviewFigure scheme={scheme} frames={frames} active={p.time?active:-1} show={i=>show(i,true)}
+            steps={course.overview.map((part,i)=>({...part,to:sections[i].to}))}/>}
           {following&&<>
             <Rescue key={hold+following} scheme={scheme} id={following} pause={p.pause}/>
             <FollowSection scheme={scheme} id={following} before={frames[segment.from]} after={frames[segment.to]}

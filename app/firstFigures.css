@@ -1,0 +1,16 @@
+.first-figure {border:1px solid #c9e1d8;background:#f4faf7;border-radius:14px;padding:13px;color:#194e43;line-height:1.65;font-size:14px}
+.first-figure p {font-size:14px;color:#38544f;margin:7px 0;line-height:1.65}
+.ff-grid,.ff-net,.ff-cards,.ff-moves {display:grid;gap:6px;margin:10px auto}
+.ff-grid {grid-template-columns:repeat(3,1fr);max-width:222px}
+.ff-grid button,.ff-grid span,.ff-net span,.ff-chip span,.ff-moves button {border-radius:8px;display:grid;place-items:center;background:white;font-weight:600;min-height:44px;border:1px solid #b8d2c9}
+.ff-grid span {background:#dfece8;border:0;color:#4c736c}
+.ff-grid button[aria-pressed=true],.ff-cards button[aria-pressed=true] {outline:2px solid #006757;outline-offset:1px}
+.ff-grid .ff-start,.ff-moves button[aria-pressed=true] {color:white;background:#006757}
+.ff-chip {display:flex;justify-content:center;gap:5px}
+.ff-chip span {width:36px;min-height:36px}
+.ff-net {grid-template-areas:". U . ." "L F R B" ". D . .";grid-template-columns:repeat(4,1fr);max-width:320px}
+.ff-moves {grid-template-columns:repeat(4,1fr)}
+.ff-cards {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ff-cards button {min-width:0;display:flex;align-items:center;flex-direction:column;gap:4px;background:white;padding:7px;border:1px solid #c8dcd7;border-radius:9px}
+.ff-cards .cube {pointer-events:none;touch-action:auto;width:100%;height:auto;aspect-ratio:1.1;max-width:160px}
+.ff-cards small {font-size:12px;color:#39514b;line-height:1.45}

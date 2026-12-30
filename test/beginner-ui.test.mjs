@@ -182,3 +182,32 @@ test('完整跟练各段自动对照同一颗魔方，并能直接按实物求�
     assert.ok($('.rescue .bd-match,.rescue .corner-match,.rescue .ed-match'))
   }
 })
+
+test('认块、辨朝向、追顶棱和四个停点图与模型同步',async t=>{
+  const {$,click,go,tick}=await mountLesson(t,'#learn/pieces')
+  for(const id of ['L','LD','LDF']){
+    click('.ff-grid [data-piece="'+id+'"]')
+    assert.equal(document.querySelectorAll('.ff-chip span').length,id.length)
+    assert.equal($('.pick-piece [aria-pressed=true]').textContent,['','中心','棱','角'][id.length])
+  }
+  go('#learn/hold')
+  click('[data-hold="0"]')
+  assert.match($('.first-figure [role=status]').textContent,/位置找对了/)
+  click('[data-hold="1"]')
+  assert.match($('.first-figure [role=status]').textContent,/到家/)
+  go('#learn/turn')
+  click('[data-dest=RU]')
+  assert.match($('.first-figure [aria-live]').textContent,/再点一次/)
+  for(const [i,id] of ['LU','UF','UB','UF'].entries()){
+    click('.ff-moves button:nth-child('+(i+1)+')')
+    tick(120)
+    click('[data-dest='+id+']')
+    assert.match($('.first-figure [aria-live]').textContent,/对了/)
+  }
+  go('#learn/map')
+  for(const [i,id] of ['lb','rb','permute','ep'].entries()){
+    click('[data-stop="'+i+'"]')
+    assert.ok($('[data-check='+id+']'))
+    assert.equal($('.ff-cards [aria-pressed=true]').dataset.stop,String(i))
+  }
+})
