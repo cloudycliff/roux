@@ -1,3 +1,4 @@
+import {Locate,BridgeChange} from '../BridgeDiagram'
 import {CornerGuide} from '../CornerGuide'
 import {shapeOf} from '../cornerStudy'
 import {ViewBar,ResetView,Transport} from '../CubeControls'
@@ -81,6 +82,14 @@ export function Follow({flow,full,go,back,reset,camera,setCamera,paused,show,set
   const choosing=!b&&(unit==='orient'||unit==='permute')
   return <main className="vlesson follow">
     <div className="vline vprogress"><button onClick={back}><ArrowLeft/>上一步</button><strong>{units[unit]} {beats&&' · '+(cursor+1)+' / '+beats.length}</strong><button onClick={reset}>重新开始</button></div>
+    {!b&&(unit==='rd'||unit==='rf'||unit==='rb')&&picks.length<bridgesByStep[unit].length&&
+      <details className="bd-guide" open><summary>按图选位置和朝向，或直接点下方的 3D 魔方</summary>
+        <Locate key={picks.length} stage={unit} first={picks[0]} scheme={standard} onChoose={v=>{setPicks([...picks,v]);setMsg('')}}/>
+      </details>}
+    {b&&(unit==='rd'||unit==='rf'||unit==='rb')&&b.moves.length>0&&!b.question&&<details className="bd-guide">
+      <summary>看这组动作前后的三层图</summary>
+      <BridgeChange stage={unit} scheme={standard} before={b.cube} after={b.end}/>
+    </details>}
     {(unit==='orient'||unit==='permute')&&<CornerGuide scheme={standard} section={'live-'+unit}
       initial={b?shapeOf(b.cube):unit==='permute'?'J':'U'} collapsed={choosing||!!cursor||!!beats&&!full}/>}
     {isEdge(unit)&&<EdgeGuide key={unit} stage={unit} scheme={standard} section="live"/>}

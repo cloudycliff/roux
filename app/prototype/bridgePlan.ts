@@ -54,7 +54,7 @@ export function plan(side:Pair,start:Cube){
       const groups=right?protectedTurns:front?[...common,...around('F',"F'")]:common
       const path=prepare(cube,edge,groups,c=>slot(c,edge)==='DF')
       if(path.length)add(1,'藏棱，把'+base+color+'棱藏到下前',
-        '看正面最下面一排的中间格。把白'+color+'棱放到这里，'+base+'色朝前、朝下都行。',
+        '看正面最下面一排的中间格。把'+base+color+'棱放到这里，'+base+'色朝前、朝下都行。',
         right?'左桥已经搭好，这次只借右层、顶层和中层。右层借完要关回去，让黄红底棱回家。':'先把棱藏到底层。等会儿转顶层调角，棱就不会跟着跑。',path.join(' '),
         '棱已藏在下前',[edge])
       const safe=groups.filter(m=>complete(apply(solved,seq(m)),'DF'))

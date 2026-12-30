@@ -42,8 +42,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
   const course=useMemo(()=>beginnerCourse(scheme),[scheme])
   const lesson=useMemo(()=>course.get(id),[course,id])
   const {moves,setup,beats}=lesson
-  const block=bridgeStage(id)
-  const bridge=block==='ld'||block==='lf'||block==='lb'?block:undefined
+  const bridge=bridgeStage(id)
   const key='learn.v1.'+id
   const hold=scheme.D+scheme.L
   const [saved]=useState(()=>read<Stop>(key))

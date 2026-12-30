@@ -27,3 +27,10 @@
 .bd-locate {width:100%;box-sizing:border-box}
 .vapp .bd-locate .bd-tabs button,.vapp .bd-locate .bd-grid button {padding:5px 2px}
 .vapp .bd-locate .bd-poses button {padding:3px}
+.bd-guide .bd-guard {padding:9px 11px;background:#e2f2ec;border-radius:10px}
+.bd-guide summary {cursor:pointer;color:#006957;font-weight:650}
+.bd-guard-map {display:flex;gap:8px;justify-content:center;text-align:center;color:#345853}
+.bd-guard-map>div {flex:1;max-width:180px}
+.bd-guard-map>div>div {display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.bd-guard-map span {display:grid;place-items:center;min-height:32px;background:#e0eae8;border-radius:5px;border:1px solid #b6ccca;font-size:12px}
+.bd-guard-map .bd-now {background:#006a5a;font-weight:bold;color:white}

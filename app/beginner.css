@@ -32,8 +32,6 @@
 .beginner .prev {display:grid;place-items:center}
 .own-solve {max-width:720px}
 .corner-lookup {display:grid;gap:10px;padding-top:10px}
-.block-pick {display:grid;gap:6px;padding:10px;background:#f5f8f7;border-radius:12px}
-.block-pick select {min-width:96px;background:white}
 .first-player .follow-status {padding:5px 8px;color:var(--green);background:var(--pale);border-radius:8px}
 .bridge-trace .cube {height:230px;background:#f4f8f6;border-radius:12px}
 .bridge-trace p {font-size:14px;margin:7px 0}

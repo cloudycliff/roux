@@ -5,7 +5,7 @@ import {observation,bridgesByStep,optionsFor} from '../app/bridgeLookup.ts'
 import {bridgeCube,bridgePath,choices,classifyBridge} from '../app/bridgeStudy.ts'
 import {left} from '../app/beginner.ts'
 
-for(const stage of ['ld','lf','lb'])test('按图选块、构建标准形态再归位 '+stage,()=>{
+for(const stage of ['ld','lf','lb','rd','rf','rb'])test('按图选块、构建标准形态再归位 '+stage,()=>{
   const ids=bridgesByStep[stage]
   const keys=new Set()
   for(const edge of choices(stage).keys()){
