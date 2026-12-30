@@ -37,7 +37,7 @@ function CornerHelp({scheme,unit}:{scheme:Scheme;unit:'orient'|'permute'}){
   </div>
 }
 
-function Help({scheme,id}:{scheme:Scheme;id:SolveStep}){
+export function Help({scheme,id}:{scheme:Scheme;id:SolveStep}){
   if(isEdge(id))return <EdgeHelp scheme={scheme} stage={id}/>
   if(id==='orient'||id==='permute')return <CornerHelp scheme={scheme} unit={id} key={id}/>
   const side=id.startsWith('r')?scheme.R:scheme.L
@@ -109,10 +109,14 @@ export function Solo({scheme,change}:Settings){
           <button className="primary" onClick={fresh}>换一颗新打乱，重新开始</button>
           <a href="#eo">从六棱开始理解原理 →</a><a href="#drill">按卡点专项练习 →</a>
         </>:<>
-          <label>当前目标　<select value={index} onChange={e=>select(Number(e.target.value))}>
-            {tasks.map((task,i)=><option key={task} value={i}>{i+1}. {task==='insert'?'配好左前并送入':lessonNames[task]}</option>)}
-          </select></label>
-          <p>检查：{course.get(id).check}</p>
+          <h2>第 {index+1} 步 · {lessonNames[id]}</h2>
+          <details className="solo-jump">
+            <summary>已经做了一部分？选择当前目标</summary>
+            <div className="bd-tabs">{tasks.map((task,i)=>
+              <button key={task} data-task={task} aria-pressed={i===index} onClick={()=>select(i)}>
+                {i+1}. {task==='insert'?'配好左前并送入':lessonNames[task]}</button>)}</div>
+          </details>
+          <p>做完核对　{course.get(id).check}</p>
           <SoloHelp key={id+scheme.D+scheme.L} scheme={scheme} id={id} markHelp={markHelp}/>
           <p>实物由你核对，网站看不到手里的状态。{helped||cards||outsideHelp?'本局用过辅助，将记录为提示后完成。':'查卡、查看处理办法或补课会记为用过辅助。'}</p>
           {!helped&&!cards&&<label className="strict-rule"><input type="checkbox" checked={outsideHelp}

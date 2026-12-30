@@ -1,3 +1,6 @@
+import {Help} from '../Rescue'
+import {lessonNames} from '../learning'
+import type {SolveStep} from '../beginner'
 import {ViewBar,ResetView,Manual} from '../CubeControls'
 import {useMemo,useState,type ReactNode} from 'react'
 import {apply,solved,standard} from '../cube'
@@ -86,9 +89,22 @@ function Attempt({initial,revise,hidden,done,leave}:{initial:Round,revise:(u:Top
     {message&&<p className="verror" role="alert">{message}</p>}
     <div className="vline"><button disabled={!step} onClick={()=>update({...r,step:step-1})}>回上一步</button>
       <button disabled={!!pending} onClick={()=>{open(!hint);update(withHelp(r,step))}}>{hint?'收起提示':'给我观察提示'}</button></div>
-    {hint&&<div className="vtip"><p>{goal.hint}</p><p>需要演示时选下面的课。返回后手里的进度仍在。</p>
+    {hint&&<div className="vtip"><p>{goal.hint}</p>
+      {physical&&<PhysicalHint key={step} items={goal.units}/>}
+      <p>需要演示时选下面的课。返回后手里的进度仍在。</p>
       <div className="fchoices">{goal.units.map(u=><button key={u} onClick={()=>revise(u)}>{u==='left'?'左桥跟练':units[u]}</button>)}</div>
     </div>}
     <label><input type="checkbox" checked={r.external} disabled={r.external} onChange={()=>update({...r,external:true})}/> 本轮还查过公式或接受了其他帮助</label>
   </div></main>
+}
+
+function PhysicalHint({items}:{items:readonly Topic[]}){
+  const ids: SolveStep[]=items.flatMap<SolveStep>(u=>u==='left'?['ld','insert','lb']:[u])
+  const [id,select]=useState(ids[0])
+  return <details className="bd-guide">
+    <summary>按实物选图，找下一步</summary>
+    {ids.length>1&&<div className="bd-tabs">{ids.map(u=>
+      <button key={u} aria-pressed={id===u} onClick={()=>select(u)}>{u==='insert'?'左前配对和入槽':lessonNames[u]}</button>)}</div>}
+    <Help key={id} scheme={standard} id={id}/>
+  </details>
 }

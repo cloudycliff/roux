@@ -41,9 +41,11 @@
 .bridge-trace [aria-current] {background:var(--pale)}
 .corner-lookup .corner-repick {color:var(--green);text-align:left;min-height:42px}
 .corner-lookup .corner-match {margin:0}
-.own-solve>label select {
-  max-width:100%;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;
-}
+.follow-guide {background:#f4faf7;border:1px solid #d1e3df;padding:12px;margin:12px 0;border-radius:14px}
+.follow-guide .bd-change {border:0;padding:0}
+.follow-guide .fc-diagram {width:100%;height:auto;display:block}
+.follow-guide p {font-size:14px;line-height:1.65}
+.solo-jump .bd-tabs button {flex:1 1 42%}
 @media(min-width:851px){
   .beginner .desk:not(.physical) {grid-template-columns:minmax(0,1.18fr) minmax(376px,1fr)}
 }

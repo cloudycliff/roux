@@ -1,6 +1,5 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { act } from 'react'
 import { mountLesson } from './ui-harness.mjs'
 import { pathway, lessonUrl, lessonNames } from '../app/learning.ts'
 
@@ -77,8 +76,8 @@ test('看四个目标、逐段完整跟练、实物摆题和选修返回不丢�
 test('陌生实物：查卡与主动求助均降级，换局后重置，明确自评',async t=>{
   const {$,click}=await mountLesson(t,'#learn/solo')
   const finish=()=>{
-    act(()=>{const el=$('.own-solve>label select');el.value=String(el.options.length-1)
-      el.dispatchEvent(new window.Event('change',{bubbles:true}))})
+    click('.solo-jump summary')
+    click('[data-task=ep]')
     click('.own-solve .primary')
     return saved('submissions')[0]
   }
@@ -169,5 +168,17 @@ test('六棱基础课图解默认对准本课，实物选图在前，例图可�
     click('.rescue summary')
     assert.ok($('.ed-match'))
     assert.ok(!$('.ed-match select'))
+  }
+})
+
+test('完整跟练各段自动对照同一颗魔方，并能直接按实物求助',async t=>{
+  const {$,click,tick}=await mountLesson(t,'#learn/follow')
+  assert.ok($('[data-current=ld] .bd-change'))
+  for(const [n,id,diagram] of [[5,'rd','.bd-change'],[8,'orient','.fc-diagram'],[11,'lr','.ed-change']]){
+    click('.beat-list button:nth-child('+n+')')
+    tick(12000)
+    assert.ok($('[data-current='+id+'] '+diagram))
+    click('.rescue summary')
+    assert.ok($('.rescue .bd-match,.rescue .corner-match,.rescue .ed-match'))
   }
 })

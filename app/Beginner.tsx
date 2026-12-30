@@ -1,3 +1,4 @@
+import {FollowSection} from './StepIllustration'
 import {BridgeGuide,BridgeChange} from './BridgeDiagram'
 import {bridgeStage} from './bridgeStudy'
 import {EdgeGuide} from './EdgeGuide'
@@ -15,7 +16,7 @@ import { describeMove, inverseMove } from './setup'
 import { usePlayer } from './player'
 import { read, write } from './progress'
 import { chapters, finished, lessonNames, lessonUrl, pathway, type LessonId } from './learning'
-import { beginnerCourse } from './beginner.ts'
+import { beginnerCourse,solveSteps } from './beginner.ts'
 import type { Settings } from './Library'
 import { Rescue, Solo } from './Rescue'
 import './beginner.css'
@@ -72,7 +73,8 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
   const active=Math.max(0,sections.findIndex(b=>p.time<=b.to))
   const segment=sections[active]
   const nextBeat=sections.find(b=>p.time<b.to)??sections[0]
-  const target=map?course.overview[active]:lesson
+  const following=follow?solveSteps[active]:undefined
+  const target=map?course.overview[active]:following?course.get(following):lesson
   const targets=picker?[piece]:target.targets
   const move=moves[step]
   const complete=p.time===p.end
@@ -130,7 +132,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
             <div className="models">
               <CubeView {...scene} scheme={scheme} camera={camera} onCamera={setCamera}
                 onPick={picker?setPiece:undefined} targets={targets}
-                aids={{focus:!allColors&&!(complete&&id==='ep'),trail:!map&&!follow,labels:false,xray:false}}/>
+                aids={{focus:!allColors&&!(complete&&(id==='ep'||follow)),trail:!map&&!follow,labels:false,xray:false}}/>
             </div>
             <ViewBar camera={camera} setCamera={setCamera}>
               <span>拖动换视角</span>
@@ -146,6 +148,11 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
             </div>:<p className="still">对照中心的颜色，转动整颗实物找到相同的拿法。</p>}
         </div>
         <section className="panel first-notes">
+          {following&&<>
+            <Rescue key={hold+following} scheme={scheme} id={following} pause={p.pause}/>
+            <FollowSection scheme={scheme} id={following} before={frames[segment.from]} after={frames[segment.to]}
+              goal={course.get(following).goal} why={course.get(following).why}/>
+          </>}
           {(id==='orient'||id==='permute')&&<CornerGuide scheme={scheme} section={id}
             initial={id==='orient'?'S':'J'}/>}
           {hasSetup&&(bridge||isEdge(id))&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
@@ -153,7 +160,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
           {isEdge(id)&&<EdgeGuide scheme={scheme} stage={id} section="learn" lesson={frames[0]} expanded/>}
           <p>{lesson.why}</p>
           {hasSetup&&<button className="secondary" onClick={()=>switchSetup(true)}><Box/>从复原态摆成这个示例</button>}
-          {hasSetup&&!bridge&&!isEdge(id)&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
+          {hasSetup&&!follow&&!bridge&&!isEdge(id)&&<Rescue key={hold} scheme={scheme} id={id} pause={p.pause}/>}
           {segment&&<>
             <div className="beat-list">
               {sections.map((b,i)=><button key={b.from} aria-current={i===active?'step':undefined}
