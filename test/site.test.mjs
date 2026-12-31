@@ -24,7 +24,7 @@ test('首页 → 课程目录 → 整解对比：分组停顿，中途补课、�
   assert.ok($('.home-actions a[href="/prototype.html"]'))
   click('.site-nav a[href="#courses"]')
   assert.ok($('.course-index a[href="/prototype.html"]'))
-  click('.course-index a[href="#solve"]')
+  click('.course-extras a[href="#solve"]')
   click('.tools button');click(play);tick(900)
   assert.equal($('.solve').dataset.time,'5')
   click('.tools button')
@@ -110,7 +110,7 @@ test('陈旧停点不造成越界，虚拟挑战按实际状态判定，只记�
     click(`.keys button:nth-child(${j+1})`);tick(20)
   }
   click('.submit-unit')
-  assert.match($('.lesson .panel').textContent,/六面都已同色/)
+  assert.match($('.lesson .panel').textContent,/六面全部同色/)
   assert.equal($('.submit-unit'),null)
   const log=saved('submissions')
   assert.equal(log.length,1)

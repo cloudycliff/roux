@@ -35,20 +35,15 @@ export function Training({scheme,change,navigate}:Settings&{navigate:(url:string
         document.querySelector('.practice-log')?.scrollIntoView?.({block:'start'})}}>{mistakes} 道待纠错</button>}
     </div>
   }
-  return <><Header scheme={scheme} change={change} title="专项训练" pause={()=>{}}/>
+  return <><Header scheme={scheme} change={change} title="实战练习" pause={()=>{}}/>
     <main className="wrap training">
       <div className="training-intro">
-        <div><small>ROUX · 从一个判断开始</small><h1>今天想练哪一步？</h1>
-          <p>先从题面自己做，卡住再看提示。拿真魔方时点「摆实物」，做好后按贴纸自检。</p></div>
+        <div><small>ROUX · 分步专项与错题复习</small><h1>今天想专攻哪一步？</h1>
+          <p>按桥式步骤挑一项针对练。先自己从题面判断，卡住再看提示；拿真魔方时点「摆实物」，做完按贴纸自检。</p></div>
         {priority?<a className="primary" href={'#'+priority.path}>
           {priority.mistake?'先纠错':'到期复习'} · {skillNames[priority.skill]} <ArrowRight/></a>:
-          <a className="primary" href="#lab">先到实验室看原理 <ArrowRight/></a>}
+          <a className="primary" href="#challenge">直接来一局独立还原 <ArrowRight/></a>}
       </div>
-      <nav className="related" aria-label="完整还原">
-        <a href="#learn/follow">跟练一次完整还原</a>
-        <a href="#challenge">换打乱独立挑战</a>
-        <a href="#learn/solo">用手里的乱方自检</a>
-      </nav>
       <div className="training-grid">
         {drillKinds.map((k,i)=><section key={k} data-kind={k}>
           <small>0{i+1} / {k.toUpperCase()}</small>
@@ -64,9 +59,9 @@ export function Training({scheme,change,navigate}:Settings&{navigate:(url:string
           {score(k)}
         </section>)}
         <section data-kind="full">
-          <small>08 / CMLL</small><h2>42 类辨认</h2><p>转一个角度，凭哪两张贴纸区分？</p>
-          <a href="#full" className="secondary"><BookOpen/>看完整公式库与收藏</a>
-          <a className="primary" href="#full/quiz">换角度识别 <Target/></a>
+          <small>08 · 进阶专项 / CMLL 42 式</small><h2>42 式顶角辨认</h2><p>换一个观察角度，凭哪两张贴纸一眼分清？</p>
+          <a href="#full" className="secondary"><BookOpen/>查看完整 42 式公式库</a>
+          <a className="primary" href="#full/quiz">换角度识别训练 <Target/></a>
           {score('full')}
         </section>
       </div>

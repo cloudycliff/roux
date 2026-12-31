@@ -98,8 +98,8 @@ export function Solo({scheme,change}:Settings){
   return <><Header scheme={scheme} change={change} title="独立还原" pause={()=>{}}/>
     <main className="wrap beginner" data-lesson="solo">
       <div className="lesson-heading">
-        <small>入门还原　/　第 7 章 · 独立还原</small>
-        <h1>换一颗打乱，自己试</h1>
+        <small>新手入门　/　第 7 章 · 独立还原</small>
+        <h1>{lessonNames.solo}</h1>
         <p>拿一颗没跟过示例的实物，{scheme.D}底、{scheme.L}左、{scheme.F}前。先自己做，做完一个目标再核对。手里没有魔方？
           <a href="#challenge">换一道网页挑战 →</a></p>
       </div>

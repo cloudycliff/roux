@@ -14,7 +14,8 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
   const [help,setHelp]=useState(false)
   const modal=useRef<HTMLDialogElement>(null)
   const page=useContext(CurrentPath).split('/')[0]
-  const active=page==='full'||page==='cards'?'cards':page==='challenge'||page==='drill'?'drill':
+  const active=page==='full'||page==='cards'||page==='solve'||page==='examples'||page==='lab'?'cards':
+    page==='challenge'||page==='drill'?'drill':
     page==='me'||page==='home'?page:'courses'
   function open(showHelp:boolean) {
     pause();setDraft(scheme);setHelp(showHelp);modal.current?.showModal()
@@ -23,7 +24,7 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
     <header><div className="wrap bar">
       <a href="#home" className="brand"><img src={new URL('./cube.svg',import.meta.url).href} alt=""/>桥式自习室</a>
       <nav className="site-nav" aria-label="主导航">
-        {[['courses','学习课程'],['drill','专项练习'],['cards','公式速查'],['me','我的学习']].map(([key,text])=>
+        {[['courses','学习课程'],['drill','实战练习'],['cards','公式与工具'],['me','我的学习']].map(([key,text])=>
           <a key={key} href={'#'+key} aria-current={active===key?'page':undefined}>{text}</a>)}
       </nav>
       <span className="sr-only">{title}</span>

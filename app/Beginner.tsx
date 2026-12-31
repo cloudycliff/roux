@@ -122,7 +122,7 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
     </section>:placing?<PhysicalSetup lesson={setupData} scheme={scheme} player={prep}
       onBack={()=>switchSetup(false)} onReady={()=>{p.seek(0);setWarn(false);switchSetup(false)}}/>:<>
       <div className="lesson-heading">
-        <small>{chapter?`入门还原　/　第 ${chapter} 章 · ${chapters[chapter].title}`:'零基础准备　/　认识魔方'}</small>
+        <small>新手入门　/　第 {chapter} 章 · {chapters[chapter].title}</small>
         <h1>{lessonNames[id]}</h1>
         <p>{lesson.goal}</p>
       </div>

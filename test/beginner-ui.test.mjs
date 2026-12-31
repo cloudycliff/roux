@@ -7,7 +7,7 @@ const saved=k=>JSON.parse(localStorage.getItem('roux.'+k))
 
 test('首页三条路径，零基础一路到独立练习，进度不被目录覆盖',async t=>{
   const {$,click}=await mountLesson(t,'')
-  assert.deepEqual(Array.from(document.querySelectorAll('.site-nav a'),a=>a.textContent),['学习课程','专项练习','公式速查','我的学习'])
+  assert.deepEqual(Array.from(document.querySelectorAll('.site-nav a'),a=>a.textContent),['学习课程','实战练习','公式与工具','我的学习'])
   assert.deepEqual(Array.from(document.querySelectorAll('.home-help a'),a=>a.hash),['#learn/pieces','#learn/map','#advanced'])
   click('.home-actions a')
   click('.pick-piece button:nth-child(2)')
@@ -36,7 +36,8 @@ test('原理目录始终保留：选角棱配对、内层切章、返回左桥',
   click('.stage-links a[href="#pair"]')
   assert.deepEqual(items(),original)
   assert.equal($('.stage-links [aria-current]').hash,'#pair')
-  assert.equal($('.level-tabs [aria-current]').textContent,'原理精讲')
+  assert.equal($('.level-tabs [aria-current]').textContent,'原理精通')
+  assert.deepEqual(original.slice(0,7),['#pair','#fb','#sb','#cmll','#eo','#lr','#ep'])
   click('.chapters button:nth-child(2)')
   assert.deepEqual(items(),original)
   click('.stage-links a[href="#fb"]')

@@ -82,7 +82,7 @@ function firstBlock({D,L,F,B}:Scheme):Record<'ld'|'lf'|'insert'|'lb',LessonPart>
       beats:[beat('打开后面',"B'",'从正面看，把最后一层的顶排往右送。'),
         beat('把这一对送到后面','U','顶层前排往左，两块一起到后面。'),
         beat('送回左后','B','把后层退回。拖到左侧和底部，检查整座左桥。')],
-      more:['换个打乱练左桥，怎样少走弯路？','#advanced/blocks'],
+      more:['想了解左桥怎样灵活选搭档？看原理精通 · 左桥选路','#fb/partners'],
     },
   }
 }
@@ -115,7 +115,7 @@ function remaining(s:Scheme):Record<'rd'|'rf'|'rb'|'orient'|'permute'|'eo'|'lr'|
       targets:[...left,...right],angle:[120,22],
       beats:[beat('把后角提上来',"R'",'右层前列向下，后角转到右前上，和上前棱接好。'),
         beat('一对一起走',"U'",'顶层前排往右。'),beat('收回右层','R','刚才离位的右前对也跟着回来。')],
-      more:['上一对还没归位，能先看下一对吗？','#advanced/blocks'],
+      more:['想了解右桥怎样借位又不拆左桥？看原理精通 · 右桥借位','#sb/borrow'],
     },
     orient:{
       goal:`先找四个角上的${U}色。图里只有一个朝上，正好在左前方。做一遍小鱼 S，看看另外三个角会怎么翻。`,
@@ -129,7 +129,7 @@ function remaining(s:Scheme):Record<'rd'|'rf'|'rb'|'orient'|'permute'|'eo'|'lr'|
       why:pairRule+'最后只转顶层，让角和下面的桥对齐。',
       check:`前后角贴分别是${F}和${B}，左右各自接上${L}桥和${R}桥。示例做完已对齐。`,
       targets:corners,angle:[-45,24],beats:cards.find(c=>c.id==='j')!.beats,
-      more:['顶角做完以后，怎样提前看到下一步？','#advanced/corners'],
+      more:['想看更多顶角识别规律？看原理精通 · 顶角规律','#cmll/pairs'],
     },
     eo:{
       goal:`先看顶面十字的四个端点，再看底面靠前、靠后的两格。只有上前和下前是${U}色或${D}色。这两条好棱正好都靠前。`,
