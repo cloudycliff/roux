@@ -21,9 +21,9 @@ const real='button[aria-label="拿实物跟练"]'
 test('首页 → 课程目录 → 整解对比：分组停顿，中途补课、返回，5B 连续到六面完成',async t=>{
   const {$,click,tick}=await mountLesson(t,'')
   assert.ok($('.roux-home .cube'))
-  assert.ok($('.home-actions a[href="/prototype.html"]'))
+  assert.ok($('.home-actions a[href="#guided"]'))
   click('.site-nav a[href="#courses"]')
-  assert.ok($('.course-index a[href="/prototype.html"]'))
+  assert.ok($('.course-index a[href="#guided"]'))
   click('.course-extras a[href="#solve"]')
   click('.tools button');click(play);tick(900)
   assert.equal($('.solve').dataset.time,'5')

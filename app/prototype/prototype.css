@@ -9,6 +9,16 @@
 .soloPlay .cube{height:clamp(190px,32vh,330px);background:#eff5f4;border-radius:14px}
 .vapp .reviewReturn{display:flex;position:sticky;z-index:4;top:0;width:100%;border-radius:0}
 @media(max-width:550px){.soloSteps{grid-template-columns:repeat(3,1fr)}.soloCard{gap:10px}.soloPlay .fchoices button{padding:4px}}
+.vapp.embedded{min-height:0;height:auto;overflow:visible;background:transparent;padding-bottom:44px}
+.vapp.embedded .vlesson,.vapp.embedded .fentry{width:100%}
+.guided-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:12px 0 4px;padding:14px 18px;background:white;border:1px solid var(--line);border-radius:16px}
+.guided-bar b{display:block;font-size:15px;color:#153539}
+.guided-bar small{display:block;margin-top:2px}
+.guided-bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.guided-link{text-decoration:none;color:var(--accent);font-size:14px;font-weight:600;padding:8px 13px}
+.solo-mode-switch{display:inline-flex;gap:4px;padding:4px;background:#e5f1ed;border-radius:11px;margin:10px 0 4px}
+.solo-mode-switch a{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;color:#416661}
+.solo-mode-switch a[aria-current]{background:white;color:var(--green);box-shadow:0 1px 4px #0001}
 .fbar{display:flex;gap:16px;justify-content:center;align-items:center}
 .fbar i{width:46px;height:46px;background:#3582e2;border-radius:8px}
 .follow .vgoal{margin:0;padding:10px}

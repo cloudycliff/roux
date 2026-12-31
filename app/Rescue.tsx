@@ -100,8 +100,11 @@ export function Solo({scheme,change}:Settings){
       <div className="lesson-heading">
         <small>新手入门　/　第 7 章 · 独立还原</small>
         <h1>{lessonNames.solo}</h1>
-        <p>拿一颗没跟过示例的实物，{scheme.D}底、{scheme.L}左、{scheme.F}前。先自己做，做完一个目标再核对。手里没有魔方？
-          <a href="#challenge">换一道网页挑战 →</a></p>
+        <nav className="solo-mode-switch" aria-label="切换真魔方或网页魔方">
+          <a href="#learn/solo" aria-current="page">手里的真魔方（分步自检）</a>
+          <a href="#challenge">网页虚拟魔方（随机打乱）</a>
+        </nav>
+        <p>拿一颗没跟过示例的实物，按 {scheme.D}底、{scheme.L}左、{scheme.F}前 拿稳。先自己做，每完成一段再对照目标图核对。</p>
       </div>
       <section className="panel own-solve">
         {result?<>

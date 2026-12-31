@@ -192,9 +192,12 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
       onReady={()=>{openSetup(false);switchMode('real')}}/>
   </main></>
   return <>{header}<main className="wrap lesson" data-unit={path}>
-    {drill?<a className="text-link" href="#drill">← 专项训练与错题</a>:
-      card?<a className="text-link" href="#cards">← 公式目录与朝向查卡</a>:
-      challenge?<a className="text-link" href="#learn/solo">← 按步骤检查自己的实物</a>:null}
+    {drill?<a className="text-link" href="#drill">← 返回分步专项与错题</a>:
+      card?<a className="text-link" href="#cards">← 返回公式速查</a>:
+      challenge?<nav className="solo-mode-switch" aria-label="切换真魔方或网页魔方">
+        <a href="#learn/solo">手里的真魔方（分步自检）</a>
+        <a href="#challenge" aria-current="page">网页虚拟魔方（随机打乱）</a>
+      </nav>:null}
     {invalid&&<p className="feedback" role="status">本题已更新，旧进度无法续接，从题面重新开始。</p>}
     <div className="unit-head row">
       <b>{topicName} · {drill?`题号 ${drill.seed}`:challenge?'第 '+u.id+' 局':`${index+1} / ${group.length}`}</b>

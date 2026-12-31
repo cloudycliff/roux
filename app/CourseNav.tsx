@@ -31,12 +31,12 @@ export function CourseNav() {
   }
 
   const chapter=chapters.findIndex(c=>c.lessons.some(lesson=>lesson===id))
-  const level:0|1|2|undefined=page==='learn'||page==='basics'?0:principlePages.has(page)?1:page==='advanced'?2:undefined
+  const level:0|1|2|undefined=page==='learn'||page==='basics'||page==='guided'?0:principlePages.has(page)?1:page==='advanced'?2:undefined
   if(level===undefined)return null
 
   const links=level===2?advancedLinks:insights
   const chosen=level===2?path:page
-  const current=page==='learn'&&chapter>=0?chapters[chapter].title:page==='basics'?'选修 · 持方与记号':
+  const current=page==='guided'?'实物跟练 · 六面还原':page==='learn'&&chapter>=0?chapters[chapter].title:page==='basics'?'选修 · 持方与记号':
     links.find(([key])=>chosen===key)?.[1]
   if(!current)return null
 
@@ -63,6 +63,7 @@ export function CourseNav() {
                 aria-current={l===id?'page':undefined}>{lessonNames[l]}{finished(l)&&<Check aria-label="已完成"/>}</a>)}
             </div>
           })}
+          <a href="#guided" aria-current={page==='guided'?'page':undefined}>实物跟练 · 按手里的乱方还原</a>
           <a href="#basics" aria-current={page==='basics'?'page':undefined}>选修 · 持方与转动记号</a>
         </>:<>
           {level===1&&<small className="rail-tip">按桥式四步顺序编排，也可先从简单的 EO 入手。</small>}

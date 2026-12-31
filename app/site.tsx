@@ -4,8 +4,10 @@ import { ArrowLeft } from 'lucide-react'
 import './style.css'
 import { Courses, Home } from './Home'
 import { CurrentPath } from './CourseNav'
+import { QuickDrawer, QuickDrawerContext, type DrawerTab } from './QuickDrawer'
 import { lessonNames, pathway } from './learning'
 import { Beginner } from './Beginner.tsx'
+import { GuidedPhysical } from './prototype/GuidedPhysical.tsx'
 import { PairLesson } from './main'
 import { Solve, solveIds } from './Solve.tsx'
 import { solveNames } from './solve.ts'
@@ -37,11 +39,21 @@ function safeBookmark(key:string) {
   if(b&&typeof b.label==='string'&&typeof b.href==='string'&&/^#[a-z]+(\/[\w-]+)?$/.test(b.href))return b
 }
 function newSeed(){return 1+Math.floor(Math.random()*0x7ffffffe)}
+function initialHash(){
+  if(window.location.hash)return window.location.hash
+  if(window.location.pathname.endsWith('prototype.html')){
+    return new URLSearchParams(window.location.search).has('solo')?'#learn/solo':'#guided'
+  }
+  return ''
+}
+
 function Site() {
   const [scheme,setScheme]=useState(preferred)
-  const [hash,setHash]=useState(window.location.hash)
+  const [hash,setHash]=useState(initialHash)
   const [origin,setOrigin]=useState(()=>safeBookmark('return'))
   const previous=useRef<Bookmark|undefined>(undefined)
+  const [drawerOpen,setDrawerOpen]=useState(false)
+  const [drawerTab,setDrawerTab]=useState<DrawerTab>('cmll')
   const [seed,setSeed]=useState(()=>{
     const stored=read<number>('seed')
     return stored&&Number.isSafeInteger(stored)?stored:newSeed()
@@ -49,7 +61,8 @@ function Site() {
   const [notice,setNotice]=useState('')
   const all=useMemo(()=>curriculum(scheme),[scheme])
   const pairs=useMemo(()=>lessons(scheme),[scheme])
-  const [section,id]=hash.slice(1).split('/')
+  const normalized=hash==='#solo'?'#learn/solo':hash
+  const [section,id]=normalized.slice(1).split('/')
   const topic=Object.hasOwn(titles,section)?section as keyof typeof titles:'home'
   const hub=topic==='home'||topic==='me'||topic==='courses'
   const lesson=pathway.find(l=>l===id)??'pieces'
@@ -72,18 +85,22 @@ function Site() {
   },[topic,id,scheme])
   const group=exercise?[exercise]:topic==='challenge'?[solo]:all.filter(u=>u.topic===topic)
   const unit=group.find(u=>u.id===id)??group[0]
-  const pair=pairs.find(u=>u.id===id)??pairs[0]
+  const pair=pairs.find(p=>p.id===id)??pairs[0]
   const stage=solveIds.includes(id)?id:'setup'
   const shelf=topic==='cards'&&!id
-  const path=topic==='learn'?`learn/${lesson}`:topic==='solve'?`solve/${stage}`:topic==='pair'?`pair/${pair.id}`:shelf?'cards':
+  const path=topic==='guided'?'guided':topic==='learn'?`learn/${lesson}`:topic==='solve'?`solve/${stage}`:topic==='pair'?`pair/${pair.id}`:shelf?'cards':
     extra?`${topic}/${extra.id}`:unit?pathOf(unit):topic
-  const label=topic==='learn'?lessonNames[lesson]:topic==='solve'?`整解 · ${solveNames[stage as keyof typeof solveNames]}`:
+  const label=topic==='guided'?titles.guided:topic==='learn'?lessonNames[lesson]:topic==='solve'?`整解 · ${solveNames[stage as keyof typeof solveNames]}`:
     topic==='pair'?`配对 · ${pair.name}`:shelf?titles.cards:extra?.title??unit?.title??titles[topic]
   const missing=!!id&&path!==`${section}/${id}`||!!section&&section!==topic
 
   function change(s:Scheme) {
     setScheme(s)
     try {localStorage.setItem('roux.orientation',s.D+s.L)} catch { /* session only */ }
+  }
+  function openDrawer(tab:DrawerTab='cmll'){
+    setDrawerTab(tab)
+    setDrawerOpen(true)
   }
   function navigate(to:string) {
     if(to===window.location.hash)return
@@ -95,11 +112,11 @@ function Site() {
     const link=(e.target as Element).closest('a')?.getAttribute('href')
     if(link?.startsWith('#')){
       e.preventDefault()
-      navigate(link==='#challenge'&&(topic==='solve'||topic==='advanced'||topic==='learn')?`#challenge/${newSeed()}`:link)
+      navigate(link==='#challenge'&&(topic==='solve'||topic==='advanced'||topic==='learn'||topic==='guided')?`#challenge/${newSeed()}`:link)
     }
   }
   useEffect(()=>{
-    const sync=()=>setHash(window.location.hash)
+    const sync=()=>setHash(initialHash())
     window.addEventListener('hashchange',sync)
     window.addEventListener('popstate',sync)
     return ()=>{
@@ -125,7 +142,7 @@ function Site() {
       const nextTopic=exercise&&afterChapter(exercise.topic)
       const reviewing=exercise&&(before===topic?!unit.blind:topic!==nextTopic)
       const fromPair=before==='pair'&&topic!=='fb'&&pairs.some(l=>l.question?.unaided&&prev.href==='#pair/'+l.id)
-      const leavingTask=before==='learn'||before==='challenge'||before==='solve'||fromPair||/^#(drill|examples|advanced)\//.test(prev.href)
+      const leavingTask=before==='learn'||before==='guided'||before==='challenge'||before==='solve'||fromPair||/^#(drill|examples|advanced)\//.test(prev.href)
       const toCard=(topic==='cards'||topic==='full')&&before!=='cards'&&before!=='full'&&before!=='drill'
       if(reviewing||prev.href==='#learn/solo'||(before!==topic&&(leavingTask||toCard)))back=prev
     }
@@ -146,7 +163,7 @@ function Site() {
     setNotice('本机学习记录已清除，持方设置已保留。')
   }
   const settings={scheme,change}
-  return <CurrentPath.Provider value={path}><div className="site" onClick={click}>
+  return <CurrentPath.Provider value={path}><QuickDrawerContext.Provider value={{open:openDrawer}}><div className="site" onClick={click}>
     {origin&&!hub&&origin.href!=='#'+path&&<a className="return-bar" href={origin.href}>
       <ArrowLeft/>回到 {origin.label} · 保留原进度
     </a>}
@@ -154,6 +171,7 @@ function Site() {
     {hub?<><Header {...settings} title={label} pause={()=>{}}/>
       {topic==='courses'?<Courses/>:
         <Home personal={topic==='me'} scheme={scheme} stats={counts()} resume={safeBookmark('resume')} clear={clear}/>}</>:
+      topic==='guided'?<GuidedPhysical {...settings}/>:
       topic==='learn'?<Beginner key={lesson} {...settings} id={lesson}/>:
       topic==='pair'?<PairLesson {...settings} id={pair.id} navigate={v=>navigate('#pair/'+v)}/>:
       topic==='solve'?<Solve {...settings} key={path} id={stage} navigate={v=>navigate('#solve/'+v)}/>:
@@ -165,6 +183,7 @@ function Site() {
       shelf?<Cards {...settings} units={group}/>:
       <LessonPage {...settings} key={path} unit={unit} group={group} navigate={navigate} fromTraining={previous.current?.href==='#drill'}
         fresh={()=>navigate('#challenge/'+newSeed())}/>}
-  </div></CurrentPath.Provider>
+    <QuickDrawer scheme={scheme} open={drawerOpen} tab={drawerTab} setTab={setDrawerTab} onClose={()=>setDrawerOpen(false)}/>
+  </div></QuickDrawerContext.Provider></CurrentPath.Provider>
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><Site/></StrictMode>)

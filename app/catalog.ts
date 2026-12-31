@@ -6,7 +6,7 @@ import { complete, dot, faces, normals, type Cube, type Move, type Scheme } from
 import type { Topic, Unit } from './course.ts'
 
 export const titles={
-  learn:'新手入门',courses:'学习课程',me:'我的学习',
+  learn:'新手入门',guided:'实物跟练 · 六面还原',solo:'独立还原',courses:'学习课程',me:'我的学习',
   basics:'持方与记号',fb:'左桥 (FB)',sb:'右桥 (SB)',cmll:'顶角 (CMLL)',eo:'六棱翻正 (EO)',
   lr:'左右顶棱 (UL/UR)',ep:'最后四棱 (EP)',cards:'公式速查',challenge:'独立还原 · 网页魔方',
   pair:'角棱配对',solve:'整解路线对比',home:'首页',

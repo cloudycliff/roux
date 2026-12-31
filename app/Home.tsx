@@ -48,7 +48,7 @@ export function Courses(){
           {chapters.map((c,ci)=>
             <a href={lessonUrl(c.lessons[0])} key={c.title}>0{ci}　{c.title}
               <small>{c.lessons.filter(finished).length} / {c.lessons.length}</small></a>)}
-          <a href="/prototype.html">实物跟练 · 按手里的乱方一步步来 <ScanLine/></a>
+          <a href="#guided">实物跟练 · 按手里的乱方一步步来 <ScanLine/></a>
           <a href="#basics">选修 · 持方与转动记号</a>
         </>:i===1?insights.map(([path,label])=><a key={path} href={'#'+path}>{label}</a>):
           advancedLinks.map(([path,label])=><a key={path} href={'#'+path}>{label}</a>)}
@@ -90,7 +90,7 @@ export function Home({scheme,resume,stats,clear,personal}:{
           <p>零基础也能直接学桥式。<br/>按「新手入门 → 原理精通 → 进阶提速」一步步来，不用到处跳转。</p>
           <div className="home-actions">
             <a href={resume?.href??'#learn/pieces'}>{resume?`继续学习 · ${resume.label}`:'开始新手第一课'}<ArrowRight/></a>
-            <a href="/prototype.html"><ScanLine/>实物跟练 · 六面还原</a>
+            <a href="#guided"><ScanLine/>实物跟练 · 六面还原</a>
           </div>
         </div>
         <BlockModel scheme={scheme}/>

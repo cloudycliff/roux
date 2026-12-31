@@ -1,6 +1,7 @@
 import { useContext, useRef, useState } from 'react'
 import { CourseNav, CurrentPath } from './CourseNav'
-import { Check, ChevronDown, CircleHelp, X } from 'lucide-react'
+import { useQuickDrawer } from './QuickDrawer'
+import { BookMarked, Check, ChevronDown, CircleHelp, X } from 'lucide-react'
 import { colors, directions, faces, schemes, standard, type Scheme, type Color } from './cube.ts'
 export {Transport,Manual} from './CubeControls'
 
@@ -13,12 +14,17 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
   const [draft,setDraft]=useState(scheme)
   const [help,setHelp]=useState(false)
   const modal=useRef<HTMLDialogElement>(null)
+  const drawer=useQuickDrawer()
   const page=useContext(CurrentPath).split('/')[0]
   const active=page==='full'||page==='cards'||page==='solve'||page==='examples'||page==='lab'?'cards':
-    page==='challenge'||page==='drill'?'drill':
+    page==='challenge'||page==='drill'||page==='solo'?'drill':
     page==='me'||page==='home'?page:'courses'
   function open(showHelp:boolean) {
     pause();setDraft(scheme);setHelp(showHelp);modal.current?.showModal()
+  }
+  function openQuick() {
+    pause()
+    drawer.open(page==='eo'||page==='lr'||page==='ep'?'lse':page==='basics'?'notation':'cmll')
   }
   return <>
     <header><div className="wrap bar">
@@ -28,6 +34,7 @@ export function Header({scheme,change,pause,midSetup=false,title='左桥 · 角�
           <a key={key} href={'#'+key} aria-current={active===key?'page':undefined}>{text}</a>)}
       </nav>
       <span className="sr-only">{title}</span>
+      <button type="button" className="quick-btn" onClick={openQuick} aria-label="公式与记号速查"><BookMarked/><span>速查</span></button>
       <button className="config" onClick={()=>open(false)} aria-label={`设置持方，当前${scheme.D}底、${scheme.L}左`}>
         <Dot color={scheme.D}/>{scheme.D}底 <Dot color={scheme.L}/>{scheme.L}左<ChevronDown/>
       </button>

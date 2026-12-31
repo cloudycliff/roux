@@ -1,0 +1,48 @@
+.quick-drawer {
+  margin:0 0 0 auto;
+  width:min(460px,100vw);
+  height:100dvh;
+  max-height:100dvh;
+  max-width:100vw;
+  border:0;
+  border-left:1px solid var(--line);
+  border-radius:16px 0 0 16px;
+  padding:0;
+  background:#f7fbf9;
+  color:var(--ink);
+  box-shadow:-12px 0 36px #0f2c2624;
+}
+.quick-drawer::backdrop {background:#0e252159;backdrop-filter:blur(2px)}
+.qd-body {display:grid;gap:14px;padding:18px 20px 28px}
+.qd-head {align-items:flex-start;justify-content:space-between;gap:12px}
+.qd-eyebrow {display:block;font-size:12px;font-weight:700;color:var(--green);letter-spacing:.04em}
+.qd-head h2 {margin:3px 0 0;font-size:20px}
+.qd-tabs {display:grid;grid-template-columns:repeat(3,1fr)}
+.qd-tabs button {justify-content:center;gap:6px;font-size:13px;padding:8px 6px}
+.qd-section {display:grid;gap:12px}
+.qd-hint {margin:0;font-size:14px;line-height:1.65;color:var(--muted)}
+.qd-cards {display:grid;gap:8px;max-height:245px;overflow:auto;padding-right:2px}
+.qd-card {
+  display:grid;gap:4px;text-align:left;padding:10px 12px;
+  background:white;border:1px solid var(--line);border-radius:12px;cursor:pointer;
+}
+.qd-card[aria-pressed=true] {border-color:var(--green);background:#e8f6f1}
+.qd-card b {font-size:14px;color:var(--ink)}
+.qd-card code,.qd-item code {font:600 14px/1.5 Consolas,monospace;color:var(--green)}
+.qd-card small {font-size:12px;line-height:1.5;color:var(--muted)}
+.qd-demo {background:white;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.qd-stage {height:190px}
+.qd-stage .cube {height:100%}
+.qd-caption {margin:0;text-align:center;font-size:13px;color:#3d5f5b}
+.qd-list {display:grid;gap:10px}
+.qd-item {background:white;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:5px}
+.qd-item b {font-size:14px;color:var(--ink)}
+.qd-item p {margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+.qd-foot {display:flex;justify-content:space-between;gap:10px;padding-top:4px;font-size:13px}
+.qd-foot a {color:var(--green);font-weight:600}
+.bar .quick-btn {display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:9px;border:1px solid var(--line);background:white;color:var(--green);font-size:13px;font-weight:600;white-space:nowrap}
+.bar .quick-btn:hover {background:#eaf6f2}
+@media(max-width:600px){
+  .quick-drawer {border-radius:16px 16px 0 0;margin:auto 0 0;height:86dvh;max-height:86dvh;border-left:0;border-top:1px solid var(--line)}
+  .bar .quick-btn span {display:none}
+}
