@@ -4,7 +4,7 @@
 
 让学习者在陌生打乱中也能判断：**现在要完成什么、哪些块可以动、为什么选这一步、做完怎么检查。** 先能独立复原，再通过减少停顿、优化解法和练习手法提速。
 
-**项目路线，2026-12-17。** [打开首页](http://127.0.0.1:5173/) · [V2.5 教学体系重构与逐节大纲](docs/29-v2.5-learning.md) · [V2 进阶教学](docs/27-v2-plan.md) · [V3 竞速工具](docs/28-v3-speed.md) · [V1.1–1.4 开发顺序与验收](docs/26-v1-expansion.md) · [V1.0 基线](docs/25-v1-release.md) · [实施计划](docs/24-implementation-plan.md) · [路线图](docs/05-roadmap.md)。真人实拧和双端试学待验收。
+**项目路线，2026-12-31。** [打开首页](http://127.0.0.1:5173/) · [V5 教学体系重构与文案人性化计划](docs/35-curriculum-and-copy-refactor.md) · [V2.5 教学体系重构与逐节大纲](docs/29-v2.5-learning.md) · [V2 进阶教学](docs/27-v2-plan.md) · [V3 竞速工具](docs/28-v3-speed.md) · [V1.1–1.4 开发顺序与验收](docs/26-v1-expansion.md) · [V1.0 基线](docs/25-v1-release.md) · [实施计划](docs/24-implementation-plan.md) · [路线图](docs/05-roadmap.md)。真人实拧和双端试学待验收。
 
 **第一次玩魔方？** 从[认块](http://127.0.0.1:5173/#learn/pieces)开始。会其他解法可以直接[看四个阶段](http://127.0.0.1:5173/#learn/map)。按同一颗魔方拆解左桥、右桥、顶角、六棱，然后[完整跟练](http://127.0.0.1:5173/#learn/follow)。手里的魔方已经乱了？用[实物逐步自检](http://127.0.0.1:5173/#learn/solo)，每一步都可以按位置查解，不要跟着另一颗魔方照抄动作。
 
