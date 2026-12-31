@@ -228,3 +228,19 @@ test('全部课程路由可打开，盲题无默认辅助，每个参考动画�
     assert.match($('.panel').textContent,new RegExp('自检'),pathOf(u))
   }
 })
+
+test('V5 路由兼容：全部新旧入口正常打开且无节点不存在提示',async t=>{
+  const {$,go}=await mountLesson(t,'#home')
+  const routes=[
+    '#home','#courses','#me',
+    '#learn/pieces','#learn/follow','#learn/solo','#solo','#guided',
+    '#basics','#pair','#fb','#sb','#cmll','#eo','#lr','#ep',
+    '#advanced','#advanced/blocks','#advanced/corners','#advanced/eo','#advanced/edges',
+    '#drill','#challenge','#cards','#full','#solve','#examples','#lab',
+  ]
+  for(const href of routes) {
+    go(href)
+    assert.equal($('.site-notice'),null,`不应提示节点不存在：${href}`)
+    assert.ok($('header .site-nav'),`应保留主导航：${href}`)
+  }
+})
