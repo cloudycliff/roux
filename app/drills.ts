@@ -138,7 +138,7 @@ function bridgeTask(s:Scheme,pick:PickOne,filter:number,sb:boolean):Task {
     beats.push(beat(`准备${label}${slot}一对`,prep,
       `把${name(edge,s)}棱调到${where(ready,edge)}、${name(corner,s)}角调到${where(ready,corner)}。${label}底棱不动。`))
     if(sb){
-      beats.push(beat(`借到右${slot}`,open,`${bottom}的${s.D}贴转向${slot}面，等候位置既不在顶层也不在中列。`))
+      beats.push(beat(`借到右${slot}`,open,`${bottom}的${s.D}贴转向${slot}面，等候位置既不在顶层也不在中层。`))
       beats.push(beat('从顶层接入',entry,
         `${pair}到右上棱位和右${slot}上角位。两块的${s.R}贴都朝右，旧底棱仍在右${slot}。`))
       beats.push(beat(`收回右${slot}`,inverseMove(open),`把新对送入右${slot}，同时带回${bottom}。整个过程没有借用左桥。`))
@@ -155,7 +155,7 @@ function bridgeTask(s:Scheme,pick:PickOne,filter:number,sb:boolean):Task {
     intro:sb?'从左桥出发，搭好右侧下两排，交卷时保留完整双桥。':'搭好左侧下两排，检查左中心、三枚棱和两个角。不限搭建次序。',
     strictLabel:sb?'每一步都要保持左桥完整':undefined,
     hints:[`先找${bottom}底棱，再把前后两个角分别和同侧的棱配对。`,
-      `${bottom}在${where(start,base)}，${s.D}贴朝${direction(start,base,'D')}。${sb?'试着只用顶层、右层和中列。':'装前面时可以把后半块留在原地，反过来也行。'}`,
+      `${bottom}在${where(start,base)}，${s.D}贴朝${direction(start,base,'D')}。${sb?'试着只用顶层、右层和中层 (M)。':'装前面时可以把后半块留在原地，反过来也行。'}`,
       `参考起手：${beats[0].moves.join(' ')}。${beats[0].why}`],
     assess:(c,history,strict)=>{
       if(sb&&strict){
@@ -296,10 +296,10 @@ function eoTask(s:Scheme,pick:PickOne,filter:number):Task {
     c=turn(c,m)
     const after=eoState(c)
     if(m[0]==='U')return beat('换入下一批棱',m,
-      `顶层不翻棱。中列里的坏棱从 ${before.middle.length} 枚变为 ${after.middle.length} 枚，底下两枚没动。`)
-    if(m==='M2')return beat('沿对角调位',m,'中列半转让上前与下后、上后与下前互换。每枚翻两次，好坏不变。')
-    return beat('翻中列，重数方向',m,
-      `中列 ${before.middle.length} 坏变好，${4-before.middle.length} 好变坏。现在全场 ${after.bad.length} 坏，顶中心是${s[after.top]}。`+
+      `顶层不翻棱。中层里的坏棱从 ${before.middle.length} 枚变为 ${after.middle.length} 枚，底下两枚没动。`)
+    if(m==='M2')return beat('沿对角调位',m,'中层半圈 (M2) 让上前与下后、上后与下前互换。每枚翻两次，好坏不变。')
+    return beat('翻中层，重数方向',m,
+      `中层 ${before.middle.length} 坏变好，${4-before.middle.length} 好变坏。现在全场 ${after.bad.length} 坏，顶中心是${s[after.top]}。`+
       (!after.bad.length?(after.axis?'中心也在上下轴。':'方向已好，中心轴还要调整。'):''))
   })
   const base=lse(s).find(u=>u.id==='direction')!
@@ -307,7 +307,7 @@ function eoTask(s:Scheme,pick:PickOne,filter:number):Task {
     title:'调整六棱方向',intro:`按${s.U}顶${s.D}底判断六棱方向并检查中心轴。保留双桥和顶角相对排列，不要求棱归位。`,
     setup,beats,check:base.check,assess:base.assess,
     hints:[`只读顶层四枚棱和底面前后两枚的上下贴，看到${s.U}或${s.D}都算好。`,
-      `全场 ${start.bad.length} 坏，中列 ${start.middle.length} 坏。顶中心是${s[start.top]}，单独检查是否在${axis}轴。`,
+      `全场 ${start.bad.length} 坏，中层 ${start.middle.length} 坏。顶中心是${s[start.top]}，单独检查是否在${axis}轴。`,
       start.bad.length?`起手 ${beats[0].moves[0]}。${beats[0].why}`:'零坏但中心轴不符，按中心调整卡整组做完再检查。'],
   }
 }
@@ -377,7 +377,7 @@ function epTask(s:Scheme,seed:number,filter?:number):Task {
   const fixed=four.find(id=>complete(c,id))
   const read=index===0?'中心调正后，四枚棱也都归位了。':
     fixed?`${name(fixed,s)}的两张贴纸都对。另三枚要循环，${name('DF',s)}在${where(c,'DF')}，${name('DB',s)}在${where(c,'DB')}。`:
-    (['','前后两面是眼睛，上下两面是嘴巴。','上下两面是眼睛，前后两面是嘴巴。','四面都是眼睛，两端同色却与中心不同。'][index])
+    (['','前后两面两头同色、中心不同（眼睛），上下两面三格全同色（嘴巴）。','上下两面两头同色、中心不同（眼睛），前后两面三格全同色（嘴巴）。','四面都是两头同色、中心不同（眼睛）。'][index])
   if(route){
     const moves=seq(route),cut=moves[0]==='U2'?1:moves.length===4?3:2
     const first=moves.slice(0,cut),mid=apply(c,first)

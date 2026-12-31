@@ -14,6 +14,7 @@ import {
 import './solve.css'
 
 export { solveIds }
+const branchName=(b:Branch)=>b==='A'?'分步路线 (M)':'省步路线 (M′)'
 type Stage=ReturnType<typeof solveRoute>['stages'][number]
 type Props={scheme:Scheme,id:string,change:(s:Scheme)=>void,navigate:(id:string)=>void}
 type Progress=SolveProgress&{trial?:number,setupStep?:number}
@@ -104,7 +105,7 @@ function Checkpoint({route,stage,step,scheme,branch,p,confirming,resume,back}:Ch
     </div>
     <section className="panel">
       <div className="row solve-meta"><b>从复原态摆到停点</b><span>共 {p.end} 手</span></div>
-      <h1>{stage.name}{['eo','lr','ep'].includes(stage.id)&&` · 5${branch}`} · {step?`第 ${step} 手后`:'段首'}</h1>
+      <h1>{stage.name}{['eo','lr','ep'].includes(stage.id)&&` · ${branchName(branch)}`} · {step?`第 ${step} 手后`:'段首'}</h1>
       <p>先拿成{L}顶、{B}前、{U}左。{moves.includes("z'")&&"看到 z' 才把整颗逆时针转 90°，之后不要跟着中心换拿法。"}网页只演示，不读取实物。逐手跟转，最后自行核对。</p>
       <div className="steps-title row"><span>累计手顺</span><small>{done?'已到停点':beat.title}</small></div>
       <div className="solve-groups">
@@ -287,7 +288,7 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
             </div>
           </div>
           {confirming?<div className="solve-confirm" role="status">
-            <b>确认实物进度{lse&&` · 5${branch}`}</b>
+            <b>确认实物进度{lse&&` · ${branchName(branch)}`}</b>
             <p>{setup?'打乱拿法':'复原目标'}：{hold}。请对照屏幕，确认已跟到这里。若换过持方或不确定，请从复原态重新打乱。</p>
             <p>{solveLandmarks(frames[step],scheme)}</p>
             <button className="primary" onClick={()=>setConfirming(false)}>我已跟到这里</button>
@@ -305,7 +306,7 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
 
         <section className="panel">
           <div className="row solve-meta">
-            <b>{stage.name}{lse&&` · 5${branch}`}</b>
+            <b>{stage.name}{lse&&` · ${branchName(branch)}`}</b>
             <span>全程 {stage.begin+Math.floor(p.time)} / {allMoves.length} 手</span>
           </div>
           <h1>{done?(next?`${stage.name} · 停下核对`:'六面都好了吗？'):atFork?'最后一手，往哪边转？':beat.title}</h1>
@@ -324,13 +325,13 @@ export function Solve({scheme,id='setup',change,navigate}:Props) {
             <b><Check/>第 {step} 手自检</b><p>{solveLandmarks(frames[step],scheme)}</p>
           </div>}
           {stage.id==='eo'&&<div className="solve-fork">
-            <p>第 {fork} 手后必停。下后的{U+R}棱，怎样让它留在底层？</p>
+            <p>第 {fork} 手后必停：下后的{U+R}棱，怎样顺手让它留在底层？</p>
             <div className="segment" aria-label="选择收尾路线">
               {(['A','B'] as const).map(path=><button key={path} aria-pressed={path===branch}
-                disabled={confirming} onClick={()=>pick(path)}>5{path} · {path==='A'?'M':"M'"}</button>)}
+                disabled={confirming} onClick={()=>pick(path)}>{branchName(path)}</button>)}
             </div>
-            <p>两条都能翻好。5A 到上后，借底两次；5B 到下前，只借一次。六棱共 21 / 14 手，半转算一手。</p>
-            {done&&<p>切换会回到岔路，不接在另一条后面。实物先撤销末手，做 {inverseMove(moves.at(-1)!)}。</p>}
+            <p>两条都能翻好六棱。选 <b>M</b>（分步）会把目标带到上后，后续借底两次（六棱共 21 手）；选 <b>M′</b>（省步）让目标留在下前，只借底一次（六棱共 14 手）。</p>
+            {done&&<p>切换路线会回到岔路口，不会接在另一条后面。真魔方请先撤销末手，做 {inverseMove(moves.at(-1)!)}。</p>}
           </div>}
           {!done&&<div className="solve-guide">
             <p><b>看哪里</b>{beat.watch}</p>

@@ -138,6 +138,12 @@ body:has(.checkpoint[open]) {overflow:hidden}
 .solo-mode-switch {display:inline-flex;gap:4px;padding:4px;background:#e5f1ed;border-radius:11px;margin:10px 0 6px}
 .solo-mode-switch a {padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;color:#416661}
 .solo-mode-switch a[aria-current] {background:white;color:var(--green);box-shadow:0 1px 4px #0001}
+.lookup-details {margin:18px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:10px 14px}
+.lookup-details summary {cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600;font-size:13.5px;color:var(--muted);list-style:none}
+.lookup-details summary::-webkit-details-marker {display:none}
+.lookup-details summary svg {width:15px;height:15px;color:var(--teal)}
+.lookup-details[open] summary {color:var(--ink);margin-bottom:10px}
+.lookup-details .lookup {margin:0;border:0;padding:8px 0 2px;background:transparent}
 @media(max-width:980px){
   .course-index {grid-template-columns:repeat(2,minmax(0,1fr))}
 }

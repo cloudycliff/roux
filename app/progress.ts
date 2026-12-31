@@ -2,7 +2,7 @@ import type { Move } from './cube.ts'
 import { routeOf, type Unit } from './course.ts'
 
 export type Level='guided'|'helped'|'alone'|'review'
-export const levels={guided:'跟做',helped:'提示后完成',alone:'独立完成',review:'复练'}
+export const levels={guided:'跟做完成',helped:'提示后完成',alone:'独立完成',review:'巩固重练'}
 export type AttemptRecord={path:string;source:'virtual'|'physical';level:Level;cards:boolean;strict?:boolean}
 export type Bookmark={href:string;label:string}
 

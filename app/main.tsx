@@ -314,7 +314,7 @@ function Workspace({scheme,change,all,index,go,review}:{
           <h1>{mode&&!l.practiceFirst?'自己试一试':l.title}</h1>
           <p className="intro">{mode&&!l.practiceFirst?
             `目标：${targetText}。${l.block?'检查左中心周围的四格，前色朝前、底色朝下。':'两种共享色分别同向就算配好，不要求入槽。'}`:l.intro}</p>
-          {(mode||asking)&&(seen||passed)&&<p className="recap">{seen?'已看过解法':'已通过本题'}，再练记为复练。</p>}
+          {(mode||asking)&&(seen||passed)&&<p className="recap">{seen?'已看过参考解法':'已通过本题'}，再次练习将记为巩固重练。</p>}
           {mode?<div className="trial">
             {l.other&&<>
               <div className="tabs" role="group" aria-label="配对限制">

@@ -3,7 +3,7 @@ import { routeOf, seq } from './course.ts'
 import { cmll } from './cmll.ts'
 
 export const solveNames={
-  setup:'打乱',fb:'左桥',sb:'右桥',cmll:'顶角',eo:'六棱方向',lr:'左右顶棱',ep:'最后四棱',
+  setup:'打乱',fb:'左桥 (FB)',sb:'右桥 (SB)',cmll:'顶角 (CMLL)',eo:'六棱翻正 (EO)',lr:'左右顶棱 (UL/UR)',ep:'最后四棱 (EP)',
 }
 type StageId=keyof typeof solveNames
 export const solveIds:string[]=Object.keys(solveNames)
@@ -106,7 +106,7 @@ function plan({U,D,L,R,F,B}:Scheme,branch:Branch) {
         `看前列两好，再追${right}棱。`,
         '先把两好卷到底、翻坏，再让顶层左右两坏进中间。这样最后一手两个方向都可以。',
         `中层四坏，左右两好。顶中心${B}，${right}在下后，${left}在上右。`),
-      group(`5${branch} · 翻好四枚`,a?'M':"M'",['RU','LU'],
+      group(a?'分步路线 (M) · 翻好四枚':'省步路线 (M′) · 翻好四枚',a?'M':"M'",['RU','LU'],
         `预测下后的${right}会去上后，还是下前？`,
         a?'向下卷可以翻好全部，也会把目标带回顶层。接下来练两次借底。':
           '向上卷同样翻好全部，目标留在底层，下段少借一次。',

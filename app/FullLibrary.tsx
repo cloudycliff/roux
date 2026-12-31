@@ -17,9 +17,14 @@ import { FullQuiz } from './FullQuiz'
 import './fullLibrary.css'
 
 const groupHints:Record<Group,string>={
-  O:'4 枚朝上 · 数四侧同色对',H:'0 枚朝上 · 两侧有顶色对',Pi:'0 枚朝上 · 一侧有顶色对',
-  U:'2 枚相邻 · 另两贴同面',T:'2 枚相邻 · 另两贴相背',L:'2 枚朝上 · 分居对角',
-  S:'1 枚朝上放左前 · 右前朝前',AS:'1 枚朝上放右后 · 左前朝前',
+  O:'已全朝上 · 只换位（J-perm / Y-perm）',
+  H:'双车灯 · 0 枚朝上，两对顶色车灯分居两侧',
+  Pi:'单车灯 · 0 枚朝上，仅一侧有顶色车灯',
+  U:'2 枚相邻朝上 · 另两贴同朝一侧',
+  T:'2 枚相邻朝上 · 另两贴一前一后',
+  L:'2 枚斜对角朝上',
+  S:'小鱼 · 1 枚朝上放左前，右前朝前',
+  AS:'反小鱼 · 1 枚朝上放右后，左前朝前',
 }
 const groups=Object.keys(signatures) as Group[]
 const angles:Move[][]=[[],['U'],['U2'],["U'"]]

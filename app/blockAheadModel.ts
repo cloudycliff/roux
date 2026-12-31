@@ -136,10 +136,10 @@ export function blockTasks(s:Scheme):BlockTask[] {
     targets:['RD','RDF','RB','RDB'],intro:`先接好双桥，再预判顶角。先让${name('RD')}和${name('RDF')}在顶层合对，腾出右层时，目光转去找右后那一组。`,
     example:seq('S'),contrast:'S 能把右底棱送去配角，却同时卷走左中心和左底棱。换工作区，用 U′ M′ 就能避开左桥。',
   })
-  workspace.locate(0,3,'RD','U′ 使棱进入中列，M′ 单移棱与角配好，U′ 把这对停在左边。它们对下一手 R 安全，对 U 并不安全。')
+  workspace.locate(0,3,'RD','U′ 使棱进入中层，M′ 单移棱与角配好，U′ 把这对停在左边。它们对下一手 R 安全，对 U 并不安全。')
   workspace.locate(3,8,'RB','第一对移动时，另一枚棱从上前经上后到上右，和角相遇，最后 R 一起送进右后。')
   workspace.locate(3,8,'RDB','右前下的角先被 R 提起，U2 让它去左后上。随后 U 送回到右后上，最后跟棱一起装入。')
-  workspace.locate(8,9,'RF','右底棱和前角已经到家，右前棱却还在顶层。想办法借出底棱，再用中列运棱。')
+  workspace.locate(8,9,'RF','右底棱和前角已经到家，右前棱却还在顶层。想办法借出底棱，再用中层运棱。')
   workspace.join(9,["R U M' U' R'","R U M U R'","R U M U' R'"],
     'R 把底棱借到前右，U M U′ 运棱，R′ 收回底棱并安好新对。中间若换成 M′，目标棱会被卷到底层。')
   workspace.readTop(9)
@@ -156,7 +156,7 @@ export function blockTasks(s:Scheme):BlockTask[] {
   transfer.readTop(5)
 
   const protection=task({
-    id:'protect',chapter:3,name:'借后层还是借中列？',goal:'both',setup:unit('protect').setup,
+    id:'protect',chapter:3,name:'借后层还是借中层 (M)？',goal:'both',setup:unit('protect').setup,
     moves:routeOf(unit('protect-alt')),example:routeOf(unit('protect')),targets:['LB','LDB','RB','RDB'],
     intro:'同题尝试两种规则。可以输入自己的解，或比较两条示范。先确认终点，再回到第一手左桥离位的地方。',
     contrast:'B U′ B′ 的确少两手，但 B 借走左后两块。若要求全程保护，改用 U′ M 先取棱，角留在顶层。',

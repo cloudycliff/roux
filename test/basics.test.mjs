@@ -99,7 +99,7 @@ test("U 移动顶棱，M 移动中心，r 等价于 R M' 而不是 R",()=>{
   assert.deepEqual(e,solved)
   assert.ok(grade(u,"U M U R M'").ok)
   for(const mistake of ["U' M U r","U M' U r",'U M U R'])assert.equal(grade(u,mistake).ok,false)
-  assert.match(grade(u,'U M U R').message,/中列/)
+  assert.match(grade(u,'U M U R').message,/中层/)
 })
 
 test('左面同色、底十字完整分别不充分，左桥可以先于底十字完成',()=>{

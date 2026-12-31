@@ -262,8 +262,8 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
         <p>{u.intro}</p>
         {drill&&(repeat||submitted||shown||state.seen||state.assisted||hasCard||hasHelp)&&
           <div className="drill-actions">
-            <button className="link" onClick={()=>{reset();switchMode('manual')}}><RotateCcw/>清空尝试，从题面复练</button>
-            {repeat&&<small className="muted">这个局面练过，按复练记录。</small>}
+            <button className="link" onClick={()=>{reset();switchMode('manual')}}><RotateCcw/>清空尝试，重新练这题</button>
+            {repeat&&<small className="muted">这个局面之前练过，本次将记为巩固重练。</small>}
           </div>}
         {challenge&&<details className="scramble"><summary>查看本局摆题手顺</summary><code>{u.setup.join(' ')}</code>
           <p>这串动作只用来摆题。如果还记得怎样倒着转回去，请换一局，用桥式重新判断。</p></details>}
@@ -320,7 +320,7 @@ export function LessonPage({unit:u,scheme,change,group,navigate,fresh,fromTraini
               <Lightbulb/>提示 {hint}/{u.hints.length}</button>
             {!!moves.length&&<button className="link" onClick={reveal}><Play/>看参考演示</button>}
           </div>
-          {u.blind&&<small className="muted">查看提示、查卡或补课会单独记录；已做过的题记作复练。</small>}
+          {u.blind&&<small className="muted">查看提示、查公式或补课会单独标记；做过的局面再练会记作巩固重练。</small>}
         </>}
         <div className="related">
           {u.related?.map(r=><a key={r.href} href={r.href}>{r.label}</a>)}

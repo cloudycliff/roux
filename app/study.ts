@@ -4,8 +4,8 @@ import { faceOf, type Scheme } from './cube.ts'
 import { read, write, type Level } from './progress.ts'
 
 export const skillNames={
-  pair:'角棱配对',fb:'左桥搭建',sb:'右桥保护',cmll:'顶角识别与复原',
-  eo:'六棱方向',lr:'左右顶棱',ep:'最后四棱',full:'CMLL 小类辨认',
+  pair:'角棱配对',fb:'左桥搭建 (FB)',sb:'右桥保护 (SB)',cmll:'顶角复原 (CMLL)',
+  eo:'六棱翻正 (EO)',lr:'左右顶棱 (UL/UR)',ep:'最后四棱 (EP)',full:'42 式 CMLL 辨认',
 }
 export type Skill=keyof typeof skillNames
 export type Grade=Level|'wrong'

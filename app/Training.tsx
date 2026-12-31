@@ -30,7 +30,7 @@ export function Training({scheme,change,navigate}:Settings&{navigate:(url:string
     const ready=rows.filter(i=>i.stage>=2).length
     const count=rows.filter(i=>i.independent).length
     return <div className="skill-score">
-      <span>{!rows.length?'尚未尝试':`首次独立 ${count}/${rows.length} · 跨日通过 ${ready}`}</span>
+      <span>{!rows.length?'尚未练习':`首次独立解出 ${count}/${rows.length} · 间隔复习掌握 ${ready}`}</span>
       {!!mistakes&&<button onClick={()=>{setSkill(k);setTab('wrong');setLimit(8)
         document.querySelector('.practice-log')?.scrollIntoView?.({block:'start'})}}>{mistakes} 道待纠错</button>}
     </div>
@@ -67,7 +67,7 @@ export function Training({scheme,change,navigate}:Settings&{navigate:(url:string
       </div>
       <section className="practice-log">
         <h2><RefreshCcw/> 错题与间隔复习</h2>
-        <p>每个专项局面或顶角小类只算一次。首次独立通过和跨日复习分开看，实物按自评记录。</p>
+        <p>每个专项局面或顶角小类只记一次。首次独立解出与间隔复习分开统计，真魔方按自评记录。</p>
         <div className="queue-filters">
           <div className="segment">
             {([['due','待复习',due],['wrong','错题',wrong],['all','全部',items]] as const).map(([key,text,rows])=>
@@ -89,8 +89,8 @@ export function Training({scheme,change,navigate}:Settings&{navigate:(url:string
           </a>
         })}
         {queue.length>limit&&<button className="link" onClick={()=>setLimit(limit+12)}>显示更多</button>}
-        <details><summary>怎样安排复习？</summary>
-          <p>做错或看提示、跟示范的题优先重练，重新从题面无提示完成才能消除错题标记。按 1、3、7、14、30 天间隔复习，提前练习不会跳级。相同题面换个题号也是复练。最多保留本浏览器最近 1000 个专项局面与识别小类，不包含普通课程。</p>
+        <details><summary>复习间隔是怎么安排的？</summary>
+          <p>做错或看过提示、跟过示范的题会优先安排重练，从题面无提示独立完成一次即可消除错题标记。复习按 1、3、7、14、30 天间隔推送，提前重练不会跳级；相同局面换个题号会记为巩固重练。本浏览器最多保留最近 1000 条专项与识别记录。</p>
         </details>
       </section>
     </main></>
