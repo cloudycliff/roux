@@ -8,7 +8,7 @@ import {plan,slot,locationMoves,type Beat} from './bridgePlan.ts'
 
 export const units={
   rd:'右底棱',rf:'右前黄蓝对',rb:'右后黄绿对',
-  orient:'顶角定向',permute:'顶角换位',eo:'六棱方向',lr:'左右顶棱',ep:'最后四棱',
+  orient:'顶角定向 (CMLL)',permute:'顶角换位 (CMLL)',eo:'六棱翻正 (EO)',lr:'左右顶棱 (UL/UR)',ep:'最后四棱 (EP)',
 }
 export type Unit=keyof typeof units
 export const stages=Object.keys(units) as Unit[]
@@ -128,8 +128,8 @@ function eoRoute(c:Cube,s:Scheme){
     if(!before.axis)b.focus=[...six,'U','F','D','B']
     beats.push(b);c=b.end
   }
-  if(!eoState(c).axis)add('先把上下两色转回来','顶中心是'+s.F+'或'+s.B+'。把中间一列往下卷一格，让'+up+'回到顶面中心。四条棱也会跟着翻，转完再数。','M')
-  if(eoState(c).bad.length===6)add('六条都坏，先翻好四条','先把中间四条翻过来。顶层拨一下，让左右两条坏棱进来，再把中层转回去。做完就只剩两条坏棱了。',"M U M'",['翻四条','让左右两条进来','中层转回来'])
+  if(!eoState(c).axis)add('先把上下两色转回来','顶中心是'+s.F+'或'+s.B+'。把中层 (M) 往下滚一格，让'+up+'回到顶面中心。四条棱也会跟着翻，转完再数。','M')
+  if(eoState(c).bad.length===6)add('六条都坏，先翻好四条','先把中层四条翻过来。顶层拨一下，让左右两条坏棱进来，再把中层转回去。做完就只剩两条坏棱了。',"M U M'",['翻四条','让左右两条进来','中层转回来'])
   for(const n of [2,4]){
     if(eoState(c).bad.length!==n)continue
     const two=n===2
@@ -143,8 +143,8 @@ function eoRoute(c:Cube,s:Scheme){
     const front=eoState(c).bad.includes('UF')===two
     add(two?'两条坏棱一前一后了':'两条好棱在同一列了',
       (two?'两条坏棱现在一上一下，前后错开。做完这一组会有四条坏棱，这是有意的。下一步只要盯着剩下的两条好棱。':
-        '两条好棱都靠'+(front?'前':'后')+'。先把它们一起转到底下，再拨一下顶层，让四条坏棱都进中间一列。最后一转，四条一起翻好。')+
-        (two?'看顶面那个叉。':'看顶面那个勾。')+(front?'它靠前，中间一列就先往下卷。':'它靠后，中间一列就先往上卷。'),
+        '两条好棱都靠'+(front?'前':'后')+'。先把它们一起转到底下，再拨一下顶层，让四条坏棱都进中层 (M)。最后一转，四条一起翻好。')+
+        (two?'看顶面那个叉。':'看顶面那个勾。')+(front?'它靠前，中层就先往下滚 (M)。':'它靠后，中层就先往上勾 (M′)。'),
       front?"M U M'":"M' U M",['翻中间四条','让左右两条进来','中层转回来'])
   }
   beats.push(group(c,six,'六条棱的方向都对了吗？','顶面十字的四个端点、底面靠前和靠后的两格，都应该是'+up+'。','顶中心也要是这两色之一。侧面颜色还没对齐没关系，下一步才给棱找位置。',[],'六棱全好，顶中心也是'+up,4))
@@ -181,7 +181,7 @@ function lrRoute(c:Cube,s:Scheme){
     if(storing)g.cues=['打开中层','转顶半圈','关回中层']
     beats.push(g);c=g.end
   }
-  beats.push(group(c,focus,'左右两面都接上了吗？','左面九格都是'+s.L+'色，右面九格都是'+s.R+'色。两条顶棱的'+s.U+'色都朝上。','从正面看，顶排两头也应该和下面的桥一样，都是'+s.F+'色。只剩中间一列了。',[],'左右顶棱与四角归位',4))
+  beats.push(group(c,focus,'左右两面都接上了吗？','左面九格都是'+s.L+'色，右面九格都是'+s.R+'色。两条左右顶棱 (UL/UR) 的'+s.U+'色都朝上。','从正面看，顶排两头也应该和下面的双桥一样，都是'+s.F+'色。最后只剩中层 (M) 的四条棱了。',[],'左右顶棱与四角归位',4))
   return beats
 }
 export type End=typeof four[number]
@@ -193,7 +193,7 @@ export function epExample(order:End[],red:boolean){
 function epRoute(c:Cube,s:Scheme){
   const beats:Beat[]=[],focus=[...four,'U','D','F','B']
   if(!complete(c,'U')){
-    const b=group(c,focus,'先转回中心','顶面四个角是'+s.U+'色，中心却是'+s.D+'色。把中间一列转半圈，让中心和四个角同色。','这一步会同时交换两组对角的棱。转完再看四棱，别沿用刚才的位置。',['M2'],'顶中心是'+s.U+'色，前中心是'+s.F+'色')
+    const b=group(c,focus,'先转回顶中心','顶面四个角是'+s.U+'色，中心却是'+s.D+'色。把中层转半圈 (M2)，让中心和四个角同色。','这一步会同时交换两组对角的棱。转完再看四条棱，别沿用刚才的位置。',['M2'],'顶中心是'+s.U+'色，前中心是'+s.F+'色')
     beats.push(b);c=b.end
   }
   const groups=epHelp(s,epOrder(c))

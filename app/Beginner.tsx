@@ -13,6 +13,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Box, Check, Play } from 'lucide-react'
 import { CubeView, type Camera } from './CubeView'
 import { Header } from './controls'
+import { useQuickDrawer } from './QuickDrawer'
 import { PhysicalSetup } from './PhysicalSetup'
 import { apply, at, solved, timeline, type Face, type Scheme } from './cube'
 import { describeMove, inverseMove } from './setup'
@@ -43,6 +44,7 @@ export function Beginner({id,...settings}:Settings&{id:LessonId}){
 }
 
 function Demo({id,scheme,change}:Settings&{id:DemoId}){
+  const drawer=useQuickDrawer()
   const course=useMemo(()=>beginnerCourse(scheme),[scheme])
   const lesson=useMemo(()=>course.get(id),[course,id])
   const {moves,setup,beats}=lesson
@@ -187,9 +189,12 @@ function Demo({id,scheme,change}:Settings&{id:DemoId}){
             </div>
           </>}
           {!map&&!!moves.length&&<details>
-            <summary onClick={p.pause}>转错了怎么办？</summary>
-            <p>如果多做了一手，照相反方向转回去。半圈再转半圈。退一手只改变屏幕，不会替你转实物。</p>
-            {step>0&&<p>若要撤回示例的第 {step} 手 {moves[step-1]}，实物做 {inverseMove(moves[step-1])}：{describeMove(inverseMove(moves[step-1]))}。</p>}
+            <summary onClick={p.pause}>转错了或忘了字母方向？</summary>
+            <p>多做了一手就按相反方向退回，半圈（2）再转一次半圈。点「退一手」只影响屏幕动画，不会替你转手里的魔方。</p>
+            {step>0&&<p>要撤回示例的第 {step} 手 <b>{moves[step-1]}</b>，手里做 <b>{inverseMove(moves[step-1])}</b>：{describeMove(inverseMove(moves[step-1]))}。</p>}
+            <p><button type="button" className="link" onClick={()=>{p.pause();drawer.open(id==='orient'||id==='permute'?'cmll':isEdge(id)?'lse':'notation')}}>
+              打开就地速查抽屉（不离开本课）→
+            </button></p>
           </details>}
           {check&&<GoalCheck scheme={scheme} id={check}/>}
           <div className="self-check">

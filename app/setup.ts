@@ -39,8 +39,8 @@ export function inverseMove(move:Move):Move {
 
 const layerLabels={
   U:'顶层', D:'底层', E:'水平中层',
-  L:'左层', R:'右层', M:'左右之间的中层',
-  F:'前层', B:'后层', S:'前后之间的中层',
+  L:'左层', R:'右层', M:'中层',
+  F:'前层', B:'后层', S:'前后中层',
   r:'右两层', z:'正对前面，整颗魔方',
 }
 

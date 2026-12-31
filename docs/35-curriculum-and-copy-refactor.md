@@ -82,6 +82,6 @@
 - [x] **阶段 0**：编写方案文档 `docs/35-curriculum-and-copy-refactor.md` 并更新索引
 - [x] **阶段 1**：重构三阶课程体系与导航架构（`learning.ts`、`catalog.ts`、`CourseNav.tsx`、`controls.tsx`、`Home.tsx`、`site.tsx`、清理跨级外链）
 - [x] **阶段 2**：实物跟练并入主站 SPA（`#guided` 支持 24 持方）+ 统一独立还原入口（`#solo`）+ 新增页内就地速查抽屉（`QuickDrawer`）
-- [ ] **阶段 3A**：建立 `app/glossary.ts` 与 `TermTip` 组件，重写首页、导航、新手核心与实物跟练文案
+- [x] **阶段 3A**：建立 `app/glossary.ts` 与 `TermTip` 组件，重写首页、导航、新手核心与实物跟练文案
 - [ ] **阶段 3B**：重写公式卡、原理课、整解案例、专项练习与进阶教学文案（统一术语、去编码化、人性化表达）
 - [ ] **阶段 4**：全量回归验证（`npm test`、`npm run build`、`npm run verify:release`）、旧路由与本地存档兼容性复核、更新文档验收记录

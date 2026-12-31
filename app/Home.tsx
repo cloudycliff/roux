@@ -6,6 +6,7 @@ import { submissions, levels } from './progress'
 import { titles } from './catalog'
 import { studyItems } from './study'
 import { advancedLinks, chapters, finished, insights, lessonNames, lessonUrl, pathway, practiceLinks, stages, toolLinks } from './learning'
+import { TermTip } from './TermTip'
 import './home.css'
 
 // The short solve in the basics course, paused just after both blocks.
@@ -39,7 +40,7 @@ const entries=[
 export function Courses(){
   return <main className="wrap roux-home">
     <h1>学习课程</h1>
-    <p className="courses-lead">按当前水平选一条主线往后学，不用在不同区域来回跳。需要查公式或做对比，下方有独立的配套工具。</p>
+    <p className="courses-lead">桥式解法按 <TermTip term="fb"/> → <TermTip term="sb"/> → <TermTip term="cmll"/> → <TermTip term="lse"/> 四步完成。按当前水平选一条主线往后学即可，点虚线术语可随时看白话解释。</p>
     <div className="course-index">
       {stages.map(([href,title,desc],i)=><section className="home-map" key={href}>
         <h2><a href={href}>L{i+1} · {title}<ArrowRight/></a></h2>
@@ -87,7 +88,7 @@ export function Home({scheme,resume,stats,clear,personal}:{
         <div className="home-copy">
           <div className="home-method">ROUX <span>三阶魔方桥式解法</span></div>
           <h1>从<em>两座桥</em>，到六面复原</h1>
-          <p>零基础也能直接学桥式。<br/>按「新手入门 → 原理精通 → 进阶提速」一步步来，不用到处跳转。</p>
+          <p>零基础也能直接学桥式：先搭左右<TermTip term="fb">两座桥</TermTip>，再还原<TermTip term="cmll">顶角</TermTip>、收好<TermTip term="lse">最后六棱</TermTip>。<br/>按「新手入门 → 原理精通 → 进阶提速」一步步来，不用到处跳转。</p>
           <div className="home-actions">
             <a href={resume?.href??'#learn/pieces'}>{resume?`继续学习 · ${resume.label}`:'开始新手第一课'}<ArrowRight/></a>
             <a href="#guided"><ScanLine/>实物跟练 · 六面还原</a>

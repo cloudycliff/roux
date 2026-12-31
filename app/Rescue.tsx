@@ -28,12 +28,12 @@ function CornerHelp({scheme,unit}:{scheme:Scheme;unit:'orient'|'permute'}){
     <button className="corner-repick" onClick={()=>setCube(undefined)}>← 重新选图</button>
     {!formula.moves.length?<p>{orient?'四个角的'+scheme.U+'色都朝上了，可以看侧面了。':'四面都成对了。只转顶层，让两边的角和下面的桥对齐。'}</p>:<>
       {prep&&<b>先转 {first.moves[0]}，{describeMove(first.moves[0])}。</b>}
-      <p>{start?(start.count?'有 '+start.count+' 个角的'+scheme.U+'色朝上。':'四张'+scheme.U+'色贴纸都在侧面。')+'看左前上角的'+scheme.U+'色贴纸，它应该朝'+directions[start.target]+'。现在做一遍小鱼 S。':
-        pairs.length?'看左面，最上排两头应该是同一种颜色。做一遍 J-perm，把右边两个角换过来。':'保持现在的拿法，先做一遍 J-perm。做完只要能找到一对，就做对了。'}</p>
+      <p>{start?(start.count?'有 '+start.count+' 个角的'+scheme.U+'色朝上。':'四张'+scheme.U+'色贴纸都在侧面。')+'看左前上角的'+scheme.U+'色贴纸，它应该朝'+directions[start.target]+'。现在做一遍小鱼 (S)。':
+        pairs.length?'看左面，最上排两头应该是同一种颜色。做一遍邻角换 (J-perm)，把右边两个角换过来。':'保持现在的拿法，先做一遍 J-perm（邻角换）。做完只要能找到一对，就做对了。'}</p>
       <code>{formula.moves.join(' ')}</code>
       <p>{orient?'再数一遍，四个角的'+scheme.U+'色都朝上就可以停了。还有没翻好的角，就重新选图。':
-        pairs.length?'再看一圈，四面应该都有一对了。最后把顶层转到和桥对齐。':'把新出现的一对转到左手边，再做一遍 J-perm，四面就都有一对了。'}</p>
-      <a href={orient?'#cards/o-s':'#cards/j'}>慢放{orient?'小鱼 S':'J-perm'} 的手法 →</a>
+        pairs.length?'再看一圈，四面应该都有一对了。最后只转顶层 (U)，让角和下面的双桥对齐。':'把新出现的一对转到左手边，再做一遍邻角换 (J-perm)，四面就都有一对了。'}</p>
+      <a href={orient?'#cards/o-s':'#cards/j'}>慢放{orient?'小鱼 (S)':'邻角换 (J-perm)'} 的手法 →</a>
     </>}
   </div>
 }
@@ -109,9 +109,9 @@ export function Solo({scheme,change}:Settings){
       <section className="panel own-solve">
         {result?<>
           <h2>{levels[result]} · 实物自评</h2>
-          <p>下一次可以先试试不看提示。最犹豫的是哪一步？回到原理课找出原因。</p>
-          <button className="primary" onClick={fresh}>换一颗新打乱，重新开始</button>
-          <a href="#eo">从六棱开始理解原理 →</a><a href="#drill">按卡点专项练习 →</a>
+          <p>下次可以试试不看提示独立走完。哪一步最容易卡住？去「原理精通」或「分步专项」重点打通它。</p>
+          <button className="primary" onClick={fresh}>换一颗新打乱，再来一局</button>
+          <a href="#courses">回课程地图补原理 →</a><a href="#drill">按卡点专项练习 →</a>
         </>:<>
           <h2>第 {index+1} 步 · {lessonNames[id]}</h2>
           <details className="solo-jump">
@@ -128,7 +128,7 @@ export function Solo({scheme,change}:Settings){
             onChange={e=>{setOutsideHelp(e.target.checked);write('own.outside',e.target.checked)}}/>这局参考过其他提示或教程</label>}
           <div className="row">
             <button disabled={index===0} className="link" onClick={()=>select(index-1)}>上一步</button>
-            <a href="#cards">查公式卡</a>
+            <a href="#cards">打开公式速查页</a>
           </div>
           {index<tasks.length-1?<button className="primary" onClick={()=>select(index+1)}>已核对，下一步 <ArrowRight/></button>:
             <button className="primary" onClick={submit}><Check/>我已核对六面同色，记录自评</button>}
